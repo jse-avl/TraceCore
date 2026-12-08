@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #14 · Push con Firebase Cloud Messaging
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Push con Firebase Cloud Messaging (issue #14).
+- **Qué hizo el agente:** Canal push (firebase-admin, credenciales solo por FCM_SERVICE_ACCOUNT_JSON; plan Spark, sin Cloud Functions) sobre el notificador de #13: envía a dispositivos del cliente y supervisores, elimina tokens inválidos, reintenta con retroceso si FCM cae y registra notificada_push_en. Handler y función para registrar tokens en suscripciones_push. .env.example documenta las variables.
+- **Verificación:** npm run lint y npm test en verde (16 pruebas, 9 nuevas con FCM simulado). No se probó contra FCM real por falta de credenciales; el handler POST /auth/push-suscripciones no está montado porque el middleware JWT vive en la rama de auth (#1).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-push-fcm.md)
+- **PR:** ver PR de la issue #14
+
 ## 2026-12-08 · #13 · Correo de alertas con Nodemailer
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
 - **Dirigido por:** José Avila
