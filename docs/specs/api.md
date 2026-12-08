@@ -51,3 +51,10 @@ Conexión con `auth: { token }`. Salas: `envio:{codigo}` (cliente dueño, superv
 |---|---|
 | `suscribir` | `{ codigo }` (valida permiso sobre el envío) |
 | `desuscribir` | `{ codigo }` |
+
+### Detalles de implementación
+
+- Todos los mensajes servidor → cliente llevan `emitido_en` (ISO). Con `evento.recibido_en` permite medir RNF-01 (`emitido_en − recibido_en`).
+- `suscribir` y `desuscribir` responden con *acknowledgement*: `{ ok: true, sala }` o `{ ok: false, error: { codigo, mensaje } }`. Un envío ajeno responde `NO_ENCONTRADO`, igual que uno inexistente (AC-20). El operador no puede suscribirse. El supervisor entra solo a `supervision` al conectar.
+- Una conexión sin token válido es rechazada con `connect_error` (`NO_AUTENTICADO`).
+- **Reconexión (AC-63):** las salas se pierden al cortarse el socket. Al reconectar el cliente debe (1) volver a emitir `suscribir` por cada envío y (2) llamar `GET /envios/{codigo}/historial?desde=<recibido_en del último evento visto>` y descartar duplicados por `evento.id`.

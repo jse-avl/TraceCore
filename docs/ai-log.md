@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #6 · Tiempo real con Socket.IO (HU-06)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** emitir evento.registrado y demás eventos en tiempo real con aislamiento por cliente, y medir RNF-01 (evento → emisión < 1 min) como prueba automatizada.
+- **Qué hizo el agente:** `tiempo-real.js` (autenticación por token, salas `envio:{codigo}` y `supervision`, `suscribir`/`desuscribir` con ack, reenvío de los eventos del bus con `emitido_en`); `server.js` conecta API, bus y Socket.IO; helper `arrancarConSocket`; documentación del protocolo y de la reconexión en api.md.
+- **Verificación:** `npm run lint` verde y 9 pruebas de Socket.IO contra PostGIS real. NFT-01 (AC-19): 20 repeticiones, máximos: emitido_en − recibido_en = 288 ms, recepción − 201 = −1 ms (el socket llega antes que la respuesta HTTP), extremo a extremo = 296 ms (criterio < 60 s; objetivo interno < 2 s). NFT-04 (AC-63): 3/3 eventos recuperados tras el corte, 0 duplicados.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-socketio.md)
+- **PR:** ver PR de `feature/6-socketio`
+
 ## 2026-12-08 · #5 · API de rastreo e historial (HU-05)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
