@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #15 · Informes PDF y Excel
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Informes PDF y Excel (issue #15).
+- **Qué hizo el agente:** Módulo apps/api/src/informes: filtros validados con zod (fecha, ruta, cliente), consulta de envíos con resumen, PDF con PDFKit, Excel con ExcelJS y router GET /informes?formato=json|pdf|xlsx (auth y rol inyectables).
+- **Verificación:** npm run lint y npm test en verde (8 pruebas nuevas). La consulta SQL se ejecutó manualmente contra PostGIS con el seed (3 envíos, filtro por fecha). El router no está montado en app.js: depende del middleware JWT de #1.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-informes.md)
+- **PR:** ver PR de la issue #15
+
 ## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
