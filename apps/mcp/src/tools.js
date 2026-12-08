@@ -39,8 +39,8 @@ export const TOOLS = [
     inputSchema: {
       desde: fecha.optional(),
       hasta: fecha.optional(),
-      ruta: z.string().uuid().optional(),
-      cliente: z.string().uuid().optional(),
+      ruta: z.guid().optional(),
+      cliente: z.guid().optional(),
     },
     async handler(api, filtros, { apiUrl }) {
       const informe = await api.request('/informes', { query: { ...filtros, formato: 'json' } });

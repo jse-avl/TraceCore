@@ -35,6 +35,85 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
 - **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)
+## 2026-12-08 · #8 · API de dashboards (HU-10)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** indicadores agregados para el supervisor: resumen y demoras por punto de control.
+- **Qué hizo el agente:** `dashboards/{service,routes}.js`: `GET /dashboards/resumen` (envíos activos, % de entregas a tiempo, alertas abiertas) y `GET /dashboards/demoras` (demora promedio por punto, mayor a menor, misma definición que BR-06). Solo supervisor. openapi.yaml: `entregas_a_tiempo_pct` admite null; `demoras` añade `codigo` y `llegadas`.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (114 pruebas de API); datos de prueba con cifras calculadas a mano (66,7 % a tiempo; demoras 90 y 10 min).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-dashboards.md)
+- **PR:** ver PR de `feature/8-dashboards`
+
+## 2026-12-08 · #7 · API de alertas y persistencia desde el motor de reglas (HU-19)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** listar y gestionar alertas (reconocer/resolver) y emitir alerta.actualizada; verificar la persistencia desde el motor.
+- **Qué hizo el agente:** `alertas/{service,routes}.js`: `GET /alertas` (filtros estado, tipo, envío; paginado; solo supervisor) y `PATCH /alertas/{id}` (avanza abierta → reconocida → resuelta, `resuelta_en`, emite `alerta.actualizada` en el bus). Las alertas llevan `envio_codigo` (también en los mensajes de Socket.IO). openapi.yaml actualizado.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real: 109 pruebas de API en total; AC-47, AC-48, AC-03, AC-53 (alertas).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-alertas.md)
+- **PR:** ver PR de `feature/7-api-alertas`
+
+## 2026-12-08 · #6 · Tiempo real con Socket.IO (HU-06)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** emitir evento.registrado y demás eventos en tiempo real con aislamiento por cliente, y medir RNF-01 (evento → emisión < 1 min) como prueba automatizada.
+- **Qué hizo el agente:** `tiempo-real.js` (autenticación por token, salas `envio:{codigo}` y `supervision`, `suscribir`/`desuscribir` con ack, reenvío de los eventos del bus con `emitido_en`); `server.js` conecta API, bus y Socket.IO; helper `arrancarConSocket`; documentación del protocolo y de la reconexión en api.md.
+- **Verificación:** `npm run lint` verde y 9 pruebas de Socket.IO contra PostGIS real. NFT-01 (AC-19): 20 repeticiones, máximos: emitido_en − recibido_en = 288 ms, recepción − 201 = −1 ms (el socket llega antes que la respuesta HTTP), extremo a extremo = 296 ms (criterio < 60 s; objetivo interno < 2 s). NFT-04 (AC-63): 3/3 eventos recuperados tras el corte, 0 duplicados.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-socketio.md)
+- **PR:** ver PR de `feature/6-socketio`
+
+## 2026-12-08 · #5 · API de rastreo e historial (HU-05)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** consultar el historial cronológico y el GeoJSON de rastreo de un envío, con aislamiento por cliente.
+- **Qué hizo el agente:** `rastreo/{service,routes}.js`: `GET /envios/{codigo}/historial` (con `desde` para reconexión) y `GET /envios/{codigo}/rastreo` (FeatureCollection con ruta, puntos de control con `visitado`, eventos y `posicion_actual`). openapi.yaml documenta `desde`.
+- **Verificación:** `npm run lint` y pruebas contra PostGIS real: 5 pruebas de rastreo (AC-17, AC-18, aislamiento por cliente, rol operador 403, `desde`).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-rastreo-historial.md)
+- **PR:** ver PR de `feature/5-rastreo`
+
+## 2026-12-08 · #3 · Registro de eventos de punto de control (HU-03)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** POST /envios/{codigo}/eventos con motor de reglas, persistencia transaccional de eventos y alertas, idempotencia y publicación en un bus interno.
+- **Qué hizo el agente:** `eventos/{service,routes,mapeo}.js` y `alertas/repositorio.js`: única vía de escritura en `eventos` (bloqueo de la fila del envío, evaluación, INSERT/UPDATE de estado, alertas de rechazo con `evento_id` nulo y avisos ligados al evento; emisión en `bus` solo tras el COMMIT). Contexto del motor en una consulta (menos viajes a la BD). `GET /envios` paginado (hallazgo del script de carga). Script de carga `apps/api/scripts/carga.js` (autocannon) y job `carga-ligera` en CI.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (90 pruebas de API). AC-07, 08, 09 (incluidos 8 reenvíos simultáneos), 10..16 vía HTTP, 47, 54, 55, 59, 61 (estático + prueba de propiedades con 200 eventos: 48 aceptados, 152 rechazados, 0 violaciones). AC-62: en local la máquina estaba al 100 % de CPU (baseline /health: 156 rps) y las latencias no eran representativas; se midió en CI (job `carga-ligera`, Linux): 39 761 solicitudes, 1 325 rps, p97,5 = 31 ms, 0 × 5xx, 0 duplicados, 0 perdidos (reporte en `docs/evidencias/pruebas/2026-12-08-nft03-carga-ligera-ci.json`, extraído del log del job).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-registro-eventos.md)
+- **PR:** ver PR de `feature/3-registro-eventos`
+
+## 2026-12-08 · #4 · Motor de reglas de validación BR-01…BR-16 (HU-04)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar el motor de reglas con cobertura positiva y negativa de cada BR-xx y distancias con PostGIS.
+- **Qué hizo el agente:** `apps/api/src/reglas/`: `reglas.js` (reglas puras BR-01..06, 08..12, 14, 15), `umbrales.js` (umbrales configurables), `contexto.js` (carga del contexto; distancias con `ST_DistanceSphere` y `geography`), `motor.js` (`evaluar` puro y `evaluarEvento` con PostGIS; orden de reglas, BR-13 idempotencia, BR-16 regla en cada hallazgo). Sin endpoint todavía (lo conecta #3).
+- **Verificación:** `npm run lint` y `npm test` en verde: 38 pruebas unitarias del motor (positivas, negativas y de borde por BR) y 10 pruebas contra PostGIS real con el seed. La prueba de propiedades de 200 eventos (AC-61/NFT-09) queda en #3, donde existe la persistencia. Tras integrar develop, el orden de evaluación sigue `PRECEDENCIA_REGLAS` de `packages/shared` y BR-15 devuelve 403/404.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-motor-reglas.md)
+- **PR:** ver PR de `feature/4-motor-reglas`
+
+## 2026-12-08 · #2 · API de envíos y rutas (HU-02)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** crear y consultar envíos con código QR único, filtros y aislamiento por cliente; validar BR-07 al crear rutas.
+- **Qué hizo el agente:** `GET/POST /envios`, `GET /envios/{codigo}`, `GET/POST /rutas`, `GET /puntos-control`; esquemas zod `envioNuevoSchema` y `rutaNuevaSchema` en `packages/shared`; openapi.yaml y api.md actualizados (los endpoints de rutas no estaban especificados). Corrección del seed: la ruta nacional 3 tenía tramos de 179 km y 163 km (violaban BR-07); se añadieron los puntos Penonomé y Tolé.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (24 pruebas de API + shared); AC-04, 05, 06, 53, 56 con pruebas, incluida creación concurrente de códigos y una prueba que valida que el seed cumple BR-07.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-envios-rutas.md)
+- **PR:** ver PR de `feature/2-envios`
+
+## 2026-12-08 · #1 · Autenticación JWT con roles (HU-01)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar login JWT, middleware de autenticación y roles, límite de intentos y registro de token FCM; verificar migración y seed contra PostGIS real.
+- **Qué hizo el agente:** `apps/api/src/{config,db,errors}.js`, `auth/{jwt,middleware,limitador,routes}.js`; `createApp({db, config})` con prefijo `/api/v1`; helper de pruebas que crea una BD PostGIS aislada por archivo (`apps/api/testing/db.js`); servicio PostGIS en CI.
+- **Verificación:** `npm run lint` y `npm test` en verde con PostGIS real (postgis/postgis:16-3.4): migración 001 y seed aplicados sin errores; AC-01, 02, 03, 49, 50, 51, 52 con pruebas automatizadas. AC-53 (403 por rol en rutas de supervisor) se completa en las issues que crean esas rutas (#2, #7, #8) con la misma matriz.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-auth-jwt.md)
+- **PR:** ver PR de `feature/1-auth-jwt`
 
 ## 2026-12-08 · #16 · Servidor MCP de TraceCore
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
