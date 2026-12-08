@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import { QrCode, ClipboardCheck, WifiOff } from 'lucide-react';
 import { Card } from '../../components/ui/Card.jsx';
 import { EstadoBadge } from '../../components/ui/Badge.jsx';
-import { ENVIOS_DEMO } from '../../data/mockData.js';
+import { useDemo } from '../../config/modoDemo.js';
 
 export function OperadorHomePage({ vista = 'escanear' }) {
+  const demo = useDemo();
   const titulos = {
     escanear: 'Escanear código QR',
     registrar: 'Registrar estado con GPS',
@@ -46,7 +47,7 @@ export function OperadorHomePage({ vista = 'escanear' }) {
 
           <div className="tc-stack">
             <strong style={{ fontSize: '0.9rem' }}>Envíos recientes disponibles</strong>
-            {ENVIOS_DEMO.slice(0, 2).map((envio) => (
+            {(demo?.ENVIOS_DEMO ?? []).slice(0, 2).map((envio) => (
               <div
                 key={envio.id}
                 className="tc-row"

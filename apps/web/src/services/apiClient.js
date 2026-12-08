@@ -1,5 +1,4 @@
-import { USUARIOS_DEMO, crearTokenDemo } from '../data/mockData.js';
-import { demoPermitido } from '../config/modoDemo.js';
+import { cargarDemo, demoPermitido } from '../config/modoDemo.js';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
@@ -79,8 +78,9 @@ export async function loginRequest(email, password) {
       throw err instanceof ApiError ? err : new ApiError(503, 'API_NO_DISPONIBLE', 'No se pudo conectar con el servidor. Inténtalo de nuevo.');
     }
     // Respaldo demo (solo desarrollo o VITE_MODO_DEMO=true) basado en 001_demo.sql cuando el backend no está levantado
+    const { USUARIOS_DEMO, DEMO_PASSWORD, crearTokenDemo } = await cargarDemo();
     const usuario = USUARIOS_DEMO.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!usuario || password !== 'tracecore123') {
+    if (!usuario || password !== DEMO_PASSWORD) {
       throw new ApiError(401, 'CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos.');
     }
     return {
