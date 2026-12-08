@@ -9,6 +9,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Added
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
+### Changed
+- `PATCH /alertas/:id` usa UPDATE condicional (sin carrera entre PATCH simultáneos); BR-07 se valida dentro de la transacción de creación de ruta; `GET /dashboards/demoras` acepta `desde`/`hasta`; `.env.example` documenta `JWT_EXPIRA` y `LOGIN_*` y la API rechaza en producción el `JWT_SECRET` de ejemplo (sugerencias de QA).
+
+### Added
+- `GET /clientes` y `GET /dashboards/entregas-por-dia` para el panel del supervisor (#38).
 - API de dashboards: `/dashboards/resumen` y `/dashboards/demoras` (#8).
 - API de alertas: `GET /alertas` con filtros y `PATCH /alertas/{id}` con emisión de `alerta.actualizada` (#7).
 - Tiempo real con Socket.IO: salas por envío y supervisión, eventos con `emitido_en`, medición automatizada de RNF-01 y reconexión sin pérdidas (#6). CORS por `CORS_ORIGINS`, revalidación del token en salas y `alerta.creada` apto para clientes (sugerencias de Calidad).
