@@ -8,6 +8,8 @@ export function demoPermitido() {
   return Boolean(import.meta.env.DEV) || import.meta.env.VITE_MODO_DEMO === 'true';
 }
 
+export const EVENTO_DEMO_ACTIVO = 'tracecore:demo-activo';
+
 /** ¿El error indica que la API no está disponible (red, 5xx o 404 sin cuerpo de la API)? */
 export function esApiNoDisponible(err) {
   if (!err || err.name !== 'ApiError') return true;
@@ -23,7 +25,11 @@ export async function conRespaldo(peticion, respaldo) {
   try {
     return { datos: await peticion(), demo: false };
   } catch (err) {
-    if (demoPermitido() && esApiNoDisponible(err)) return { datos: respaldo(), demo: true };
+    if (demoPermitido() && esApiNoDisponible(err)) {
+      // Aviso visible global (AppShell): se están mostrando datos ficticios.
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_DEMO_ACTIVO));
+      return { datos: respaldo(), demo: true };
+    }
     throw err;
   }
 }

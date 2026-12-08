@@ -5,7 +5,9 @@ import { Card, StatCard } from '../../components/ui/Card.jsx';
 import { AlertBanner } from '../../components/ui/AlertBanner.jsx';
 import { GraficaDemoras } from '../../components/graficas/GraficaDemoras.jsx';
 import { GraficaCumplimiento } from '../../components/graficas/GraficaCumplimiento.jsx';
-import { obtenerDemoras, obtenerResumen } from '../../services/supervisorService.js';
+import { GraficaEntregasDia } from '../../components/graficas/GraficaEntregasDia.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { obtenerDemoras, obtenerEntregasPorDia, obtenerResumen } from '../../services/supervisorService.js';
 import { formatearPorcentaje } from '../../services/tablero.js';
 import { useTiempoRealSupervisor } from '../../services/useTiempoRealSupervisor.js';
 
@@ -13,15 +15,17 @@ import { useTiempoRealSupervisor } from '../../services/useTiempoRealSupervisor.
 export function DashboardPage() {
   const [resumen, setResumen] = useState(null);
   const [demoras, setDemoras] = useState([]);
+  const [entregas, setEntregas] = useState([]);
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
-      const [r, d] = await Promise.all([obtenerResumen(), obtenerDemoras()]);
+      const [r, d, e] = await Promise.all([obtenerResumen(), obtenerDemoras(), obtenerEntregasPorDia(14)]);
+      setEntregas(e.datos);
       setResumen(r.datos);
       setDemoras(d.datos);
-      setDemo(r.demo || d.demo);
+      setDemo(r.demo || d.demo || e.demo);
       setError(null);
     } catch (err) {
       setError(err.message || 'No se pudo cargar el panel');
@@ -57,7 +61,12 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {error && <AlertBanner tono="danger" title="No se pudo cargar el panel">{error}</AlertBanner>}
+      {error && (
+        <AlertBanner tono="danger" title="No se pudo cargar el panel" action={<Button variant="secondary" onClick={cargar}>Reintentar</Button>}>
+          {error}
+        </AlertBanner>
+      )}
+      {demo && <AlertBanner tono="warning" title="Modo demostración">Las cifras mostradas son ficticias.</AlertBanner>}
 
       <div className="tc-stat-grid">
         <StatCard label="Envíos activos" value={resumen?.envios_activos ?? '—'} hint="Todos los estados salvo entregado" icon={<Package size={18} color="var(--tc-primary)" aria-hidden="true" />} />
@@ -76,6 +85,9 @@ export function DashboardPage() {
           <GraficaCumplimiento pct={resumen?.entregas_a_tiempo_pct ?? null} />
         </Card>
       </div>
+      <Card title="Entregas por día (últimos 14 días)">
+        {entregas.length ? <GraficaEntregasDia dias={entregas} /> : <p style={{ margin: 0, color: 'var(--tc-text-muted)' }}>Sin entregas en el período.</p>}
+      </Card>
     </div>
   );
 }

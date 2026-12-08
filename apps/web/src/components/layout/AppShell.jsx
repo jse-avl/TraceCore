@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { EVENTO_DEMO_ACTIVO } from '../../config/modoDemo.js';
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -8,6 +10,12 @@ import { Button } from '../ui/Button.jsx';
 export function AppShell() {
   const { usuario, modoDemo, cerrarSesion } = useAuth();
   const navigate = useNavigate();
+  const [demoPorRespaldo, setDemoPorRespaldo] = useState(false);
+  useEffect(() => {
+    const alActivar = () => setDemoPorRespaldo(true);
+    window.addEventListener(EVENTO_DEMO_ACTIVO, alActivar);
+    return () => window.removeEventListener(EVENTO_DEMO_ACTIVO, alActivar);
+  }, []);
 
   if (!usuario) {
     return <Navigate to="/login" replace />;
@@ -30,7 +38,7 @@ export function AppShell() {
         </NavLink>
 
         <div className="tc-topbar__right">
-          {modoDemo && (
+          {(modoDemo || demoPorRespaldo) && (
             <Badge tono="warning" className="tc-demo-badge">
               Modo demostración: datos ficticios
             </Badge>

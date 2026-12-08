@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Input, Select } from '../../components/ui/Input.jsx';
 import { AlertBanner } from '../../components/ui/AlertBanner.jsx';
 import { EstadoBadge } from '../../components/ui/Badge.jsx';
-import { descargarInforme, listarRutas, obtenerInforme } from '../../services/supervisorService.js';
+import { descargarInforme, listarClientes, listarRutas, obtenerInforme } from '../../services/supervisorService.js';
 
 const EXTENSION = { pdf: 'pdf', xlsx: 'xlsx' };
 
@@ -24,6 +24,7 @@ function guardarArchivo(blob, nombre) {
 export function InformesPage() {
   const [filtros, setFiltros] = useState({ desde: '', hasta: '', ruta: '', cliente: '' });
   const [rutas, setRutas] = useState([]);
+  const [clientes, setClientes] = useState([]);
   const [informe, setInforme] = useState(null);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -31,6 +32,7 @@ export function InformesPage() {
 
   useEffect(() => {
     listarRutas().then((r) => setRutas(r.datos)).catch(() => setRutas([]));
+    listarClientes().then((r) => setClientes(r.datos)).catch(() => setClientes([]));
   }, []);
 
   const filtrosValidos = !filtros.desde || !filtros.hasta || filtros.desde <= filtros.hasta;
@@ -82,7 +84,12 @@ export function InformesPage() {
               <option key={r.id} value={r.id}>{r.nombre}</option>
             ))}
           </Select>
-          <Input label="Cliente (ID)" placeholder="UUID opcional" value={filtros.cliente} onChange={campo('cliente')} />
+          <Select label="Cliente" value={filtros.cliente} onChange={campo('cliente')}>
+            <option value="">Todos</option>
+            {clientes.map((c) => (
+              <option key={c.id} value={c.id}>{c.nombre}</option>
+            ))}
+          </Select>
           <div className="tc-row tc-filtros__acciones">
             <Button type="submit" variant="primary" loading={cargando} disabled={!filtrosValidos}>Vista previa</Button>
             <Button variant="secondary" disabled={!filtrosValidos || descargando !== null} onClick={() => descargar('pdf')}>

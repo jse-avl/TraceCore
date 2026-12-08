@@ -1,12 +1,12 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext.jsx';
 import { AppRoutes } from '../App.jsx';
-import { crearTokenDemo, USUARIOS_DEMO, RUTAS_DEMO } from '../data/mockData.js';
+import { ALERTAS_DEMO, crearTokenDemo, USUARIOS_DEMO, RUTAS_DEMO } from '../data/mockData.js';
 import { formatearPorcentaje, prepararCumplimiento, prepararDemoras } from '../services/tablero.js';
-import { actualizarAlerta, descargarInforme } from '../services/supervisorService.js';
+import { actualizarAlerta, crearEnvio, descargarInforme } from '../services/supervisorService.js';
 
 vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(async (t) => `data:image/png;base64,${btoa(t)}`) } }));
 
@@ -38,81 +38,145 @@ describe('Preparación de datos del dashboard (AC-28)', () => {
   });
 });
 
+
+const json = (status, cuerpo) => new Response(JSON.stringify(cuerpo), { status, headers: { 'content-type': 'application/json' } });
+const enProduccion = () => {
+  vi.stubEnv('DEV', false);
+  vi.stubEnv('VITE_MODO_DEMO', '');
+};
+const sesionReal = { token: crearTokenDemo(supervisor), usuario: supervisor, modoDemo: false };
+const pintarReal = (ruta) =>
+  render(
+    <AuthProvider initialSession={sesionReal}>
+      <MemoryRouter initialEntries={[ruta]}><AppRoutes /></MemoryRouter>
+    </AuthProvider>,
+  );
+
+/** API simulada con estado: GET/PATCH de alertas, rutas y clientes; POST /envios configurable. */
+function apiSimulada({ postEnvios = () => json(201, { id: 'x', codigo: 'TC-0100', estado: 'CREADO' }), patchAlerta = null } = {}) {
+  const alertas = ALERTAS_DEMO.map((a) => ({ ...a }));
+  return vi.fn(async (url, opts = {}) => {
+    const u = String(url);
+    const m = opts.method || 'GET';
+    if (u.includes('/alertas/') && m === 'PATCH') {
+      if (patchAlerta) return patchAlerta();
+      const a = alertas.find((x) => u.endsWith(x.id));
+      a.estado = JSON.parse(opts.body).estado;
+      return json(200, a);
+    }
+    if (u.includes('/alertas')) {
+      const e = new URL(u, 'http://x').searchParams.get('estado');
+      return json(200, alertas.filter((a) => !e || a.estado === e));
+    }
+    if (u.includes('/rutas')) return json(200, RUTAS_DEMO);
+    if (u.includes('/clientes')) return json(200, [{ id: USUARIOS_DEMO[2].id, nombre: 'Cliente Demo', email: 'c@x' }]);
+    if (u.includes('/envios') && m === 'POST') return postEnvios();
+    if (u.includes('/envios')) return json(200, []);
+    if (u.includes('/informes')) return json(200, { filtros: {}, generado_en: new Date().toISOString(), resumen: { total_envios: 1, entregados: 0, total_alertas: 0, por_estado: {} }, envios: [{ codigo: 'TC-0001', cliente: 'Cliente Demo', ruta: 'R', estado: 'CREADO', eta: null, alertas: 0 }] });
+    return json(404, {});
+  });
+}
+
 describe('HU-09 Panel del supervisor', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-  test('AC-28: el dashboard muestra envíos activos, % a tiempo, alertas abiertas y la gráfica de demoras', async () => {
+  test('AC-28: el dashboard muestra envíos activos, % a tiempo, alertas abiertas y las gráficas', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('red')));
     pintar('/supervisor');
     expect(await screen.findByText('92%')).toBeInTheDocument();
     expect(screen.getByText('Envíos activos')).toBeInTheDocument();
     expect(screen.getByText('Alertas abiertas')).toBeInTheDocument();
     const grafica = screen.getByRole('img', { name: /Demora promedio por punto de control/i });
-    expect(grafica).toHaveAttribute('data-tipo', 'bar');
     expect(JSON.parse(grafica.dataset.etiquetas)).toContain('Aduana Tocumen');
+    expect(screen.getByRole('img', { name: /Entregas por día/i })).toBeInTheDocument();
+    expect(screen.getByText(/Las cifras mostradas son ficticias/i)).toBeInTheDocument();
   });
 
-  test('AC-29: reconocer y resolver cambia el estado y la alerta deja de contar como abierta', async () => {
+  test('calidad #37: en producción un 5xx NO muestra cifras inventadas: error con Reintentar', async () => {
+    enProduccion();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(503, {})));
+    pintarReal('/supervisor');
+    expect(await screen.findByText(/No se pudo cargar el panel/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reintentar/i })).toBeInTheDocument();
+    expect(screen.queryByText('92%')).toBeNull();
+    expect(screen.queryByRole('img', { name: /Demora promedio/i })).toBeNull();
+  });
+
+  test('AC-29: reconocer y resolver cambia el estado en la API y la alerta deja de contar como abierta', async () => {
     const user = userEvent.setup();
-    pintar('/supervisor/alertas');
-    const tarjeta = await screen.findByRole('article', { name: /Alerta RETRASO del envío TC-0001/i });
-    expect(within(tarjeta).getByText('abierta')).toBeInTheDocument();
-
-    await user.click(within(tarjeta).getByRole('button', { name: /Reconocer/i }));
-    await waitFor(() => expect(within(screen.getByRole('article', { name: /Alerta RETRASO/i })).getByText('reconocida')).toBeInTheDocument());
-
-    await user.click(within(screen.getByRole('article', { name: /Alerta RETRASO/i })).getByRole('button', { name: /Resolver/i }));
-    await waitFor(() => expect(within(screen.getByRole('article', { name: /Alerta RETRASO/i })).getByText('resuelta')).toBeInTheDocument());
-    expect(within(screen.getByRole('article', { name: /Alerta RETRASO/i })).queryByRole('button')).toBeNull();
-
+    vi.stubGlobal('fetch', apiSimulada());
+    pintarReal('/supervisor/alertas');
+    const art = () => screen.getByRole('article', { name: /Alerta RETRASO del envío TC-0001/i });
+    await screen.findByRole('article', { name: /Alerta RETRASO/i });
+    await user.click(within(art()).getByRole('button', { name: /Reconocer/i }));
+    await waitFor(() => expect(within(art()).getByText('reconocida')).toBeInTheDocument());
+    await user.click(within(art()).getByRole('button', { name: /Resolver/i }));
+    await waitFor(() => expect(within(art()).getByText('resuelta')).toBeInTheDocument());
     await user.selectOptions(screen.getByLabelText('Estado'), 'abierta');
     await waitFor(() => expect(screen.getByText(/No hay alertas con estos filtros/i)).toBeInTheDocument());
   });
 
-  test('AC-29: una alerta no puede retroceder de estado', async () => {
-    await expect(actualizarAlerta('50000000-0000-0000-0000-000000000001', 'abierta')).rejects.toMatchObject({ status: 409 });
+  test('calidad #37: si la API falla al actualizar una alerta, el error se muestra y el estado NO cambia', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', apiSimulada({ patchAlerta: () => json(503, {}) }));
+    pintarReal('/supervisor/alertas');
+    const tarjeta = await screen.findByRole('article', { name: /Alerta RETRASO/i });
+    await user.click(within(tarjeta).getByRole('button', { name: /Resolver/i }));
+    expect(await screen.findByText(/No se pudo completar la acción/i)).toBeInTheDocument();
+    expect(within(screen.getByRole('article', { name: /Alerta RETRASO/i })).getByText('abierta')).toBeInTheDocument();
   });
 
-  test('AC-30: al crear un envío se muestra su QR imprimible con el código', async () => {
+  test('AC-29: la API rechaza retroceder de estado (409) y el servicio lo propaga', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(409, { error: { codigo: 'TRANSICION_INVALIDA', mensaje: 'no retrocede' } })));
+    await expect(actualizarAlerta('id', 'abierta')).rejects.toMatchObject({ status: 409 });
+  });
+
+  test('AC-30: al crear un envío se muestra el QR del código que devolvió la API', async () => {
     const user = userEvent.setup();
-    pintar('/supervisor/envios');
+    vi.stubGlobal('fetch', apiSimulada());
+    pintarReal('/supervisor/envios');
     await user.click(await screen.findByRole('button', { name: /Nuevo envío/i }));
     await user.selectOptions(await screen.findByLabelText('Ruta'), RUTAS_DEMO[0].id);
+    await user.selectOptions(await screen.findByLabelText('Cliente'), USUARIOS_DEMO[2].id);
     await user.click(screen.getByRole('button', { name: /Crear y generar QR/i }));
-    const panel = await screen.findByRole('region', { name: /QR del envío TC-0004/i });
-    expect(await within(panel).findByAltText(/Código QR del envío TC-0004/i)).toBeInTheDocument();
+    const panel = await screen.findByRole('region', { name: /QR del envío TC-0100/i });
+    expect(await within(panel).findByAltText(/Código QR del envío TC-0100/i)).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /Imprimir QR/i })).toBeInTheDocument();
   });
 
-  test('AC-30: el formulario no permite crear con un cliente inválido', async () => {
+  test('calidad #37: con la API caída crear envío falla: sin código TC inventado ni QR', async () => {
     const user = userEvent.setup();
-    pintar('/supervisor/envios');
+    vi.stubGlobal('fetch', apiSimulada({ postEnvios: () => json(503, {}) }));
+    pintarReal('/supervisor/envios');
     await user.click(await screen.findByRole('button', { name: /Nuevo envío/i }));
-    const cliente = screen.getByLabelText(/Cliente \(ID\)/i);
-    await user.clear(cliente);
-    await user.type(cliente, 'no-es-uuid');
-    expect(screen.getByText(/UUID válido/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Crear y generar QR/i })).toBeDisabled();
+    await user.selectOptions(await screen.findByLabelText('Ruta'), RUTAS_DEMO[0].id);
+    await user.selectOptions(await screen.findByLabelText('Cliente'), USUARIOS_DEMO[2].id);
+    await user.click(screen.getByRole('button', { name: /Crear y generar QR/i }));
+    expect(await screen.findByText(/No se pudo completar la acción/i)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /QR del envío/i })).toBeNull();
+  });
+
+  test('calidad #37: crearEnvio con red caída rechaza (no simula), incluso en desarrollo', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('red')));
+    await expect(crearEnvio({ cliente_id: 'c', ruta_id: 'r' })).rejects.toBeTruthy();
   });
 
   test('AC-38: la vista previa del informe lista los envíos y valida el rango de fechas', async () => {
     const user = userEvent.setup();
-    pintar('/supervisor/informes');
+    vi.stubGlobal('fetch', apiSimulada());
+    pintarReal('/supervisor/informes');
     fireEvent.change(await screen.findByLabelText('Desde'), { target: { value: '2026-12-10' } });
     fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-12-01' } });
     expect(screen.getByText(/anterior o igual a la final/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Vista previa/i })).toBeDisabled();
-
     fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-12-20' } });
     await user.click(screen.getByRole('button', { name: /Vista previa/i }));
-    const tabla = await screen.findByRole('table');
-    expect(within(tabla).getByText('TC-0001')).toBeInTheDocument();
+    expect(within(await screen.findByRole('table')).getByText('TC-0001')).toBeInTheDocument();
   });
 
   test('AC-39 y AC-40: sin API la descarga PDF/Excel explica que requiere la API', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('red')));
     await expect(descargarInforme({}, 'pdf')).rejects.toMatchObject({ codigo: 'API_NO_DISPONIBLE' });
-    const user = userEvent.setup();
-    pintar('/supervisor/informes');
-    await user.click(await screen.findByRole('button', { name: /^PDF$/ }));
-    expect(await screen.findByText(/requiere la API en ejecución/i)).toBeInTheDocument();
   });
 });

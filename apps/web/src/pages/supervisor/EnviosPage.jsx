@@ -7,21 +7,19 @@ import { Input, Select } from '../../components/ui/Input.jsx';
 import { AlertBanner } from '../../components/ui/AlertBanner.jsx';
 import { EstadoBadge } from '../../components/ui/Badge.jsx';
 import { CodigoQR } from '../../components/seguimiento/CodigoQR.jsx';
-import { crearEnvio, listarEnvios, listarRutas } from '../../services/supervisorService.js';
-import { USUARIOS_DEMO } from '../../data/mockData.js';
+import { crearEnvio, listarClientes, listarEnvios, listarRutas } from '../../services/supervisorService.js';
 
 const ESTADOS = ['CREADO', 'RECOLECTADO', 'EN_TRANSITO', 'EN_ADUANA', 'EN_DISTRIBUCION', 'ENTREGADO'];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CLIENTE_DEMO = USUARIOS_DEMO.find((u) => u.rol === 'cliente')?.id ?? '';
 
 /** Envíos del supervisor (UX-S2, AC-30): tabla filtrable, crear envío y QR imprimible. */
 export function EnviosPage() {
   const [estado, setEstado] = useState('');
   const [envios, setEnvios] = useState(null);
   const [rutas, setRutas] = useState([]);
+  const [clientes, setClientes] = useState([]);
   const [error, setError] = useState(null);
   const [formAbierto, setFormAbierto] = useState(false);
-  const [form, setForm] = useState({ cliente_id: CLIENTE_DEMO, ruta_id: '', eta: '' });
+  const [form, setForm] = useState({ cliente_id: '', ruta_id: '', eta: '' });
   const [creando, setCreando] = useState(false);
   const [qr, setQr] = useState(null);
 
@@ -39,10 +37,10 @@ export function EnviosPage() {
   }, [cargar]);
   useEffect(() => {
     listarRutas().then((r) => setRutas(r.datos)).catch(() => setRutas([]));
+    listarClientes().then((r) => setClientes(r.datos)).catch(() => setClientes([]));
   }, []);
 
-  const clienteValido = UUID.test(form.cliente_id.trim());
-  const puedeCrear = clienteValido && form.ruta_id && !creando;
+  const puedeCrear = form.cliente_id && form.ruta_id && !creando;
 
   const crear = async (e) => {
     e.preventDefault();
@@ -50,7 +48,7 @@ export function EnviosPage() {
     setCreando(true);
     setError(null);
     try {
-      const { datos } = await crearEnvio({ ...form, cliente_id: form.cliente_id.trim() });
+      const datos = await crearEnvio(form);
       setQr(datos);
       setFormAbierto(false);
       await cargar();
@@ -84,14 +82,12 @@ export function EnviosPage() {
                 <option key={r.id} value={r.id}>{r.nombre}</option>
               ))}
             </Select>
-            <Input
-              label="Cliente (ID)"
-              required
-              value={form.cliente_id}
-              onChange={(e) => setForm({ ...form, cliente_id: e.target.value })}
-              error={form.cliente_id && !clienteValido ? 'Debe ser un UUID válido' : undefined}
-              hint="La API aún no expone un listado de clientes"
-            />
+            <Select label="Cliente" required value={form.cliente_id} onChange={(e) => setForm({ ...form, cliente_id: e.target.value })}>
+              <option value="">Selecciona un cliente</option>
+              {clientes.map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
+            </Select>
             <Input label="ETA (opcional)" type="datetime-local" value={form.eta} onChange={(e) => setForm({ ...form, eta: e.target.value })} />
             <div className="tc-row tc-filtros__acciones">
               <Button type="submit" variant="primary" loading={creando} disabled={!puedeCrear}>Crear y generar QR</Button>

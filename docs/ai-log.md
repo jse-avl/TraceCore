@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · PR #37 · Correcciones del bot Calidad: escrituras reales y sin cifras inventadas (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender los bloqueantes de Calidad: `crearEnvio` y `actualizarAlerta` simulaban éxito y el dashboard mostraba cifras inventadas; usar `GET /clientes` y `GET /dashboards/entregas-por-dia` del backend (rama `feature/38-clientes-entregas-dia`).
+- **Qué hizo el agente:** `crearEnvio` y `actualizarAlerta` llaman a la API y fallan si falla (sin código TC falso ni cambios en memoria); lecturas con respaldo demo solo en desarrollo, con aviso global; en producción el dashboard muestra error con "Reintentar"; selector de clientes por nombre en envíos e informes; gráfica de entregas por día (barras apiladas a tiempo/tarde). Fix: la pantalla de envíos leía `{datos}` de `crearEnvio`.
+- **Verificación:** 46 pruebas web en verde (producción 5xx, PATCH/POST que fallan, QR del código devuelto por la API); lint. Sin verificar en navegador tras el cambio ni contra la API real: `/clientes` y `/entregas-por-dia` se simularon según el contrato de esa rama; `/informes` depende de #33.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #37
+
 ## 2026-12-08 · #11 · Panel del supervisor: dashboards Chart.js, alertas, envíos con QR e informes (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de `feature/12-ux-sistema-diseno` (sistema de diseño de Antigravity, sin reescribirlo) y se fusionó `feature/10-portal-cliente` para reutilizar `DetalleEnvio` en UX-S4.
 - **Dirigido por:** José Avila
