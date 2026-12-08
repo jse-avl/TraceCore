@@ -46,3 +46,22 @@ export function esTransicionValida(actual, destino) {
   const j = ESTADOS.indexOf(destino);
   return i >= 0 && j >= 0 && (j === i + 1 || (actual === 'EN_TRANSITO' && destino === 'EN_DISTRIBUCION'));
 }
+
+/** Cuerpo de POST /envios. */
+export const envioNuevoSchema = z.object({
+  cliente_id: z.string().uuid(),
+  ruta_id: z.string().uuid(),
+  eta: z.string().datetime({ offset: true }).optional(),
+});
+
+/** Cuerpo de POST /rutas: puntos de control en orden de recorrido (BR-07 se valida en la API). */
+export const rutaNuevaSchema = z.object({
+  nombre: z.string().min(1).max(120),
+  internacional: z.boolean().default(false),
+  puntos: z
+    .array(z.object({ punto_control_id: z.string().uuid(), tiempo_estimado_min: z.number().int().nonnegative().default(0) }))
+    .min(2),
+});
+
+/** Distancia máxima entre puntos de control consecutivos de una ruta, en metros (BR-07). */
+export const BR07_MAX_M = 150_000;

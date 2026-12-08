@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #2 · API de envíos y rutas (HU-02)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** crear y consultar envíos con código QR único, filtros y aislamiento por cliente; validar BR-07 al crear rutas.
+- **Qué hizo el agente:** `GET/POST /envios`, `GET /envios/{codigo}`, `GET/POST /rutas`, `GET /puntos-control`; esquemas zod `envioNuevoSchema` y `rutaNuevaSchema` en `packages/shared`; openapi.yaml y api.md actualizados (los endpoints de rutas no estaban especificados). Corrección del seed: la ruta nacional 3 tenía tramos de 179 km y 163 km (violaban BR-07); se añadieron los puntos Penonomé y Tolé.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (24 pruebas de API + shared); AC-04, 05, 06, 53, 56 con pruebas, incluida creación concurrente de códigos y una prueba que valida que el seed cumple BR-07.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-envios-rutas.md)
+- **PR:** ver PR de `feature/2-envios`
+
 ## 2026-12-08 · #1 · Autenticación JWT con roles (HU-01)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
