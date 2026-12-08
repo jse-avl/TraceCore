@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #4 · Motor de reglas de validación BR-01…BR-16 (HU-04)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar el motor de reglas con cobertura positiva y negativa de cada BR-xx y distancias con PostGIS.
+- **Qué hizo el agente:** `apps/api/src/reglas/`: `reglas.js` (reglas puras BR-01..06, 08..12, 14, 15), `umbrales.js` (umbrales configurables), `contexto.js` (carga del contexto; distancias con `ST_DistanceSphere` y `geography`), `motor.js` (`evaluar` puro y `evaluarEvento` con PostGIS; orden de reglas, BR-13 idempotencia, BR-16 regla en cada hallazgo). Sin endpoint todavía (lo conecta #3).
+- **Verificación:** `npm run lint` y `npm test` en verde: 38 pruebas unitarias del motor (positivas, negativas y de borde por BR) y 10 pruebas contra PostGIS real con el seed. La prueba de propiedades de 200 eventos (AC-61/NFT-09) queda en #3, donde existe la persistencia.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-motor-reglas.md)
+- **PR:** ver PR de `feature/4-motor-reglas`
+
 ## 2026-12-08 · #2 · API de envíos y rutas (HU-02)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
