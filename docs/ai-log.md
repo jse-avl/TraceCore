@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #11 · Panel del supervisor: dashboards Chart.js, alertas, envíos con QR e informes (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de `feature/12-ux-sistema-diseno` (sistema de diseño de Antigravity, sin reescribirlo) y se fusionó `feature/10-portal-cliente` para reutilizar `DetalleEnvio` en UX-S4.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** panel del supervisor (HU-09, AC-28..30): dashboards Chart.js de envíos activos, entregas a tiempo, alertas abiertas y demoras por punto de control con la API del PR #32, bandeja de alertas, creación de envíos con QR y exportación de informes del PR #33.
+- **Qué hizo el agente:** `DashboardPage` (tarjetas + gráficas de barras de demoras y anillo de cumplimiento, refresco por la sala `supervision`), `AlertasPage` (filtros, reconocer, resolver), `EnviosPage` (tabla filtrable, crear envío, QR imprimible con `qrcode`), `InformesPage` (filtros, vista previa y descarga PDF/Excel), `supervisorService` con respaldo demo, `tablero.js` (lógica pura) y pruebas.
+- **Verificación:** lint y pruebas en verde (AC-28, AC-29, AC-30, AC-38..40 en capa de UI; Chart.js se sustituye por un marcador en jsdom). Verificado en Chromium (Playwright) contra un servidor mock de API + Socket.IO basado en `openapi.yaml`: dashboard a 1920×1080 (proyector) y 360×800, reconocer/resolver alertas (el dashboard pasa a 0 abiertas), crear envío con QR, vista previa y descarga de informe, detalle con mapa. No se probó contra la API real ni con archivos PDF/Excel reales (el mock devuelve bytes de prueba), ni la impresión física del QR.
+- **Decisiones y correcciones humanas:** ninguna todavía. Pendiente de decisión: la API no tiene listado de clientes, por lo que el formulario pide el UUID del cliente; y la gráfica "entregas por día" de UX-S1 no tiene endpoint, por eso se muestra el anillo de cumplimiento.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-panel-supervisor.md), [dashboard proyector](evidencias/capturas/2026-12-08-11-supervisor-dashboard-proyector-1920.png), [dashboard móvil](evidencias/capturas/2026-12-08-11-supervisor-dashboard-movil-360.png), [alertas antes](evidencias/capturas/2026-12-08-11-supervisor-alertas-antes.png), [alertas después](evidencias/capturas/2026-12-08-11-supervisor-alertas-despues.png), [envío con QR](evidencias/capturas/2026-12-08-11-supervisor-envio-qr.png), [informes](evidencias/capturas/2026-12-08-11-supervisor-informes.png), [detalle de envío](evidencias/capturas/2026-12-08-11-supervisor-detalle-envio.png)
+- **PR:** pendiente de número (rama `feature/11-panel-supervisor`)
+
 ## 2026-12-08 · #10 · Portal del cliente: mapa Leaflet y línea de tiempo en vivo (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de su rama `feature/12-ux-sistema-diseno` y se reutilizó su sistema de diseño sin reescribirlo.
 - **Dirigido por:** José Avila

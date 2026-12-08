@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- Panel del supervisor: dashboard con gráficas Chart.js (demoras por punto de control y entregas a tiempo), bandeja de alertas, envíos con QR imprimible e informes con descarga PDF/Excel (`AC-28`, `AC-29`, `AC-30`, `AC-38`..`AC-40`) en `apps/web`.
 - Portal del cliente: detalle de envío con mapa Leaflet/OpenStreetMap y línea de tiempo en vivo por Socket.IO, con recuperación al reconectar (`AC-25`, `AC-26`, `AC-27`, `AC-63`) en `apps/web`.
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
 - Monorepo con npm workspaces: `apps/api`, `apps/web` (PWA), `apps/mcp`, `packages/shared`.
