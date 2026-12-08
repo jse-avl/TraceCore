@@ -51,7 +51,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** implementar el motor de reglas con cobertura positiva y negativa de cada BR-xx y distancias con PostGIS.
 - **Qué hizo el agente:** `apps/api/src/reglas/`: `reglas.js` (reglas puras BR-01..06, 08..12, 14, 15), `umbrales.js` (umbrales configurables), `contexto.js` (carga del contexto; distancias con `ST_DistanceSphere` y `geography`), `motor.js` (`evaluar` puro y `evaluarEvento` con PostGIS; orden de reglas, BR-13 idempotencia, BR-16 regla en cada hallazgo). Sin endpoint todavía (lo conecta #3).
-- **Verificación:** `npm run lint` y `npm test` en verde: 38 pruebas unitarias del motor (positivas, negativas y de borde por BR) y 10 pruebas contra PostGIS real con el seed. La prueba de propiedades de 200 eventos (AC-61/NFT-09) queda en #3, donde existe la persistencia.
+- **Verificación:** `npm run lint` y `npm test` en verde: 38 pruebas unitarias del motor (positivas, negativas y de borde por BR) y 10 pruebas contra PostGIS real con el seed. La prueba de propiedades de 200 eventos (AC-61/NFT-09) queda en #3, donde existe la persistencia. Tras integrar develop, el orden de evaluación sigue `PRECEDENCIA_REGLAS` de `packages/shared` y BR-15 devuelve 403/404.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-motor-reglas.md)
 - **PR:** ver PR de `feature/4-motor-reglas`
@@ -76,6 +76,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-auth-jwt.md)
 - **PR:** ver PR de `feature/1-auth-jwt`
 
+## 2026-12-08 · PR #20 · Correcciones del bot QA
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** corregir los hallazgos del bot QA (AC, BR-04/AC-11, escenarios por regla, OpenAPI y precedencia, CI con PostGIS, runner de migraciones, dependencias).
+- **Qué hizo el agente:** AC-67..71 y ajustes a AC-11/12/44/55/56/65; precedencia y 400 vs 422 en business-rules; OpenAPI con 200/400/403; `packages/shared` sincronizado; `db:migrate`/`db:seed` con tablas de control; CI con PostGIS, cobertura y build; `.dockerignore`, bcryptjs, zod 4 y vitest 5; «Dado» en todos los AC.
+- **Verificación:** migración y seed probados en PostGIS real (idempotentes); lint, pruebas con cobertura y `vite build` en local. Quedan 3 avisos moderados de npm audit (transitivas de vite-plugin-pwa). e2e sigue pendiente en #18.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-qa.md)
+- **PR:** #20
+
 ## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
@@ -94,4 +104,4 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Verificación:** `npm run lint` y `npm test` en verde en local; revisión humana pendiente en el PR.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fundacion.md)
-- **PR:** ver PR de `feature/0-fundacion`
+- **PR:** #20
