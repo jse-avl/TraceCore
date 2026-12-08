@@ -7,7 +7,7 @@ servers:
   - url: http://localhost:3000/api/v1
 security:
   - bearerAuth: []
-tags: [{name: Auth}, {name: Envios}, {name: Eventos}, {name: Rastreo}, {name: Alertas}, {name: Dashboards}, {name: Informes}]
+tags: [{name: Salud}, {name: Auth}, {name: Envios}, {name: Eventos}, {name: Rastreo}, {name: Alertas}, {name: Dashboards}, {name: Informes}]
 paths:
   /auth/login:
     post:
@@ -72,9 +72,17 @@ paths:
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/EventoNuevo' } } }
+      description: |
+        Orden de evaluación: 401 → 403 (rol) → 400 (esquema) → 404 → 403 (punto inactivo) → 200 (duplicado BR-13) → 422 (reglas) → 201.
+        Ver docs/specs/business-rules.md (precedencia y criterio 400 vs 422).
       responses:
-        '201': { description: Aceptado, content: { application/json: { schema: { $ref: '#/components/schemas/EventoRespuesta' } } } }
-        '422': { description: Rechazado por una regla BR-xx, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+        '200': { description: 'Duplicado idempotente (BR-13): devuelve el evento ya registrado', content: { application/json: { schema: { $ref: '#/components/schemas/EventoRespuesta' } } } }
+        '201': { description: Aceptado (con avisos BR-06/BR-12 si aplican), content: { application/json: { schema: { $ref: '#/components/schemas/EventoRespuesta' } } } }
+        '400': { description: 'Cuerpo inválido según el esquema compartido (JSON mal formado, tipo o rango)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { description: 'Rol sin permiso o punto de control inactivo (BR-15)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { description: 'Cuerpo válido pero rechazado por una regla BR-xx (error.codigo)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
   /envios/{codigo}/historial:
     get:
       tags: [Rastreo]
@@ -143,8 +151,11 @@ paths:
             application/pdf: { schema: { type: string, format: binary } }
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
   /health:
+    servers:
+      - url: http://localhost:3000
+        description: Sin prefijo /api/v1
     get:
-      tags: [Auth]
+      tags: [Salud]
       security: []
       summary: Salud
       responses:
