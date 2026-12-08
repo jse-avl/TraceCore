@@ -35,6 +35,35 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), [lista de envíos](evidencias/capturas/2026-12-08-10-cliente-mis-envios-escritorio.png), [detalle escritorio](evidencias/capturas/2026-12-08-10-cliente-detalle-mapa-escritorio.png), [detalle móvil 360 px](evidencias/capturas/2026-12-08-10-cliente-detalle-movil-360.png), [actualización en vivo](evidencias/capturas/2026-12-08-10-cliente-actualizacion-en-vivo.png)
 - **PR:** #36
+## 2026-12-08 · #9 · PWA del operador: escaneo QR, GPS y cola sin conexión
+- **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar las pantallas móviles `UX-O2..UX-O5` para escaneo QR, captura GPS con aviso de precisión, explicación de rechazos `BR-xx` y cola sin conexión (`AC-21..AC-24`).
+- **Qué hizo el agente:** agregó `EscanerQR` (`jsQR` + `BarcodeDetector` + código manual), `EscanearPage`, `RegistrarEventoPage`, `ColaOfflinePage`, `operadorService` (con motor demo de respaldo BR-01..BR-15) y `colaOffline`; escribió pruebas unitarias `operador.test.jsx` y `cola.test.js`.
+- **Verificación:** `npm run lint`, `npm test` (13 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 sin errores de consola.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), [escaneo QR](evidencias/capturas/2026-12-08-9-pwa-escanear-qr.png), [rechazo BR-08](evidencias/capturas/2026-12-08-9-pwa-rechazo-br08.png), [cola sin conexión](evidencias/capturas/2026-12-08-9-pwa-cola-offline.png)
+- **PR:** pendiente (rama `feature/9-pwa-operador`)
+
+## 2026-12-08 · PR #35 · Puntos de control del operador desde la API (sin datos demo en producción)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** reemplazar los puntos de control demo de la pantalla de registro por la API real.
+- **Qué hizo el agente:** `obtenerRutaConPuntos` usa `GET /rutas` (la API ya devuelve, por ruta, los puntos en orden con `punto_control_id`, `lat`, `lng` y `radio_m`; `GET /puntos-control` no es necesario) y completa `ruta_nombre` e `internacional` del envío. Sin API en producción: error con "Reintentar" y registro deshabilitado; el respaldo demo solo en desarrollo.
+- **Verificación:** 38 pruebas web en verde (4 nuevas en `puntosControlApi.test.jsx`); lint. Sin verificar en navegador ni contra la API real. Nota: `GET /rutas` y `GET /puntos-control` existen en el código de la API pero no figuran en `docs/specs/openapi.yaml`.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #35
+
+## 2026-12-08 · PR #35 · Correcciones del bot Calidad: registro y cola offline fiables (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender los 3 bloqueantes de Calidad: éxito simulado con la API caída, cola que marcaba sincronizado lo no enviado y 4xx que descartaban eventos válidos.
+- **Qué hizo el agente:** `registrarEventoEnvio` ya no simula éxito (simulador solo en desarrollo); `enviarEventoApi` estricta, usada por la cola; red/5xx/401/403/408/429 dejan el evento pendiente (401/403 piden iniciar sesión y detienen el envío); solo un 422 BR-xx es rechazo definitivo; envío por `registrado_en`; `operador_id` en cada ítem. Además `eventoNuevoSchema` usa `z.guid()` porque zod 4 rechazaba los UUID de la semilla (`1000…`).
+- **Verificación:** 34 pruebas web en verde (11 nuevas en `colaFiabilidad.test.js`); lint ejecutado. Sin verificar en navegador. Pendiente: los puntos de control de la pantalla de registro aún salen de datos demo.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #35
 
 ## 2026-12-08 · PR #26 · Correcciones del bot Calidad: respaldo demo solo en desarrollo (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
@@ -54,6 +83,8 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Verificación:** `npm run lint`, `npm test` (7 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 y 1280×800 sin desbordamiento horizontal ni errores de consola.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
+- **PR:** #26 (rama `feature/12-ux-sistema-diseno`)
+
 - **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)
 ## 2026-12-08 · Sugerencias de QA (carrera en alertas, entorno, BR-07, demoras)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
