@@ -28,7 +28,7 @@ export const ubicacionSchema = z.object({
 /** Cuerpo de POST /envios/{codigo}/eventos. */
 export const eventoNuevoSchema = z.object({
   estado: estadoSchema,
-  punto_control_id: z.string().uuid(),
+  punto_control_id: z.guid(),
   ubicacion: ubicacionSchema,
   registrado_en: z.string().datetime().optional(),
   notas: z.string().max(500).optional(),
@@ -66,6 +66,6 @@ export const errorSchema = z.object({
 
 /** Respuesta 200/201 de POST /envios/{codigo}/eventos. */
 export const eventoRespuestaSchema = z.object({
-  evento: z.object({ id: z.string().uuid(), estado: estadoSchema }).passthrough(),
+  evento: z.object({ id: z.guid(), estado: estadoSchema }).passthrough(),
   avisos: z.array(z.object({ regla: codigoReglaSchema, tipo: tipoAlertaSchema }).passthrough()),
 });
