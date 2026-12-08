@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- Historial y GeoJSON de rastreo por envío (`/historial`, `/rastreo`) con filtro `desde` para reconexión (#5).
 - Registro de eventos `POST /envios/{codigo}/eventos` con motor de reglas, alertas persistidas y bus de eventos; `GET /envios` paginado; script de carga autocannon (#3).
 - Motor de reglas BR-01…BR-16 con umbrales configurables y distancias PostGIS, sin endpoint aún (#4).
 - API de envíos y rutas: `/envios`, `/rutas`, `/puntos-control`; BR-07 al crear rutas; seed con ruta nacional corregida (#2).

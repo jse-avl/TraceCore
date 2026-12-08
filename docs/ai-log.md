@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #5 · API de rastreo e historial (HU-05)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** consultar el historial cronológico y el GeoJSON de rastreo de un envío, con aislamiento por cliente.
+- **Qué hizo el agente:** `rastreo/{service,routes}.js`: `GET /envios/{codigo}/historial` (con `desde` para reconexión) y `GET /envios/{codigo}/rastreo` (FeatureCollection con ruta, puntos de control con `visitado`, eventos y `posicion_actual`). openapi.yaml documenta `desde`.
+- **Verificación:** `npm run lint` y pruebas contra PostGIS real: 5 pruebas de rastreo (AC-17, AC-18, aislamiento por cliente, rol operador 403, `desde`).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-rastreo-historial.md)
+- **PR:** ver PR de `feature/5-rastreo`
+
 ## 2026-12-08 · #3 · Registro de eventos de punto de control (HU-03)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila

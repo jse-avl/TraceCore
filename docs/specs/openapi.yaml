@@ -105,8 +105,10 @@ paths:
   /envios/{codigo}/historial:
     get:
       tags: [Rastreo]
-      summary: Línea de tiempo
-      parameters: [{ $ref: '#/components/parameters/Codigo' }]
+      summary: Línea de tiempo (eventos aceptados en orden cronológico)
+      parameters:
+        - { $ref: '#/components/parameters/Codigo' }
+        - { name: desde, in: query, description: 'Solo eventos con recibido_en posterior (reconexión, AC-63)', schema: { type: string, format: date-time } }
       responses:
         '200': { description: Eventos, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Evento' } } } } }
   /envios/{codigo}/rastreo:
