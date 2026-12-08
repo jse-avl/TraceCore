@@ -1,7 +1,7 @@
 import { ESTADOS, esTransicionValida, eventoNuevoSchema } from '@tracecore/shared';
 import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
 import { ApiError, apiFetch } from './apiClient.js';
-import { demoPermitido, esApiNoDisponible } from '../config/modoDemo.js';
+import { conRespaldo, demoPermitido, esApiNoDisponible } from '../config/modoDemo.js';
 
 export class SinConexionError extends Error {
   constructor(mensaje = 'Sin conexión a la red') {
@@ -89,14 +89,37 @@ export function distanciaMetros(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-export function obtenerPuntosDeRuta(rutaId) {
-  const ruta = RUTAS_DEMO.find((r) => r.id === rutaId);
-  if (!ruta) return PUNTOS_CONTROL_DEMO;
-  const ordenados = ruta.puntos
-    .map((id) => PUNTOS_CONTROL_DEMO.find((p) => p.id === id))
-    .filter(Boolean);
-  const resto = PUNTOS_CONTROL_DEMO.filter((p) => !ruta.puntos.includes(p.id));
-  return [...ordenados, ...resto];
+/**
+ * Ruta del envío con sus puntos de control en orden, desde GET /rutas (la API ya devuelve lat, lng y radio_m).
+ * Sin API solo hay respaldo demo en desarrollo (`conRespaldo`); en producción el error se propaga.
+ */
+export async function obtenerRutaConPuntos(rutaId) {
+  const aRuta = (r) => ({
+    id: r.id,
+    nombre: r.nombre,
+    internacional: r.internacional,
+    puntos: [...(r.puntos ?? [])]
+      .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
+      .map((p) => ({ id: p.punto_control_id ?? p.id, codigo: p.codigo, nombre: p.nombre, lat: Number(p.lat), lng: Number(p.lng), radio_m: p.radio_m, activo: p.activo ?? true })),
+  });
+  const { datos } = await conRespaldo(
+    async () => {
+      const rutas = await apiFetch('/rutas');
+      const ruta = rutas.find((r) => r.id === rutaId);
+      if (!ruta) throw new ApiError(404, 'RUTA_NO_ENCONTRADA', 'La ruta del envío no existe.');
+      return aRuta(ruta);
+    },
+    () => {
+      const ruta = RUTAS_DEMO.find((r) => r.id === rutaId) ?? RUTAS_DEMO[0];
+      return {
+        id: ruta.id,
+        nombre: ruta.nombre,
+        internacional: ruta.internacional,
+        puntos: ruta.puntos.map((id) => PUNTOS_CONTROL_DEMO.find((p) => p.id === id)).filter(Boolean),
+      };
+    },
+  );
+  return datos;
 }
 
 export async function obtenerEnvio(codigo) {

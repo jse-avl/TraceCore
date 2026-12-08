@@ -7,14 +7,13 @@ import { Badge, EstadoBadge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { Input, Select, Textarea } from '../../components/ui/Input.jsx';
-import { PUNTOS_CONTROL_DEMO } from '../../data/mockData.js';
 import { encolarEventoOffline } from '../../services/colaOffline.js';
 import {
   esErrorReintentable,
   estaSinConexion,
   getForzarOffline,
   obtenerEnvio,
-  obtenerPuntosDeRuta,
+  obtenerRutaConPuntos,
   registrarEventoEnvio,
   setForzarOffline,
   siguienteEstadoSugerido,
@@ -32,7 +31,10 @@ export function RegistrarEventoPage() {
   const [codigo, setCodigo] = useState(codigoParam);
   const [envio, setEnvio] = useState(null);
   const [estado, setEstado] = useState('EN_ADUANA');
-  const [puntoId, setPuntoId] = useState(PUNTOS_CONTROL_DEMO[1].id);
+  const [puntoId, setPuntoId] = useState('');
+  const [puntosDisponibles, setPuntosDisponibles] = useState([]);
+  const [errorPuntos, setErrorPuntos] = useState('');
+  const [intentoCarga, setIntentoCarga] = useState(0);
   const [ubicacion, setUbicacion] = useState({ lat: 8.974, lng: -79.615, precision_m: 12 });
   const [notas, setNotas] = useState('');
   const [gpsError, setGpsError] = useState('');
@@ -44,28 +46,34 @@ export function RegistrarEventoPage() {
 
   useEffect(() => {
     let activo = true;
+    setErrorPuntos('');
     obtenerEnvio(codigo)
-      .then((data) => {
+      .then(async (data) => {
         if (!activo) return;
-        setEnvio(data);
-        const sug = siguienteEstadoSugerido(data.estado, data.internacional);
+        const ruta = await obtenerRutaConPuntos(data.ruta_id);
+        if (!activo) return;
+        const completo = { ...data, ruta_nombre: data.ruta_nombre || ruta.nombre, internacional: data.internacional ?? ruta.internacional };
+        setEnvio(completo);
+        setPuntosDisponibles(ruta.puntos);
+        const sug = siguienteEstadoSugerido(completo.estado, completo.internacional);
         if (sug) setEstado(sug);
-        const puntos = obtenerPuntosDeRuta(data.ruta_id);
-        if (puntos.length > 0) {
-          setPuntoId(puntos[0].id);
-          setUbicacion({ lat: puntos[0].lat, lng: puntos[0].lng, precision_m: 10 });
+        if (ruta.puntos.length > 0) {
+          setPuntoId(ruta.puntos[0].id);
+          setUbicacion({ lat: ruta.puntos[0].lat, lng: ruta.puntos[0].lng, precision_m: 10 });
         }
       })
-      .catch(() => {
-        if (activo) setEnvio(null);
+      .catch((err) => {
+        if (!activo) return;
+        setEnvio(null);
+        setPuntosDisponibles([]);
+        setErrorPuntos(err.message || 'No se pudo cargar el envío ni los puntos de control.');
       });
     return () => {
       activo = false;
     };
-  }, [codigo]);
+  }, [codigo, intentoCarga]);
 
-  const puntosDisponibles = obtenerPuntosDeRuta(envio?.ruta_id);
-  const puntoSeleccionado = puntosDisponibles.find((p) => p.id === puntoId) || PUNTOS_CONTROL_DEMO[0];
+  const puntoSeleccionado = puntosDisponibles.find((p) => p.id === puntoId) || puntosDisponibles[0] || null;
   const bajaPrecision = ubicacion.precision_m != null && Number(ubicacion.precision_m) > 100;
 
   const capturarGps = () => {
@@ -93,6 +101,7 @@ export function RegistrarEventoPage() {
   };
 
   const usarUbicacionPunto = (precision = 10, desfaseLat = 0) => {
+    if (!puntoSeleccionado) return;
     setGpsError('');
     setUbicacion({
       lat: Number((puntoSeleccionado.lat + desfaseLat).toFixed(6)),
@@ -241,6 +250,15 @@ export function RegistrarEventoPage() {
         }
         action={envio ? <EstadoBadge estado={envio.estado} /> : null}
       >
+        {errorPuntos && (
+          <AlertBanner
+            tono="danger"
+            title="No se pudo cargar el envío ni sus puntos de control"
+            action={<Button variant="secondary" onClick={() => setIntentoCarga((n) => n + 1)}>Reintentar</Button>}
+          >
+            {errorPuntos}
+          </AlertBanner>
+        )}
         <form onSubmit={handleConfirmar} className="tc-stack">
           <div className="tc-grid-2">
             <Input
@@ -318,7 +336,7 @@ export function RegistrarEventoPage() {
             onChange={(e) => setNotas(e.target.value)}
           />
 
-          <Button type="submit" block loading={enviando}>
+          <Button type="submit" block loading={enviando} disabled={!puntoSeleccionado}>
             <Send size={18} aria-hidden="true" />
             <span>Confirmar registro</span>
           </Button>

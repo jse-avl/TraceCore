@@ -26,6 +26,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), [escaneo QR](evidencias/capturas/2026-12-08-9-pwa-escanear-qr.png), [rechazo BR-08](evidencias/capturas/2026-12-08-9-pwa-rechazo-br08.png), [cola sin conexión](evidencias/capturas/2026-12-08-9-pwa-cola-offline.png)
 - **PR:** pendiente (rama `feature/9-pwa-operador`)
 
+## 2026-12-08 · PR #35 · Puntos de control del operador desde la API (sin datos demo en producción)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** reemplazar los puntos de control demo de la pantalla de registro por la API real.
+- **Qué hizo el agente:** `obtenerRutaConPuntos` usa `GET /rutas` (la API ya devuelve, por ruta, los puntos en orden con `punto_control_id`, `lat`, `lng` y `radio_m`; `GET /puntos-control` no es necesario) y completa `ruta_nombre` e `internacional` del envío. Sin API en producción: error con "Reintentar" y registro deshabilitado; el respaldo demo solo en desarrollo.
+- **Verificación:** 38 pruebas web en verde (4 nuevas en `puntosControlApi.test.jsx`); lint. Sin verificar en navegador ni contra la API real. Nota: `GET /rutas` y `GET /puntos-control` existen en el código de la API pero no figuran en `docs/specs/openapi.yaml`.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #35
+
 ## 2026-12-08 · PR #35 · Correcciones del bot Calidad: registro y cola offline fiables (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
 - **Dirigido por:** José Avila
