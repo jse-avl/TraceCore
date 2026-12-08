@@ -11,3 +11,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Migración inicial PostGIS y seed de demo con rutas en Panamá.
 - `AGENTS.md`, `skills/` (commits, ai-log, pr) y carpeta `docs/evidencias/`.
 - Bitácora de IA `docs/ai-log.md`.
+- Requisitos RF-xx/RNF-xx (ISO 29148), `docs/specs/quality.md` (matriz de trazabilidad y checklist ISO 25010), pruebas no funcionales y plan ISO 29119, AC-49..66.
+
+### Changed
+- `business-rules.md`: alcance (evento/ruta) y tipo de alerta por regla; BR-07 solo al crear la ruta y BR-14 en cada evento.
+- `alertas`: columnas `notificada_correo_en`, `notificada_push_en` e `intentos_notificacion`.
