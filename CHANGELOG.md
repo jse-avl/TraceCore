@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- Registro de eventos `POST /envios/{codigo}/eventos` con motor de reglas, alertas persistidas y bus de eventos; `GET /envios` paginado; script de carga autocannon (#3).
 - Motor de reglas BR-01…BR-16 con umbrales configurables y distancias PostGIS, sin endpoint aún (#4).
 - API de envíos y rutas: `/envios`, `/rutas`, `/puntos-control`; BR-07 al crear rutas; seed con ruta nacional corregida (#2).
 - Autenticación JWT con roles (`/auth/login`, `/auth/me`, `/auth/push-suscripciones`), límite de intentos de login y servicio PostGIS en CI (#1).

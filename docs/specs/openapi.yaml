@@ -68,6 +68,8 @@ paths:
         - { name: ruta, in: query, schema: { type: string, format: uuid } }
         - { name: desde, in: query, schema: { type: string, format: date-time } }
         - { name: hasta, in: query, schema: { type: string, format: date-time } }
+        - { name: limite, in: query, description: Máximo de filas (por defecto 100), schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+        - { name: desplazamiento, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Envio' } } } } }
     post:
@@ -209,5 +211,5 @@ components:
     Envio: { type: object, properties: { id: { type: string, format: uuid }, codigo: { type: string }, estado: { $ref: '#/components/schemas/Estado' }, ruta_id: { type: string, format: uuid }, cliente_id: { type: string, format: uuid }, eta: { type: string, format: date-time } } }
     EventoNuevo: { type: object, required: [estado, punto_control_id, ubicacion], properties: { estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time }, notas: { type: string, maxLength: 500 } } }
     Evento: { type: object, properties: { id: { type: string, format: uuid }, estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time } } }
-    EventoRespuesta: { type: object, properties: { evento: { $ref: '#/components/schemas/Evento' }, avisos: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } }
+    EventoRespuesta: { type: object, properties: { duplicado: { type: boolean, description: 'true si es un reenvío idempotente (BR-13); responde 200 con el evento existente' }, evento: { $ref: '#/components/schemas/Evento' }, avisos: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } }
     Alerta: { type: object, properties: { id: { type: string, format: uuid }, envio_id: { type: string, format: uuid }, tipo: { $ref: '#/components/schemas/TipoAlerta' }, severidad: { type: string, enum: [baja, media, alta] }, regla: { type: string, example: BR-06 }, mensaje: { type: string }, estado: { type: string, enum: [abierta, reconocida, resuelta] }, creada_en: { type: string, format: date-time } } }

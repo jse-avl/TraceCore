@@ -12,7 +12,7 @@ export class ApiError extends Error {
 export function manejadorErrores(err, _req, res, _next) {
   if (err instanceof ApiError) {
     if (err.extra.retryAfter) res.set('Retry-After', String(err.extra.retryAfter));
-    return res.status(err.status).json({ error: { codigo: err.codigo, mensaje: err.message, ...(err.extra.detalle ? { detalle: err.extra.detalle } : {}) } });
+    return res.status(err.status).json({ error: { codigo: err.codigo, mensaje: err.message, ...(err.extra.detalle ? { detalle: err.extra.detalle } : {}), ...(err.extra.alerta_id ? { alerta_id: err.extra.alerta_id } : {}) } });
   }
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { codigo: 'CUERPO_INVALIDO', mensaje: 'JSON mal formado' } });

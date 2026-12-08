@@ -71,6 +71,16 @@ test('AC-06 filtros por estado y rango de fechas', async (t) => {
   assert.equal((await srv.peticion('GET', '/envios?desde=ayer', { token: sup })).status, 400);
 });
 
+test('GET /envios se pagina (limite y desplazamiento) y valida los parámetros', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  const pagina1 = await srv.peticion('GET', '/envios?limite=2', { token: sup });
+  const pagina2 = await srv.peticion('GET', '/envios?limite=2&desplazamiento=2', { token: sup });
+  assert.equal(pagina1.body.length, 2);
+  assert.ok(pagina2.body.length >= 1);
+  assert.ok(!pagina2.body.some((e) => pagina1.body.some((x) => x.codigo === e.codigo)));
+  assert.equal((await srv.peticion('GET', '/envios?limite=9999', { token: sup })).status, 400);
+});
+
 test('GET /envios/{codigo}: detalle para operador y 404 si no existe', async (t) => {
   if (!bd) return t.skip('sin PostgreSQL');
   const r = await srv.peticion('GET', '/envios/TC-0001', { token: ope });
