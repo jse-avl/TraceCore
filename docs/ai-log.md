@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · Sugerencias de QA (carrera en alertas, entorno, BR-07, demoras)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender las sugerencias de QA tras aprobar la pila #21–#39.
+- **Qué hizo el agente:** UPDATE condicional en `actualizarAlerta`; `.env.example` con `JWT_EXPIRA`/`LOGIN_*` y rechazo del secreto de ejemplo en producción; BR-07 dentro de la transacción; rango `desde`/`hasta` en `/dashboards/demoras`.
+- **Verificación:** lint y tests en verde con PostGIS real (132 pruebas API).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-sugerencias-qa.md)
+- **PR:** ver PR de `feature/40-sugerencias-qa`
+
 ## 2026-12-08 · #38 · Endpoints de apoyo al panel: clientes y entregas por día (HU-20)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila

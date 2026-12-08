@@ -96,6 +96,12 @@ export const clienteSchema = z.object({ id: z.guid(), nombre: z.string(), email:
 /** Consulta de GET /dashboards/entregas-por-dia. */
 export const entregasPorDiaQuerySchema = z.object({ dias: z.coerce.number().int().min(1).max(90).default(14) });
 
+/** Consulta de GET /dashboards/demoras: rango opcional (fecha o fecha-hora ISO) sobre la hora de llegada; `desde` ≤ `hasta`. */
+const fechaIso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'fecha inválida');
+export const demorasQuerySchema = z
+  .object({ desde: fechaIso.optional(), hasta: fechaIso.optional() })
+  .refine((q) => !q.desde || !q.hasta || Date.parse(q.desde) <= Date.parse(q.hasta), { message: 'desde no puede ser posterior a hasta' });
+
 /** Fila de GET /dashboards/entregas-por-dia: entregas de un día según cumplieron la ETA. */
 export const entregaDiaSchema = z.object({
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
