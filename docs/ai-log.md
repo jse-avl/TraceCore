@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #8 · API de dashboards (HU-10)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** indicadores agregados para el supervisor: resumen y demoras por punto de control.
+- **Qué hizo el agente:** `dashboards/{service,routes}.js`: `GET /dashboards/resumen` (envíos activos, % de entregas a tiempo, alertas abiertas) y `GET /dashboards/demoras` (demora promedio por punto, mayor a menor, misma definición que BR-06). Solo supervisor. openapi.yaml: `entregas_a_tiempo_pct` admite null; `demoras` añade `codigo` y `llegadas`.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (114 pruebas de API); datos de prueba con cifras calculadas a mano (66,7 % a tiempo; demoras 90 y 10 min).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-dashboards.md)
+- **PR:** ver PR de `feature/8-dashboards`
+
 ## 2026-12-08 · #7 · API de alertas y persistencia desde el motor de reglas (HU-19)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
@@ -51,7 +61,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** POST /envios/{codigo}/eventos con motor de reglas, persistencia transaccional de eventos y alertas, idempotencia y publicación en un bus interno.
 - **Qué hizo el agente:** `eventos/{service,routes,mapeo}.js` y `alertas/repositorio.js`: única vía de escritura en `eventos` (bloqueo de la fila del envío, evaluación, INSERT/UPDATE de estado, alertas de rechazo con `evento_id` nulo y avisos ligados al evento; emisión en `bus` solo tras el COMMIT). Contexto del motor en una consulta (menos viajes a la BD). `GET /envios` paginado (hallazgo del script de carga). Script de carga `apps/api/scripts/carga.js` (autocannon) y job `carga-ligera` en CI.
-- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (90 pruebas de API). AC-07, 08, 09 (incluidos 8 reenvíos simultáneos), 10..16 vía HTTP, 47, 54, 55, 59, 61 (estático + prueba de propiedades con 200 eventos: 48 aceptados, 152 rechazados, 0 violaciones). AC-62: script listo y ejecutado localmente, pero la máquina estaba al 100 % de CPU (baseline /health: 156 rps), por lo que sus latencias no son representativas; el criterio queda pendiente de medir en CI (job `carga-ligera`, informativo). Sí se cumplió 0×5xx, 0 duplicados y 0 perdidos.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (90 pruebas de API). AC-07, 08, 09 (incluidos 8 reenvíos simultáneos), 10..16 vía HTTP, 47, 54, 55, 59, 61 (estático + prueba de propiedades con 200 eventos: 48 aceptados, 152 rechazados, 0 violaciones). AC-62: en local la máquina estaba al 100 % de CPU (baseline /health: 156 rps) y las latencias no eran representativas; se midió en CI (job `carga-ligera`, Linux): 39 761 solicitudes, 1 325 rps, p97,5 = 31 ms, 0 × 5xx, 0 duplicados, 0 perdidos (reporte en `docs/evidencias/pruebas/2026-12-08-nft03-carga-ligera-ci.json`, extraído del log del job).
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-registro-eventos.md)
 - **PR:** ver PR de `feature/3-registro-eventos`

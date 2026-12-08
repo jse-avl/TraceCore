@@ -154,7 +154,7 @@ paths:
       responses:
         '200':
           description: Resumen
-          content: { application/json: { schema: { type: object, properties: { envios_activos: { type: integer }, entregas_a_tiempo_pct: { type: number }, alertas_abiertas: { type: integer } } } } }
+          content: { application/json: { schema: { type: object, properties: { envios_activos: { type: integer }, entregas_a_tiempo_pct: { type: number, nullable: true, description: 'null si no hay entregas con ETA' }, alertas_abiertas: { type: integer } } } } }
   /dashboards/demoras:
     get:
       tags: [Dashboards]
@@ -162,7 +162,7 @@ paths:
       responses:
         '200':
           description: Demoras
-          content: { application/json: { schema: { type: array, items: { type: object, properties: { punto_control: { type: string }, demora_min_promedio: { type: number } } } } } }
+          content: { application/json: { schema: { type: array, items: { type: object, properties: { punto_control: { type: string }, codigo: { type: string }, demora_min_promedio: { type: number }, llegadas: { type: integer } } } } } }
   /informes:
     get:
       tags: [Informes]
