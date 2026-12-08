@@ -142,6 +142,7 @@ export function RegistrarEventoPage() {
         tipo: 'exito',
         evento: resp.evento,
         avisos: resp.avisos || [],
+        simulado: Boolean(resp.simulado),
       });
     } catch (err) {
       // Red caída, 5xx, 429 o sesión vencida: el evento no se pierde, queda pendiente en la cola (AC-24).
@@ -188,7 +189,12 @@ export function RegistrarEventoPage() {
       {resultado?.tipo === 'exito' && (
         <Card title="Resultado del registro (UX-O4)">
           <div className="tc-stack">
-            <AlertBanner tono="success" title="Evento registrado correctamente">
+            {resultado.simulado && (
+              <AlertBanner tono="warning" title="Registro simulado (modo demostración)">
+                La API no respondió: este evento NO se envió al servidor y no aparecerá en el seguimiento real.
+              </AlertBanner>
+            )}
+            <AlertBanner tono="success" title={resultado.simulado ? 'Evento simulado en este dispositivo' : 'Evento registrado correctamente'}>
               El envío <strong className="tc-mono">{codigo}</strong> pasó a{' '}
               <strong>{resultado.evento.estado}</strong>.
             </AlertBanner>

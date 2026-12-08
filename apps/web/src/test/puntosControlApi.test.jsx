@@ -75,3 +75,25 @@ describe('Puntos de control del operador desde la API (calidad #35)', () => {
     await expect(obtenerRutaConPuntos('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({ codigo: 'RUTA_NO_ENCONTRADA' });
   });
 });
+
+describe('Registro simulado con sesión real (VITE_MODO_DEMO)', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+  test('si la API no responde y el demo está permitido, el registro se marca simulado y se avisa', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('red')));
+    const { registrarEventoEnvio } = await import('../services/operadorService.js');
+    const { EVENTO_DEMO_ACTIVO } = await import('../config/modoDemo.js');
+    const alActivar = vi.fn();
+    window.addEventListener(EVENTO_DEMO_ACTIVO, alActivar);
+    const r = await registrarEventoEnvio('TC-0002', {
+      estado: 'RECOLECTADO',
+      punto_control_id: '10000000-0000-0000-0000-000000000001',
+      ubicacion: { lat: 8.9586, lng: -79.5662, precision_m: 10 },
+      registrado_en: new Date().toISOString(),
+    });
+    window.removeEventListener(EVENTO_DEMO_ACTIVO, alActivar);
+    expect(r.simulado).toBe(true);
+    expect(alActivar).toHaveBeenCalled();
+  });
+});

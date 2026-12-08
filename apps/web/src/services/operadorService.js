@@ -1,7 +1,6 @@
 import { ESTADOS, esTransicionValida, eventoNuevoSchema } from '@tracecore/shared';
-import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
 import { ApiError, apiFetch } from './apiClient.js';
-import { conRespaldo, demoPermitido, esApiNoDisponible } from '../config/modoDemo.js';
+import { cargarDemo, conRespaldo, demoPermitido, EVENTO_DEMO_ACTIVO, esApiNoDisponible } from '../config/modoDemo.js';
 
 export class SinConexionError extends Error {
   constructor(mensaje = 'Sin conexión a la red') {
@@ -52,7 +51,7 @@ export function siguienteEstadoSugerido(estadoActual, internacional = true) {
   return ESTADOS[idx + 1];
 }
 
-function leerEstadoDemo() {
+function leerEstadoDemo({ ENVIOS_DEMO, EVENTOS_DEMO }) {
   try {
     const rawEnvios = localStorage.getItem(STORAGE_ENVIOS_DEMO);
     const rawEventos = localStorage.getItem(STORAGE_EVENTOS_DEMO);
@@ -109,7 +108,8 @@ export async function obtenerRutaConPuntos(rutaId) {
       if (!ruta) throw new ApiError(404, 'RUTA_NO_ENCONTRADA', 'La ruta del envío no existe.');
       return aRuta(ruta);
     },
-    () => {
+    async () => {
+      const { RUTAS_DEMO, PUNTOS_CONTROL_DEMO } = await cargarDemo();
       const ruta = RUTAS_DEMO.find((r) => r.id === rutaId) ?? RUTAS_DEMO[0];
       return {
         id: ruta.id,
@@ -135,7 +135,9 @@ export async function obtenerEnvio(codigo) {
     if (!demoPermitido() || !esApiNoDisponible(err)) {
       throw err;
     }
-    const { envios } = leerEstadoDemo();
+    const D = await cargarDemo();
+    const { RUTAS_DEMO } = D;
+    const { envios } = leerEstadoDemo(D);
     const encontrado = envios.find((e) => e.codigo.toUpperCase() === limpio);
     if (!encontrado) {
       throw new ApiError(404, 'NO_ENCONTRADO', `No se encontró el envío ${limpio}.`);
@@ -149,8 +151,10 @@ export async function obtenerEnvio(codigo) {
   }
 }
 
-function validarYRegistrarDemo(codigo, payload) {
-  const { envios, eventos } = leerEstadoDemo();
+async function validarYRegistrarDemo(codigo, payload) {
+  const D = await cargarDemo();
+  const { RUTAS_DEMO, PUNTOS_CONTROL_DEMO } = D;
+  const { envios, eventos } = leerEstadoDemo(D);
   const idx = envios.findIndex((e) => e.codigo.toUpperCase() === codigo.toUpperCase());
   if (idx < 0) {
     throw new ApiError(404, 'NO_ENCONTRADO', `Envío ${codigo} no encontrado.`);
@@ -292,7 +296,10 @@ export async function registrarEventoEnvio(codigo, payload) {
   } catch (err) {
     const apiCaida = err instanceof SinConexionError || esApiNoDisponible(err);
     if (apiCaida && demoPermitido()) {
-      return validarYRegistrarDemo(codigo, validado.data);
+      // Registro SIMULADO (no llegó a la API): aviso visible en la pantalla y en la barra superior.
+      const simulado = await validarYRegistrarDemo(codigo, validado.data);
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_DEMO_ACTIVO));
+      return { ...simulado, simulado: true };
     }
     throw err;
   }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { Camera, CameraOff, QrCode, Search } from 'lucide-react';
-import { ENVIOS_DEMO } from '../../data/mockData.js';
+import { useDemo } from '../../config/modoDemo.js';
 import { AlertBanner } from '../ui/AlertBanner.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
@@ -11,6 +11,8 @@ import { Input } from '../ui/Input.jsx';
  * y entrada manual como alternativa (UX-O2, AC-21).
  */
 export function EscanerQR({ onCodigoDetectado }) {
+  const demo = useDemo();
+  const ENVIOS_DEMO = demo?.ENVIOS_DEMO ?? [];
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
