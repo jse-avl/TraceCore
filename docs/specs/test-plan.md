@@ -12,7 +12,7 @@ Verificar que cada requisito RF/RNF ([outcome.md](outcome.md)) se cumple, con tr
 | Integración API | `node:test` + PostgreSQL/PostGIS (servicio en CI) | Endpoints, auth por rol, motor de reglas con BD | `apps/api/test` |
 | Contrato | Validación contra `openapi.yaml` | Respuestas conformes al contrato | `apps/api/test` |
 | No funcionales | `node:test` con reloj, autocannon o k6, Mailpit API | Latencia, carga ligera, resiliencia, seguridad | `apps/api/test/nfr` |
-| e2e | Playwright | Flujo principal (AC-45, issue #18) contra la API real y el build de producción; job `e2e` en `ci.yml`; reporte HTML en `docs/evidencias/pruebas/playwright-report/`. Capturas por rol: AC-46 (issue #19, pendiente) | `e2e/` |
+| e2e | Playwright | Flujo principal (AC-45, issue #18) contra la API real y el build de producción; job `e2e` en `ci.yml`; reporte HTML en `docs/evidencias/pruebas/playwright-report/`. Capturas por rol: AC-46 (`npm run capturas`, issue #19) | `e2e/` |
 | Estáticas | ESLint | Todo el monorepo | CI |
 | Cobertura | `node --experimental-test-coverage` (api, mcp, shared), `vitest --coverage` (web) | `npm run test:coverage`; artefacto `cobertura` en CI | CI |
 | Integridad de BD | PostGIS en CI + `npm run db:migrate` / `db:seed` | AC-65, AC-69, AC-70 | CI |
@@ -61,7 +61,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-71 | `.github/workflows/ci.yml` |
 | AC-67 | `apps/api/test/reglas/precision.test.js` |
 | AC-45 | `e2e/flujo-principal.spec.js` |
-| AC-46 | `e2e/capturas.spec.js` |
+| AC-46 | `e2e/capturas.spec.js` (`npm run capturas`), `e2e/lib/entorno.test.js` (nombres) |
 | AC-47, AC-48 | `apps/api/test/alertas.test.js` |
 | AC-62 | `apps/api/test/nfr/carga.autocannon.js` |
 

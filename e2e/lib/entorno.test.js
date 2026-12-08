@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jsQR from 'jsqr';
-import { PANTALLAS, fechaHoy, nombreCaptura, slug } from './entorno.js';
+import { PANTALLAS, esCapturaAutomatica, fechaHoy, nombreCaptura, slug } from './entorno.js';
 import { crearY4M, planoLuminancia } from './qr-y4m.js';
 
 test('fechaHoy usa AAAA-MM-DD con ceros (AC-46)', () => {
@@ -49,4 +49,10 @@ import { entornoSuite } from '../scripts/ejecutar.js';
 test('entornoSuite fija la suite y rechaza desconocidas', () => {
   assert.equal(entornoSuite('capturas', {}).E2E_SUITE, 'capturas');
   assert.throws(() => entornoSuite('otra', {}));
+});
+
+test('esCapturaAutomatica distingue las capturas generadas de las manuales', () => {
+  assert.ok(esCapturaAutomatica('2026-12-08-operador-ux-o2-escanear-celular.png'));
+  assert.ok(!esCapturaAutomatica('2026-12-08-19-cliente-detalle.png'));
+  assert.ok(!esCapturaAutomatica('2026-12-08-ci-verde.png'));
 });
