@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #45 · Despliegue público gratuito en Render
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** dejar la app lista para publicarse gratis en la demo del 16 de diciembre: Blueprint, migraciones y seed automáticos, correo SMTP y push por variables, smoke test y guía para José.
+- **Qué hizo el agente:** `render.yaml` (API, web estática con rewrite SPA, Postgres); `apps/api/scripts/arrancar.js`; SMTP opcional en producción; credenciales FCM en base64 tolerantes a errores; `apps/api/scripts/smoke.js` (`npm run smoke`); `docs/deploy.md`; AC-74..77; CHANGELOG.
+- **Verificación:** `npm run lint` y `npm test` en verde (las pruebas con PostgreSQL se omiten en local por no haber base); `vite build` de producción correcto. **No verificado:** el despliegue real en Render (requiere la cuenta de José) ni que Render Postgres gratis acepte `postgis`; el plan B (Neon) está documentado.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-deploy-render.md)
+- **PR:** pendiente de número
+
 ## 2026-12-08 · #19 · Capturas automáticas por rol con la API real
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila

@@ -1,0 +1,77 @@
+# Blueprint de Render para TraceCore (plan gratuito). Guía paso a paso: docs/deploy.md
+# No contiene secretos: los valores marcados `sync: false` se piden en el panel de Render al crear el Blueprint.
+databases:
+  - name: tracecore-db
+    plan: free
+    databaseName: tracecore
+    user: tracecore
+    # Render Postgres admite CREATE EXTENSION postgis; la migración 001 la crea.
+
+services:
+  # API Node + Socket.IO (web service; WebSocket funciona sin configuración extra)
+  - type: web
+    name: tracecore-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci -w apps/api -w packages/shared --include-workspace-root=false
+    # Migra, siembra si SEED_DEMO=true (idempotente) y arranca. El plan gratis no tiene preDeployCommand.
+    startCommand: npm run start:prod -w apps/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tracecore-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRA
+        value: 8h
+      # Si cambias el nombre del servicio web, actualiza estas dos URLs
+      - key: CORS_ORIGINS
+        value: https://tracecore-web.onrender.com
+      - key: PORTAL_URL
+        value: https://tracecore-web.onrender.com
+      # Usuarios y envíos de demostración (contraseña pública: tracecore123). Pon "false" tras la demo.
+      - key: SEED_DEMO
+        value: "true"
+      # Correo por SMTP (Brevo o Gmail, ver docs/deploy.md). Sin SMTP_HOST los correos quedan pendientes.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      # Push FCM: JSON de la cuenta de servicio en base64. Vacío = push desactivado.
+      - key: FCM_SERVICE_ACCOUNT_BASE64
+        sync: false
+
+  # Web: sitio estático (Vite build) con rewrite SPA
+  - type: web
+    name: tracecore-web
+    runtime: static
+    buildCommand: npm ci -w apps/web -w packages/shared --include-workspace-root=false && npm run build -w apps/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # Si cambias el nombre del servicio de la API, actualiza estas dos URLs
+      - key: VITE_API_URL
+        value: https://tracecore-api.onrender.com/api/v1
+      - key: VITE_SOCKET_URL
+        value: https://tracecore-api.onrender.com
+      # Modo demo del front (datos ficticios) apagado: NO definir VITE_MODO_DEMO=true en producción
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

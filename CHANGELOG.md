@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+### Added
+- Despliegue público gratuito en Render (`render.yaml`, `docs/deploy.md`): API, web estática y PostgreSQL con PostGIS; arranque con migraciones y seed idempotentes (`npm run start:prod -w apps/api`); correo por SMTP opcional (sin `SMTP_HOST` en producción las alertas quedan pendientes); push con `FCM_SERVICE_ACCOUNT_BASE64` (sin credenciales queda desactivado); `npm run smoke -- <url>` (`AC-74`..`AC-77`, #45).
+
 ### Fixed
 - Tras recargar la página el encabezado ya no muestra "Usuario": el nombre se recupera del usuario guardado en el login (#43).
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
