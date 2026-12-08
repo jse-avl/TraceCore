@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- API de alertas: `GET /alertas` con filtros y `PATCH /alertas/{id}` con emisión de `alerta.actualizada` (#7).
 - Tiempo real con Socket.IO: salas por envío y supervisión, eventos con `emitido_en`, medición automatizada de RNF-01 y reconexión sin pérdidas (#6). CORS por `CORS_ORIGINS`, revalidación del token en salas y `alerta.creada` apto para clientes (sugerencias de Calidad).
 - Historial y GeoJSON de rastreo por envío (`/historial`, `/rastreo`) con filtro `desde` para reconexión (#5).
 - Registro de eventos `POST /envios/{codigo}/eventos` con motor de reglas, alertas persistidas y bus de eventos; `GET /envios` paginado; script de carga autocannon (#3).

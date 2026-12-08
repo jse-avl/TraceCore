@@ -131,7 +131,9 @@ paths:
       parameters:
         - { name: estado, in: query, schema: { type: string, enum: [abierta, reconocida, resuelta] } }
         - { name: tipo, in: query, schema: { $ref: '#/components/schemas/TipoAlerta' } }
-        - { name: envio, in: query, schema: { type: string } }
+        - { name: envio, in: query, description: Código del envío, schema: { type: string } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+        - { name: desplazamiento, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } } }
   /alertas/{id}:
@@ -143,7 +145,8 @@ paths:
         required: true
         content: { application/json: { schema: { type: object, required: [estado], properties: { estado: { type: string, enum: [reconocida, resuelta] } } } } }
       responses:
-        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Alerta' } } } }
+        '200': { description: Actualizada (emite alerta.actualizada), content: { application/json: { schema: { $ref: '#/components/schemas/Alerta' } } } }
+        '409': { description: 'La alerta no puede retroceder de estado', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
   /dashboards/resumen:
     get:
       tags: [Dashboards]
@@ -214,4 +217,4 @@ components:
     EventoNuevo: { type: object, required: [estado, punto_control_id, ubicacion], properties: { estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time }, notas: { type: string, maxLength: 500 } } }
     Evento: { type: object, properties: { id: { type: string, format: uuid }, estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time } } }
     EventoRespuesta: { type: object, properties: { duplicado: { type: boolean, description: 'true si es un reenvío idempotente (BR-13); responde 200 con el evento existente' }, evento: { $ref: '#/components/schemas/Evento' }, avisos: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } }
-    Alerta: { type: object, properties: { id: { type: string, format: uuid }, envio_id: { type: string, format: uuid }, tipo: { $ref: '#/components/schemas/TipoAlerta' }, severidad: { type: string, enum: [baja, media, alta] }, regla: { type: string, example: BR-06 }, mensaje: { type: string }, estado: { type: string, enum: [abierta, reconocida, resuelta] }, creada_en: { type: string, format: date-time } } }
+    Alerta: { type: object, properties: { id: { type: string, format: uuid }, envio_id: { type: string, format: uuid }, envio_codigo: { type: string }, evento_id: { type: string, format: uuid, nullable: true }, tipo: { $ref: '#/components/schemas/TipoAlerta' }, severidad: { type: string, enum: [baja, media, alta] }, regla: { type: string, example: BR-06 }, mensaje: { type: string }, estado: { type: string, enum: [abierta, reconocida, resuelta] }, creada_en: { type: string, format: date-time } } }

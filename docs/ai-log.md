@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #7 · API de alertas y persistencia desde el motor de reglas (HU-19)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** listar y gestionar alertas (reconocer/resolver) y emitir alerta.actualizada; verificar la persistencia desde el motor.
+- **Qué hizo el agente:** `alertas/{service,routes}.js`: `GET /alertas` (filtros estado, tipo, envío; paginado; solo supervisor) y `PATCH /alertas/{id}` (avanza abierta → reconocida → resuelta, `resuelta_en`, emite `alerta.actualizada` en el bus). Las alertas llevan `envio_codigo` (también en los mensajes de Socket.IO). openapi.yaml actualizado.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real: 109 pruebas de API en total; AC-47, AC-48, AC-03, AC-53 (alertas).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-alertas.md)
+- **PR:** ver PR de `feature/7-api-alertas`
+
 ## 2026-12-08 · #6 · Tiempo real con Socket.IO (HU-06)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
