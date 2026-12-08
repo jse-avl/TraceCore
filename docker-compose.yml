@@ -5,24 +5,24 @@ services:
       POSTGRES_USER: tracecore
       POSTGRES_PASSWORD: tracecore
       POSTGRES_DB: tracecore
-    ports: ["5432:5432"]
+    ports: ["${DB_PORT:-5432}:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./apps/api/db/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
-      - ./apps/api/db/seeds/001_demo.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tracecore -d tracecore"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tracecore -d tracecore && psql -h 127.0.0.1 -U tracecore -d tracecore -tAc 'select 1'"]
+      interval: 3s
       timeout: 5s
-      retries: 10
+      retries: 20
+      start_period: 10s
 
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # UI web
+      - "${SMTP_PORT:-1025}:1025"   # SMTP
+      - "${MAILPIT_PORT:-8025}:8025"   # UI web
 
   api:
+    restart: on-failure
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -30,29 +30,29 @@ services:
       DATABASE_URL: postgres://tracecore:tracecore@db:5432/tracecore
       JWT_SECRET: dev-secret
       PORT: 3000
+      SEED_DEMO: "true"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_FROM: alertas@tracecore.local
+      PORTAL_URL: http://localhost:${WEB_PORT:-5173}
       FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
       FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
-    ports: ["3000:3000"]
+    ports: ["${API_PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 5s
+      retries: 12
     depends_on:
       db: { condition: service_healthy }
       mailpit: { condition: service_started }
-    healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    ports: ["5173:5173"]
+    ports: ["${WEB_PORT:-5173}:5173"]
     depends_on:
-      api:
-        condition: service_started
+      api: { condition: service_healthy }
 
 volumes:
   pgdata:
