@@ -11,7 +11,7 @@ Verificar que cada requisito RF/RNF ([outcome.md](outcome.md)) se cumple, con tr
 | Unitarias | `node:test` (api, mcp, shared), Vitest (web) | Reglas BR-xx, esquemas zod, utilidades | `*/test`, `*.test.js` |
 | Integración API | `node:test` + PostgreSQL/PostGIS (servicio en CI) | Endpoints, auth por rol, motor de reglas con BD | `apps/api/test` |
 | Contrato | Validación contra `openapi.yaml` | Respuestas conformes al contrato | `apps/api/test` |
-| No funcionales | `node:test` con reloj, autocannon o k6, Mailpit API | Latencia, carga ligera, resiliencia, seguridad | `apps/api/test/nfr` |
+| No funcionales | `node:test` con reloj, autocannon o k6, Mailpit API | Latencia, carga ligera, resiliencia, seguridad | `apps/api/test`, `apps/api/scripts/carga.js`, `e2e/` |
 | e2e | Playwright | Flujo principal (AC-45, issue #18) contra la API real y el build de producción; job `e2e` en `ci.yml`; reporte HTML en `docs/evidencias/pruebas/playwright-report/`. Capturas por rol: AC-46 (`npm run capturas`, issue #19) | `e2e/` |
 | Estáticas | ESLint | Todo el monorepo | CI |
 | Cobertura | `node --experimental-test-coverage` (api, mcp, shared), `vitest --coverage` (web) | `npm run test:coverage`; artefacto `cobertura` en CI | CI |
@@ -41,30 +41,30 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC | Prueba (archivo previsto) |
 |---|---|
 | AC-01..03, AC-49..53 | `apps/api/test/auth.test.js`, `roles.test.js` |
-| AC-04..06, AC-56 | `apps/api/test/envios.test.js`, `rutas.test.js` |
+| AC-04..06, AC-56 | `apps/api/test/envios.test.js` |
 | AC-07..09, AC-54, AC-55 | `apps/api/test/eventos.test.js` |
-| AC-10..16, AC-57..60 | `apps/api/test/reglas/*.test.js` (un archivo por BR) |
-| AC-61 | `apps/api/test/reglas/invariante.test.js` |
+| AC-10..16, AC-57..60 | `apps/api/test/reglas.test.js`, `motor.postgis.test.js` |
+| AC-61 | `apps/api/test/propiedades.test.js` |
 | AC-17, AC-18 | `apps/api/test/rastreo.test.js` |
-| AC-19, AC-20, AC-63 | `apps/api/test/socket.test.js`, `nfr/latencia-socket.test.js`, `nfr/resiliencia.test.js` |
+| AC-19, AC-20, AC-63 | `apps/api/test/tiempo-real.test.js` |
 | AC-21..24 | `apps/web` (Vitest) + e2e operador |
 | AC-25..27 | `apps/web` (Vitest) + e2e cliente |
 | AC-28..30 | `apps/web` (Vitest) + e2e supervisor |
 | AC-31, AC-32 | `apps/api/test/dashboards.test.js` |
 | AC-33 | e2e a 360 px |
 | AC-34, AC-35 | `apps/api/test/alertas-correo.test.js`, `alertas-correo-pg.test.js` |
-| AC-36, AC-37, AC-64 | `apps/api/test/push.test.js` |
+| AC-36, AC-37, AC-64 | `apps/api/test/alertas-push.test.js` |
 | AC-38..40 | `apps/api/test/informes.test.js` |
-| AC-41..43, AC-66 | `apps/mcp/test/*.test.js` |
+| AC-41..43, AC-66 | `apps/mcp/test/server.test.js`, `tools.test.js` |
 | AC-44, AC-68 | `docker compose up -d --build` + `curl` (job de infra, issue #17) |
-| AC-65, AC-69, AC-70 | CI (servicio PostGIS) + `apps/api/test/db/migracion.test.js` |
+| AC-65, AC-69, AC-70 | CI (servicio PostGIS) + `apps/api/test/migracion.test.js` |
 | AC-71 | `.github/workflows/ci.yml` |
 | AC-74..77 | `apps/api/test/despliegue.test.js` (HU-21, issue #45); verificación real: `docs/deploy.md` y `npm run smoke -- <url>` |
-| AC-67 | `apps/api/test/reglas/precision.test.js` |
+| AC-67 | `apps/api/test/reglas.test.js` |
 | AC-45 | `e2e/flujo-principal.spec.js` |
 | AC-46 | `e2e/capturas.spec.js` (`npm run capturas`), `e2e/lib/entorno.test.js` (nombres) |
 | AC-47, AC-48 | `apps/api/test/alertas.test.js` |
-| AC-62 | `apps/api/test/nfr/carga.autocannon.js` |
+| AC-62 | `apps/api/scripts/carga.js` (`npm run carga -w apps/api`) |
 
 ## 5. Riesgos
 

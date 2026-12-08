@@ -1,6 +1,12 @@
 # Arquitectura de TraceCore
 
-Diagrama original: ![original](../architecture/arquitectura-original.png)
+## Diagrama final
+
+![Arquitectura final](../architecture/arquitectura-final.png)
+
+Fuente editable: [`arquitectura-final.drawio`](../architecture/arquitectura-final.drawio). Original: [`arquitectura-original.png`](../architecture/arquitectura-original.png). Qué cambió y por qué: [`cambios.md`](../architecture/cambios.md).
+
+Infraestructura: **Docker Compose** (`db` PostGIS, `mailpit`, `api`, `web`) y **GitHub Actions** (lint, pruebas con cobertura, build, carga ligera y e2e Playwright).
 
 ## Vista de alto nivel
 

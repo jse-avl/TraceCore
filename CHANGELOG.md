@@ -4,8 +4,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
+Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #46 y la documentación final (#47).
+
 ### Added
-- Despliegue público gratuito en Render (`render.yaml`, `docs/deploy.md`): API, web estática y PostgreSQL con PostGIS; arranque con migraciones y seed idempotentes (`npm run start:prod -w apps/api`); correo por SMTP opcional (sin `SMTP_HOST` en producción las alertas quedan pendientes); push con `FCM_SERVICE_ACCOUNT_BASE64` (sin credenciales queda desactivado); `npm run smoke -- <url>` (`AC-74`..`AC-77`, #45).
+- Monorepo (`apps/api`, `apps/web`, `apps/mcp`, `packages/shared`), Docker Compose (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint, cobertura, build, carga ligera, e2e).
+- API REST + Socket.IO: autenticación JWT con roles, envíos y rutas, registro de eventos con motor de reglas BR-01…BR-16 (PostGIS), rastreo e historial, alertas, dashboards, clientes e informes PDF/Excel.
+- Alertas por correo (Nodemailer + Mailpit) y push (FCM con `firebase-admin`) con reintentos.
+- Servidor MCP de TraceCore (`consultar_envio`, `listar_alertas`, `generar_informe`).
+- Web: sistema de diseño y navegación por rol, PWA del operador (QR, GPS, cola sin conexión), portal del cliente (Leaflet, línea de tiempo en vivo) y panel del supervisor (Chart.js, alertas, QR, informes).
+- Pruebas: 277 unitarias/de integración (API 171, web 75, e2e-utils 13, MCP 10, shared 8) y 15 e2e con Playwright; capturas automáticas por rol.
+- Despliegue público gratuito en Render (`render.yaml`, `docs/deploy.md`, PR #46): API, web estática y PostgreSQL con PostGIS; push con `FCM_SERVICE_ACCOUNT_BASE64`.
+- Documentación: specs coherentes con el código, diagrama de arquitectura final (`docs/architecture/`), README completo, `docs/ai-log.md` consolidado, `docs/entrega.md`.
+
+### Changed
+- Correo con Nodemailer en lugar de SendGrid; push con FCM; se agrega el servidor MCP (ver `docs/architecture/cambios.md`).
+
+### Fixed
+- Encabezado conserva el nombre tras recargar (#43); respaldo demo solo en desarrollo; UPDATE condicional en alertas; BR-07 dentro de la transacción; hallazgos de QA y Calidad.
+
+Detalle de lo entregado antes del 1.0.0:
 
 ### Fixed
 - Tras recargar la página el encabezado ya no muestra "Usuario": el nombre se recupera del usuario guardado en el login (#43).
