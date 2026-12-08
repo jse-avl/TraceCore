@@ -17,7 +17,11 @@ function dbFalsa(filas) {
     llamadas,
     async query(sql, params) {
       llamadas.push({ sql, params });
-      return sql.includes('SELECT') ? { rows: filas } : { rows: [] };
+      if (!sql.includes('FROM alertas a')) return { rows: [] };
+      // Emula el WHERE: columnas de canales activos, retroceso y LIMIT.
+      const cols = [...sql.matchAll(/a\.(notificada_\w+) IS NULL/g)].map((m) => m[1]);
+      const [, limite, excluidas] = params;
+      return { rows: filas.filter((f) => cols.some((c) => !f[c]) && !excluidas.includes(f.id)).slice(0, limite) };
     },
   };
 }
@@ -104,4 +108,30 @@ test('AC-34: Mailpit recibe el correo', { skip: !process.env.MAILPIT_API }, asyn
   await canal.enviar({ ...alertaBase(), envio_codigo: marca });
   const res = await (await fetch(`${process.env.MAILPIT_API}/api/v1/search?query=${marca}`)).json();
   assert.ok(res.messages_count >= 1);
+});
+
+test('RNF-02: con solo el canal de correo, más de 50 alertas ya notificadas no bloquean las nuevas', async () => {
+  const filas = Array.from({ length: 60 }, (_, i) => ({
+    ...alertaBase(), id: `v${i}`, notificada_correo_en: new Date(), notificada_push_en: null,
+  }));
+  filas.push({ ...alertaBase(), id: 'nueva' });
+  const enviadas = [];
+  const canal = { nombre: 'correo', columna: 'notificada_correo_en', async enviar(a) { enviadas.push(a.id); } };
+  const n = crearNotificador({ db: dbFalsa(filas), log: silencio, canales: [canal] });
+  assert.equal(await n.procesarPendientes({ limite: 50 }), 1);
+  assert.deepEqual(enviadas, ['nueva']);
+});
+
+test('RNF-02: las alertas en retroceso no ocupan el límite', async () => {
+  let t = 0;
+  const filas = Array.from({ length: 5 }, (_, i) => ({ ...alertaBase(), id: `f${i}` }));
+  let caido = true;
+  const enviadas = [];
+  const canal = { nombre: 'correo', columna: 'notificada_correo_en', async enviar(a) { if (caido) throw new Error('x'); enviadas.push(a.id); } };
+  const n = crearNotificador({ db: dbFalsa(filas), log: silencio, canales: [canal], ahora: () => t });
+  await n.procesarPendientes({ limite: 5 }); // las 5 fallan y entran en retroceso
+  filas.push({ ...alertaBase(), id: 'nueva' });
+  caido = false;
+  await n.procesarPendientes({ limite: 5 }); // dentro del retroceso: solo la nueva
+  assert.deepEqual(enviadas, ['nueva']);
 });

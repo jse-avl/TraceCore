@@ -2,7 +2,11 @@ import { calcularRetroceso, MAX_INTENTOS } from './retroceso.js';
 
 const COLUMNAS_PERMITIDAS = new Set(['notificada_correo_en', 'notificada_push_en']);
 
-const SQL_PENDIENTES = `
+// Solo cuentan las columnas de los canales activos: una columna sin canal nunca se marcaría
+// y las alertas ya notificadas ocuparían el LIMIT para siempre (RNF-02).
+function sqlPendientes(canales) {
+  const pendiente = canales.map((c) => `a.${c.columna} IS NULL`).join(' OR ') || 'false';
+  return `
   SELECT a.id, a.tipo, a.severidad, a.regla, a.mensaje, a.creada_en,
          a.notificada_correo_en, a.notificada_push_en, a.intentos_notificacion,
          e.codigo AS envio_codigo, e.cliente_id, u.email AS cliente_email
@@ -10,9 +14,11 @@ const SQL_PENDIENTES = `
     JOIN envios e ON e.id = a.envio_id
     JOIN usuarios u ON u.id = e.cliente_id
    WHERE a.intentos_notificacion < $1
-     AND (a.notificada_correo_en IS NULL OR a.notificada_push_en IS NULL)
+     AND (${pendiente})
+     AND a.id <> ALL($3::uuid[])
    ORDER BY a.creada_en
    LIMIT $2`;
+}
 
 /**
  * Notificador de alertas con reintentos. Cada canal ({nombre, columna, enviar})
@@ -30,6 +36,7 @@ export function crearNotificador({
     if (!COLUMNAS_PERMITIDAS.has(c.columna)) throw new Error(`Columna de canal no permitida: ${c.columna}`);
   }
   const proximoIntento = new Map(); // alerta.id -> ms epoch
+  const SQL_PENDIENTES = sqlPendientes(canales);
 
   async function notificarAlerta(alerta) {
     const pendientes = canales.filter((c) => !alerta[c.columna]);
@@ -57,10 +64,15 @@ export function crearNotificador({
 
   /** Procesa alertas con canales pendientes cuyo retroceso ya venció. */
   async function procesarPendientes({ limite = 50 } = {}) {
-    const { rows } = await db.query(SQL_PENDIENTES, [maxIntentos, limite]);
+    // Las alertas en retroceso se excluyen en SQL para que no ocupen el LIMIT.
+    const enRetroceso = [];
+    for (const [id, t] of proximoIntento) {
+      if (t > ahora()) enRetroceso.push(id);
+      else proximoIntento.delete(id);
+    }
+    const { rows } = await db.query(SQL_PENDIENTES, [maxIntentos, limite, enRetroceso]);
     let enviadas = 0;
     for (const alerta of rows) {
-      if ((proximoIntento.get(alerta.id) ?? 0) > ahora()) continue;
       if (await notificarAlerta(alerta)) enviadas += 1;
     }
     return enviadas;
