@@ -11,6 +11,7 @@ Material que demuestra el desarrollo con multiagentes de IA y el funcionamiento 
 | `pruebas/` | Reportes de cobertura y de Playwright | `<fecha>-<tipo>-<descripcion>.<ext>` |
 
 - `<fecha>` en formato `AAAA-MM-DD`; `<issue>` es el número de la issue (`0` para trabajo sin issue); `<descripcion>` en minúsculas con guiones.
+- Capturas automáticas (`npm run capturas`, AC-46): `<fecha>-<rol>-<pantalla>-<escritorio|celular>.png`, p. ej. `2026-12-08-operador-ux-o2-escanear-celular.png`. Cada corrida reemplaza las anteriores; usan la API real y el seed, nunca el modo demo.
 - Ejemplos: `capturas/2026-12-10-7-pwa-escaneo-qr.png`, `logs/2026-12-08-claude-fundacion.md`.
 
 ## Reglas

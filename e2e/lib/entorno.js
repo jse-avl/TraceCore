@@ -54,3 +54,8 @@ export const PANTALLAS = {
   cliente: ['UX-C1 inicio de sesion', 'UX-C2 mis envios', 'UX-C3 detalle de envio', 'UX-C4 preferencias de avisos'],
   supervisor: ['UX-S1 dashboard', 'UX-S2 envios', 'UX-S3 alertas', 'UX-S4 detalle de envio', 'UX-S5 informes'],
 };
+
+/** ¿El archivo es una captura generada por `npm run capturas`? (se reemplazan en cada corrida) */
+export function esCapturaAutomatica(archivo) {
+  return /^\d{4}-\d{2}-\d{2}-(operador|cliente|supervisor)-[a-z0-9-]+-(escritorio|celular)\.png$/.test(archivo);
+}

@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #19 · Capturas automáticas por rol con la API real
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** `npm run capturas` que levanta el stack y guarda una captura de cada pantalla por rol (operador, cliente, supervisor; escritorio y celular) en `docs/evidencias/capturas/` con nombre `<fecha>-<rol>-<pantalla>.png`, con la API real y el seed; reemplazar las capturas antiguas con "mock API".
+- **Qué hizo el agente:** `e2e/capturas.spec.js` (14 pantallas × 2 dispositivos = 28 PNG) sobre la misma infraestructura del #18; limpia las capturas automáticas previas en cada corrida; borra las 17 capturas antiguas con datos demo y deja sus enlaces del `ai-log` como texto.
+- **Verificación:** `npm run capturas`: 6 pruebas pasan y generan 28 capturas, revisadas a ojo (datos reales, sin avisos de modo demo; la prueba falla si aparece "Modo demostración"). Lint y pruebas unitarias en verde. Dependía del PR #41 (rama fusionada aquí).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-capturas-automaticas.md), capturas en `docs/evidencias/capturas/`
+- **PR:** pendiente
+
 ## 2026-12-08 · #18 · Pruebas e2e con Playwright del flujo principal
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila
@@ -59,7 +69,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Qué hizo el agente:** `DashboardPage` (tarjetas + gráficas de barras de demoras y anillo de cumplimiento, refresco por la sala `supervision`), `AlertasPage` (filtros, reconocer, resolver), `EnviosPage` (tabla filtrable, crear envío, QR imprimible con `qrcode`), `InformesPage` (filtros, vista previa y descarga PDF/Excel), `supervisorService` con respaldo demo, `tablero.js` (lógica pura) y pruebas.
 - **Verificación:** lint y pruebas en verde (AC-28, AC-29, AC-30, AC-38..40 en capa de UI; Chart.js se sustituye por un marcador en jsdom). Verificado en Chromium (Playwright) contra un servidor mock de API + Socket.IO basado en `openapi.yaml`: dashboard a 1920×1080 (proyector) y 360×800, reconocer/resolver alertas (el dashboard pasa a 0 abiertas), crear envío con QR, vista previa y descarga de informe, detalle con mapa. No se probó contra la API real ni con archivos PDF/Excel reales (el mock devuelve bytes de prueba), ni la impresión física del QR.
 - **Decisiones y correcciones humanas:** ninguna todavía. Pendiente de decisión: la API no tiene listado de clientes, por lo que el formulario pide el UUID del cliente; y la gráfica "entregas por día" de UX-S1 no tiene endpoint, por eso se muestra el anillo de cumplimiento.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-panel-supervisor.md), [dashboard proyector](evidencias/capturas/2026-12-08-11-supervisor-dashboard-proyector-1920.png), [dashboard móvil](evidencias/capturas/2026-12-08-11-supervisor-dashboard-movil-360.png), [alertas antes](evidencias/capturas/2026-12-08-11-supervisor-alertas-antes.png), [alertas después](evidencias/capturas/2026-12-08-11-supervisor-alertas-despues.png), [envío con QR](evidencias/capturas/2026-12-08-11-supervisor-envio-qr.png), [informes](evidencias/capturas/2026-12-08-11-supervisor-informes.png), [detalle de envío](evidencias/capturas/2026-12-08-11-supervisor-detalle-envio.png)
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-panel-supervisor.md), dashboard proyector (captura antigua con datos demo, reemplazada por las automáticas del #19), dashboard móvil (captura antigua con datos demo, reemplazada por las automáticas del #19), alertas antes (captura antigua con datos demo, reemplazada por las automáticas del #19), alertas después (captura antigua con datos demo, reemplazada por las automáticas del #19), envío con QR (captura antigua con datos demo, reemplazada por las automáticas del #19), informes (captura antigua con datos demo, reemplazada por las automáticas del #19), detalle de envío (captura antigua con datos demo, reemplazada por las automáticas del #19)
 - **PR:** #37
 
 ## 2026-12-08 · PR #36 · Correcciones del bot Calidad: sin datos ficticios en producción (relevo de Antigravity)
@@ -79,7 +89,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Qué hizo el agente:** servicio de rastreo con respaldo demo, lógica pura de seguimiento (`seguimiento.js`), hook `useSeguimientoEnvio` (carga, Socket.IO, resuscripción y recuperación con `historial?desde=` al reconectar, AC-63), componentes `MapaEnvio` (Leaflet), `LineaTiempo` y `DetalleEnvio` (reutilizable por el supervisor), y lista de envíos enlazada al detalle.
 - **Verificación:** lint y pruebas en verde (incluye AC-25, AC-26, AC-27 y AC-63 con un socket simulado). Verificado en navegador (Chromium con Playwright) contra un servidor mock de API + Socket.IO basado en `openapi.yaml`, en puerto 5180: mapa con teselas OSM, línea de tiempo, y un evento emitido por el servidor aparece sin recargar. No se probó contra la API real (sus PR aún no están en `develop`) ni con teselas sin internet.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), [lista de envíos](evidencias/capturas/2026-12-08-10-cliente-mis-envios-escritorio.png), [detalle escritorio](evidencias/capturas/2026-12-08-10-cliente-detalle-mapa-escritorio.png), [detalle móvil 360 px](evidencias/capturas/2026-12-08-10-cliente-detalle-movil-360.png), [actualización en vivo](evidencias/capturas/2026-12-08-10-cliente-actualizacion-en-vivo.png)
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), lista de envíos (captura antigua con datos demo, reemplazada por las automáticas del #19), detalle escritorio (captura antigua con datos demo, reemplazada por las automáticas del #19), detalle móvil 360 px (captura antigua con datos demo, reemplazada por las automáticas del #19), actualización en vivo (captura antigua con datos demo, reemplazada por las automáticas del #19)
 - **PR:** #36
 ## 2026-12-08 · #9 · PWA del operador: escaneo QR, GPS y cola sin conexión
 - **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
@@ -88,7 +98,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Qué hizo el agente:** agregó `EscanerQR` (`jsQR` + `BarcodeDetector` + código manual), `EscanearPage`, `RegistrarEventoPage`, `ColaOfflinePage`, `operadorService` (con motor demo de respaldo BR-01..BR-15) y `colaOffline`; escribió pruebas unitarias `operador.test.jsx` y `cola.test.js`.
 - **Verificación:** `npm run lint`, `npm test` (13 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 sin errores de consola.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), [escaneo QR](evidencias/capturas/2026-12-08-9-pwa-escanear-qr.png), [rechazo BR-08](evidencias/capturas/2026-12-08-9-pwa-rechazo-br08.png), [cola sin conexión](evidencias/capturas/2026-12-08-9-pwa-cola-offline.png)
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), escaneo QR (captura antigua con datos demo, reemplazada por las automáticas del #19), rechazo BR-08 (captura antigua con datos demo, reemplazada por las automáticas del #19), cola sin conexión (captura antigua con datos demo, reemplazada por las automáticas del #19)
 - **PR:** pendiente (rama `feature/9-pwa-operador`)
 
 ## 2026-12-08 · PR #35 · Puntos de control del operador desde la API (sin datos demo en producción)
@@ -128,7 +138,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Qué hizo el agente:** creó tokens CSS (`tokens.css`, `global.css`), componentes UI accesibles (≥ 44 px, contraste AA), `AuthContext` con decodificación JWT y respaldo demo (`001_demo.sql`), `AppShell` responsivo (360 px móvil / escritorio) y `RutaProtegida` por rol; agregó pruebas unitarias de `AC-33`.
 - **Verificación:** `npm run lint`, `npm test` (7 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 y 1280×800 sin desbordamiento horizontal ni errores de consola.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), captura login 360 px (captura antigua con datos demo, reemplazada por las automáticas del #19), captura operador 360 px (captura antigua con datos demo, reemplazada por las automáticas del #19), captura supervisor escritorio (captura antigua con datos demo, reemplazada por las automáticas del #19)
 - **PR:** #26 (rama `feature/12-ux-sistema-diseno`)
 
 - **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)

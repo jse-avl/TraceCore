@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
 
 ### Added
+- `npm run capturas` (`e2e/capturas.spec.js`): levanta la API real y el build de producción y guarda en `docs/evidencias/capturas/` una captura de cada pantalla de `ux-ui.md` por rol, en escritorio y celular, con el nombre `<fecha>-<rol>-<pantalla>-<dispositivo>.png` (`AC-46`). Sustituye las capturas antiguas con datos demo.
 - e2e con Playwright (`e2e/`, `npm run e2e`): login por rol, escaneo QR con cámara falsa, GPS simulado, cliente en vivo en menos de 1 min, rechazo BR-08 con alerta visible al supervisor y exportación de informe y correo de la alerta en Mailpit (`AC-34`, `AC-45`, `AC-21`..`AC-23`, `AC-27`, `AC-28`, `AC-29`, `AC-33`); job `e2e` en CI y reporte HTML en `docs/evidencias/pruebas/playwright-report/`.
 - Panel del supervisor: dashboard con gráficas Chart.js (demoras por punto de control y entregas a tiempo), bandeja de alertas, envíos con QR imprimible e informes con descarga PDF/Excel (`AC-28`, `AC-29`, `AC-30`, `AC-38`..`AC-40`) en `apps/web`.
 - Portal del cliente: detalle de envío con mapa Leaflet/OpenStreetMap y línea de tiempo en vivo por Socket.IO, con recuperación al reconectar (`AC-25`, `AC-26`, `AC-27`, `AC-63`) en `apps/web`.
