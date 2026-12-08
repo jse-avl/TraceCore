@@ -354,6 +354,30 @@ Escenario: CI completo
   Dado un push o PR
   Cuando corre el workflow ci.yml
   Entonces, con un servicio postgis/postgis, ejecuta migración y seed, lint, pruebas con cobertura y `vite build` del web, y termina en verde
+
+# AC-74  — HU-21
+Escenario: Arranque de producción idempotente
+  Dada una base PostGIS (vacía o ya migrada)
+  Cuando la API arranca con `npm run start:prod -w apps/api` (con `SEED_DEMO=true` para el seed)
+  Entonces aplica migraciones y seed pendientes, un reinicio no duplica datos y un fallo de migración impide el arranque
+
+# AC-75  (RNF-06)  — HU-21
+Escenario: Producción sin SMTP
+  Dado NODE_ENV=production y SMTP_HOST sin definir
+  Cuando se crea una alerta
+  Entonces la API arranca y responde, la alerta se guarda con el correo pendiente y no se intenta enviar a localhost
+
+# AC-76  (RNF-06)  — HU-21
+Escenario: Push configurable por entorno
+  Dado FCM_SERVICE_ACCOUNT_BASE64 (o _JSON) ausente o inválido
+  Cuando arranca la API
+  Entonces el push queda desactivado con un aviso y la API no falla; con credenciales válidas se activa
+
+# AC-77  — HU-21
+Escenario: Smoke test contra la URL pública
+  Dada la API desplegada
+  Cuando se ejecuta `npm run smoke -- <url>`
+  Entonces espera el arranque en frío, verifica /health y el login de los tres roles y termina con código 0 (distinto de 0 si algo falla)
 ```
 
 ## HU-17 Pruebas e2e
@@ -549,3 +573,4 @@ Escenario: Entregas por día
 | HU-16 Docker/CI/deploy | #17 | AC-44, AC-65, AC-68..71 | opencode |
 | HU-17 e2e | #18 | AC-45 | opencode |
 | HU-18 Capturas automáticas | #19 | AC-46 | opencode |
+| HU-21 Despliegue público (Render) | #45 | AC-74..77 | claude |

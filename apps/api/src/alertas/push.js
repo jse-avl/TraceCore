@@ -7,19 +7,41 @@ const FALLOS_TOKEN_INVALIDO = new Set([
 ]);
 
 /**
- * Crea el cliente de mensajería FCM a partir de variables de entorno (plan Spark,
- * sin Cloud Functions). Devuelve null si no hay credenciales: el push queda desactivado.
+ * Lee la cuenta de servicio de Firebase: `FCM_SERVICE_ACCOUNT_BASE64` (JSON en base64, cómodo en
+ * hostings que no admiten saltos de línea) o `FCM_SERVICE_ACCOUNT_JSON`. Devuelve null si no hay
+ * credenciales o si no se pueden interpretar (el push queda desactivado, sin romper la API).
  */
-export function crearMensajeria(env = process.env) {
-  if (!env.FCM_SERVICE_ACCOUNT_JSON) return null;
-  const require = createRequire(import.meta.url);
-  const admin = require('firebase-admin');
-  const credencial = JSON.parse(env.FCM_SERVICE_ACCOUNT_JSON);
-  const app = admin.initializeApp(
-    { credential: admin.credential.cert(credencial), projectId: env.FCM_PROJECT_ID || credencial.project_id },
-    'tracecore',
-  );
-  return app.messaging();
+export function leerCredencial(env = process.env, log = console) {
+  const base64 = env.FCM_SERVICE_ACCOUNT_BASE64?.trim();
+  const json = env.FCM_SERVICE_ACCOUNT_JSON?.trim();
+  if (!base64 && !json) return null;
+  try {
+    return JSON.parse(base64 ? Buffer.from(base64, 'base64').toString('utf8') : json);
+  } catch {
+    log.warn?.('[push] las credenciales de Firebase no son un JSON válido: push desactivado');
+    return null;
+  }
+}
+
+/**
+ * Crea el cliente de mensajería FCM a partir de variables de entorno (plan Spark,
+ * sin Cloud Functions). Devuelve null si no hay credenciales válidas: el push queda desactivado.
+ */
+export function crearMensajeria(env = process.env, log = console) {
+  const credencial = leerCredencial(env, log);
+  if (!credencial) return null;
+  try {
+    const require = createRequire(import.meta.url);
+    const admin = require('firebase-admin');
+    const app = admin.initializeApp(
+      { credential: admin.credential.cert(credencial), projectId: env.FCM_PROJECT_ID || credencial.project_id },
+      'tracecore',
+    );
+    return app.messaging();
+  } catch (err) {
+    log.warn?.(`[push] no se pudo iniciar Firebase (${err.message}): push desactivado`);
+    return null;
+  }
 }
 
 /** Tokens de los dispositivos del cliente del envío y de los supervisores (AC-37). */

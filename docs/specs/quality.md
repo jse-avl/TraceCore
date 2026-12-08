@@ -27,11 +27,11 @@ Las pruebas indicadas son las **previstas** (se crean en la issue correspondient
 | RF-11 Sin conexión | BR-05 | AC-24 | #9 | `apps/web/src/test/cola.test.js`, `colaFiabilidad.test.js` |
 | RNF-04 Autenticidad | — | AC-49..52 | #1 | `apps/api/test/auth.test.js` |
 | RNF-05 Confidencialidad | BR-15 | AC-03, AC-05, AC-20, AC-53, AC-54 | #1, #2, #3, #6 | `apps/api/test/panel.test.js` |
-| RNF-06 Fiabilidad | — | AC-35, AC-63, AC-64 | #6, #13, #14 | `apps/api/test/alertas-correo.test.js`, `alertas-push.test.js`, `tiempo-real.test.js` |
+| RNF-06 Fiabilidad | — | AC-35, AC-63, AC-64, AC-75, AC-76 | #6, #13, #14, #45 | `apps/api/test/alertas-correo.test.js`, `alertas-push.test.js`, `tiempo-real.test.js`, `apps/api/test/despliegue.test.js` |
 | RNF-07 Carga ligera | — | AC-62 | #3 | `apps/api/scripts/carga.js` (`npm run carga -w apps/api`) |
 | RNF-08 Usabilidad | — | AC-33 | #12 | `e2e/flujo-principal.spec.js` (360 px) |
 | RNF-09 MCP mínimo privilegio | — | AC-66 | #16 | `apps/mcp/test/server.test.js` |
-| RNF-10 Operación | — | AC-44, AC-68, AC-71, AC-45 | #17, #18 | CI, `docker compose`, `e2e/flujo-principal.spec.js` (job `e2e`) |
+| RNF-10 Operación | — | AC-44, AC-68, AC-71, AC-45, AC-74, AC-77 | #17, #18, #45 | CI, `docker compose`, `e2e/flujo-principal.spec.js` (job `e2e`), `apps/api/test/despliegue.test.js`, `npm run smoke` |
 | RNF-11 Integridad de datos | — | AC-65, AC-69, AC-70 | #17 | `apps/api/test/migracion.test.js` |
 | (evidencias) | — | AC-46 | #19 | `e2e/capturas.spec.js` |
 
