@@ -5,6 +5,7 @@
   "type": "module",
   "workspaces": [
     "apps/*",
+    "e2e",
     "packages/*"
   ],
   "engines": {
@@ -18,7 +19,8 @@
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "db:migrate": "npm run db:migrate -w apps/api",
-    "db:seed": "npm run db:seed -w apps/api"
+    "db:seed": "npm run db:seed -w apps/api",
+    "e2e": "npm run e2e -w e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
