@@ -2,7 +2,7 @@ import pg from 'pg';
 
 /** Crea el pool de PostgreSQL/PostGIS. */
 export function crearPool(databaseUrl) {
-  return new pg.Pool({ connectionString: databaseUrl });
+  return new pg.Pool({ connectionString: databaseUrl, max: Number(process.env.DB_POOL_MAX ?? 20) });
 }
 
 /** Ejecuta `fn(client)` dentro de una transacción; hace rollback si lanza. */

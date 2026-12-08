@@ -25,8 +25,8 @@ export async function crearEnvio(db, { cliente_id, ruta_id, eta }) {
   });
 }
 
-/** Lista envíos; el cliente solo ve los suyos (AC-05); filtros por estado, ruta y fechas (AC-06). */
-export async function listarEnvios(db, usuario, { estado, ruta, desde, hasta }) {
+/** Lista envíos; el cliente solo ve los suyos (AC-05); filtros por estado, ruta y fechas (AC-06); paginado (RNF-07). */
+export async function listarEnvios(db, usuario, { estado, ruta, desde, hasta, limite = 100, desplazamiento = 0 }) {
   const where = [];
   const params = [];
   const add = (sql, v) => { params.push(v); where.push(sql.replace('?', `$${params.length}`)); };
@@ -36,8 +36,8 @@ export async function listarEnvios(db, usuario, { estado, ruta, desde, hasta }) 
   if (desde) add('e.creado_en >= ?', desde);
   if (hasta) add('e.creado_en <= ?', hasta);
   const { rows } = await db.query(
-    `SELECT ${COLUMNAS} FROM envios e ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY e.creado_en DESC, e.codigo DESC`,
-    params,
+    `SELECT ${COLUMNAS} FROM envios e ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY e.creado_en DESC, e.codigo DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, limite, desplazamiento],
   );
   return rows;
 }

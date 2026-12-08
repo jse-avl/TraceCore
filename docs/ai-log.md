@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #3 · Registro de eventos de punto de control (HU-03)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** POST /envios/{codigo}/eventos con motor de reglas, persistencia transaccional de eventos y alertas, idempotencia y publicación en un bus interno.
+- **Qué hizo el agente:** `eventos/{service,routes,mapeo}.js` y `alertas/repositorio.js`: única vía de escritura en `eventos` (bloqueo de la fila del envío, evaluación, INSERT/UPDATE de estado, alertas de rechazo con `evento_id` nulo y avisos ligados al evento; emisión en `bus` solo tras el COMMIT). Contexto del motor en una consulta (menos viajes a la BD). `GET /envios` paginado (hallazgo del script de carga). Script de carga `apps/api/scripts/carga.js` (autocannon) y job `carga-ligera` en CI.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (90 pruebas de API). AC-07, 08, 09 (incluidos 8 reenvíos simultáneos), 10..16 vía HTTP, 47, 54, 55, 59, 61 (estático + prueba de propiedades con 200 eventos: 48 aceptados, 152 rechazados, 0 violaciones). AC-62: script listo y ejecutado localmente, pero la máquina estaba al 100 % de CPU (baseline /health: 156 rps), por lo que sus latencias no son representativas; el criterio queda pendiente de medir en CI (job `carga-ligera`, informativo). Sí se cumplió 0×5xx, 0 duplicados y 0 perdidos.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-registro-eventos.md)
+- **PR:** ver PR de `feature/3-registro-eventos`
+
 ## 2026-12-08 · #4 · Motor de reglas de validación BR-01…BR-16 (HU-04)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila

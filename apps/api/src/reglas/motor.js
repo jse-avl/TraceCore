@@ -36,7 +36,8 @@ export function evaluar(ctx) {
  * Carga el contexto del envío desde PostGIS y evalúa. `lock: true` bloquea la fila del envío
  * (usar dentro de una transacción para serializar eventos concurrentes del mismo envío).
  */
-export async function evaluarEvento(db, { envioId, evento, ahora = new Date(), umbrales, lock = false }) {
-  const ctx = await cargarContexto(db, { envioId, evento, ahora, lock });
+export async function evaluarEvento(db, { envioId, codigo, evento, ahora = new Date(), umbrales, lock = false }) {
+  const ctx = await cargarContexto(db, { envio: envioId ? { id: envioId } : { codigo }, evento, ahora, lock });
+  if (!ctx) return null; // envío inexistente
   return { ...evaluar({ ...ctx, umbrales }), ctx };
 }

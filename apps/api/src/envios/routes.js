@@ -11,6 +11,8 @@ const filtrosSchema = z.object({
   ruta: z.string().uuid().optional(),
   desde: fecha.optional(),
   hasta: fecha.optional(),
+  limite: z.coerce.number().int().min(1).max(500).optional(),
+  desplazamiento: z.coerce.number().int().min(0).optional(),
 });
 
 export function crearRutasEnvios({ db, config }) {
