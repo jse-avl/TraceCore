@@ -22,7 +22,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 22
+        value: "22"
       - key: DATABASE_URL
         fromDatabase:
           name: tracecore-db
@@ -64,7 +64,7 @@ services:
     staticPublishPath: apps/web/dist
     envVars:
       - key: NODE_VERSION
-        value: 22
+        value: "22"
       # Si cambias el nombre del servicio de la API, actualiza estas dos URLs
       - key: VITE_API_URL
         value: https://tracecore-api.onrender.com/api/v1

@@ -571,6 +571,6 @@ Escenario: Entregas por día
 | HU-14 Informes | #15 | AC-38..40 | opencode |
 | HU-15 MCP | #16 | AC-41..43, AC-66 | opencode |
 | HU-16 Docker/CI/deploy | #17 | AC-44, AC-65, AC-68..71 | opencode |
-| HU-21 Despliegue público (Render) | #45 | AC-74..77 | claude |
 | HU-17 e2e | #18 | AC-45 | opencode |
 | HU-18 Capturas automáticas | #19 | AC-46 | opencode |
+| HU-21 Despliegue público (Render) | #45 | AC-74..77 | claude |

@@ -50,7 +50,7 @@ Alternativas descartadas: Vercel/Netlify no alojan un servidor con WebSocket per
 2. Si `SEED_DEMO=true`, aplica el seed (tabla `schema_seeds`): 3 usuarios, puntos de control, rutas y envíos de demo.
 3. Inicia la API.
 
-Es **idempotente**: reiniciar o redeplegar no duplica datos. Si la migración falla, la API no arranca y el deploy se muestra en rojo con el error en *Logs*. Tras la demo pon `SEED_DEMO=false` si no quieres seguir publicando usuarios con contraseña conocida; los datos ya sembrados se quedan.
+Es **idempotente**: reiniciar o redeplegar no duplica datos. Si la migración falla, la API no arranca y el deploy se muestra en rojo con el error en *Logs*. **Si la URL se queda publicada después del 16 de diciembre, pon `SEED_DEMO=false` y cambia las contraseñas de los usuarios de demo (`tracecore123` es pública): los usuarios ya sembrados se quedan en la base.**
 
 ## Correo (sin SendGrid)
 
