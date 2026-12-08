@@ -21,3 +21,12 @@ o `VITE_MODO_DEMO=true`, con aviso visible; en producción se muestra el error c
 ## #35 (puntos de control desde la API)
 - `GET /rutas` entrega la ruta del envío con sus puntos (lat, lng, radio_m) y no hace falta otro endpoint; `obtenerPuntosDeRuta` (demo) se reemplazó por `obtenerRutaConPuntos`.
 - Pruebas: `src/test/puntosControlApi.test.jsx` (4). Suite: 38 en verde.
+
+## #36
+- `conRespaldo` central y gateado; error con "Reintentar"; aviso de demo; ack `ok:false` de `suscribir`; `connect_error` NO_AUTENTICADO cierra sesión.
+- Pruebas: `src/test/portalProduccion.test.jsx`. Se agregó `@testing-library/user-event` como devDependency.
+
+## #37
+- Escrituras (`crearEnvio`, `actualizarAlerta`) sin respaldo; lecturas con demo solo en DEV y aviso global (`EVENTO_DEMO_ACTIVO` → badge del AppShell).
+- Nuevos: `listarClientes` (GET /clientes), `obtenerEntregasPorDia` (GET /dashboards/entregas-por-dia) y `GraficaEntregasDia`.
+- Pruebas: `panelSupervisor.test.jsx` reescrito con una API simulada con estado (46 en total, verde).
