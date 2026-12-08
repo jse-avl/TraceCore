@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #15 · Informes PDF y Excel
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Informes PDF y Excel (issue #15).
+- **Qué hizo el agente:** Módulo apps/api/src/informes: filtros validados con zod (fecha, ruta, cliente), consulta de envíos con resumen, PDF con PDFKit, Excel con ExcelJS y router GET /informes?formato=json|pdf|xlsx (auth y rol inyectables).
+- **Verificación:** npm run lint y npm test en verde (8 pruebas nuevas). La consulta SQL se ejecutó manualmente contra PostGIS con el seed (3 envíos, filtro por fecha). El router no está montado en app.js: depende del middleware JWT de #1.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-informes.md)
+- **PR:** ver PR de la issue #15
+
 ## 2026-12-08 · #14 · Push con Firebase Cloud Messaging
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
 
@@ -237,6 +247,17 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-auth-jwt.md)
 - **PR:** ver PR de `feature/1-auth-jwt`
+
+
+## 2026-12-08 · #16 · Servidor MCP de TraceCore
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Servidor MCP de TraceCore (issue #16).
+- **Qué hizo el agente:** Servidor MCP (SDK oficial, stdio) con consultar_envio, listar_alertas y generar_informe sobre la API REST, aprovechando api.js y config.js que dejó OpenCode sin commit; errores con token enmascarado; README con la conexión a Claude Desktop.
+- **Verificación:** npm run lint y npm test en verde (10 pruebas en apps/mcp con un cliente MCP en memoria y una API simulada según openapi.yaml). Se verificó el arranque real por stdio con un cliente del SDK. No se probó contra la API real (aún no integrada) ni dentro de Claude Desktop.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-mcp-tracecore.md)
+- **PR:** ver PR de la issue #16
 
 
 ## 2026-12-08 · PR #20 · Correcciones del bot QA

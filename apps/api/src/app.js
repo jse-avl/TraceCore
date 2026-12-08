@@ -5,6 +5,8 @@ import { cargarConfig } from './config.js';
 import { manejadorErrores, ApiError } from './errors.js';
 import { crearRutasAlertas } from './alertas/routes.js';
 import { crearRutasAuth } from './auth/routes.js';
+import { autenticar, requerirRol } from './auth/middleware.js';
+import { crearRouterInformes } from './informes/router.js';
 import { crearRutasClientes } from './clientes/routes.js';
 import { crearRutasDashboards } from './dashboards/routes.js';
 import { crearRutasEnvios } from './envios/routes.js';
@@ -37,6 +39,7 @@ export function createApp({ db, config = cargarConfig(), limitadorLogin, bus = n
     api.use('/dashboards', crearRutasDashboards({ db, config }));
     api.use('/alertas', crearRutasAlertas({ db, config, bus }));
     api.use(crearRutasRutas({ db, config }));
+    api.use(crearRouterInformes({ db, autenticar: autenticar(config), exigirRol: requerirRol }));
   }
   app.use('/api/v1', api);
 
