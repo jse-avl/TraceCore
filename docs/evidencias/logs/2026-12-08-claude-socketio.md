@@ -13,3 +13,5 @@
 ## Problemas y cómo se resolvieron
 - Un test esperaba BR-03 donde el motor responde BR-01 (de RECOLECTADO a ENTREGADO): se corrigió el test.
 - Para la prueba de reconexión con 3 eventos válidos se añadió un reloj adelantable a la app de prueba (en vez de insertar filas por SQL).
+
+- Sugerencias de Calidad en #29 (aplicadas): CORS por `CORS_ORIGINS`, revalidación del token al unirse a sala y al vencer, y `alerta.creada` con texto para cliente. Pruebas nuevas en `tiempo-real.test.js`.

@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- API de dashboards: `/dashboards/resumen` y `/dashboards/demoras` (#8).
+- API de alertas: `GET /alertas` con filtros y `PATCH /alertas/{id}` con emisión de `alerta.actualizada` (#7).
+- Tiempo real con Socket.IO: salas por envío y supervisión, eventos con `emitido_en`, medición automatizada de RNF-01 y reconexión sin pérdidas (#6). CORS por `CORS_ORIGINS`, revalidación del token en salas y `alerta.creada` apto para clientes (sugerencias de Calidad).
+- Historial y GeoJSON de rastreo por envío (`/historial`, `/rastreo`) con filtro `desde` para reconexión (#5).
+- Registro de eventos `POST /envios/{codigo}/eventos` con motor de reglas, alertas persistidas y bus de eventos; `GET /envios` paginado; script de carga autocannon (#3).
+- Motor de reglas BR-01…BR-16 con umbrales configurables y distancias PostGIS, sin endpoint aún (#4).
+- API de envíos y rutas: `/envios`, `/rutas`, `/puntos-control`; BR-07 al crear rutas; seed con ruta nacional corregida (#2).
 - Autenticación JWT con roles (`/auth/login`, `/auth/me`, `/auth/push-suscripciones`), límite de intentos de login y servicio PostGIS en CI (#1).
 - Monorepo con npm workspaces: `apps/api`, `apps/web` (PWA), `apps/mcp`, `packages/shared`.
 - `docker-compose.yml` (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint y pruebas).
