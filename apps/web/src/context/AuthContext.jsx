@@ -4,6 +4,7 @@ import { demoPermitido } from '../config/modoDemo.js';
 
 const TOKEN_KEY = 'tracecore_token';
 const DEMO_KEY = 'tracecore_modo_demo';
+const USUARIO_KEY = 'tracecore_usuario';
 
 const AuthContext = createContext(null);
 
@@ -30,6 +31,14 @@ export function decodificarJwt(token) {
   }
 }
 
+function leerUsuarioGuardado() {
+  try {
+    return JSON.parse(localStorage.getItem(USUARIO_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
 function leerSesionInicial() {
   try {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -37,6 +46,7 @@ function leerSesionInicial() {
     if (!payload) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(DEMO_KEY);
+      localStorage.removeItem(USUARIO_KEY);
       return { token: null, usuario: null, modoDemo: false };
     }
     const modoDemo = localStorage.getItem(DEMO_KEY) === 'true' || token.endsWith('.demo');
@@ -46,14 +56,17 @@ function leerSesionInicial() {
       localStorage.removeItem(DEMO_KEY);
       return { token: null, usuario: null, modoDemo: false };
     }
+    // El JWT no lleva el nombre: se recupera del usuario guardado en el login (solo si es el mismo del token).
+    const guardado = leerUsuarioGuardado();
+    const mismo = guardado && guardado.id === payload.sub ? guardado : null;
     return {
       token,
       modoDemo,
       usuario: {
         id: payload.sub,
         rol: payload.rol,
-        nombre: payload.nombre || payload.email || 'Usuario',
-        email: payload.email || '',
+        nombre: payload.nombre || mismo?.nombre || payload.email || mismo?.email || 'Usuario',
+        email: payload.email || mismo?.email || '',
       },
     };
   } catch {
@@ -69,6 +82,7 @@ export function AuthProvider({ children, initialSession = null }) {
     try {
       localStorage.setItem(TOKEN_KEY, token);
       localStorage.setItem(DEMO_KEY, modoDemo ? 'true' : 'false');
+      localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario));
     } catch {
       // Sin almacenamiento persistente disponible
     }
@@ -80,6 +94,7 @@ export function AuthProvider({ children, initialSession = null }) {
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(DEMO_KEY);
+      localStorage.removeItem(USUARIO_KEY);
     } catch {
       // Ignorar
     }
