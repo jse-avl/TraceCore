@@ -8,8 +8,6 @@ services:
     ports: ["5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./apps/api/db/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
-      - ./apps/api/db/seeds/001_demo.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tracecore"]
       interval: 5s
@@ -29,9 +27,14 @@ services:
       DATABASE_URL: postgres://tracecore:tracecore@db:5432/tracecore
       JWT_SECRET: dev-secret
       PORT: 3000
+      SEED_DEMO: "true"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
     ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 5s
+      retries: 12
     depends_on:
       db: { condition: service_healthy }
       mailpit: { condition: service_started }
