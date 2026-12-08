@@ -1,0 +1,47 @@
+# Bitácora de uso de IA
+
+Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una entrada por tarea/PR, la más reciente arriba. Los extractos de sesión viven en `docs/evidencias/logs/`.
+
+## Plantilla
+
+```markdown
+## <fecha ISO> · <issue/PR> · <título>
+- **Agente / modelo:** <claude|antigravity|opencode> (<modelo>)
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** <resumen de la instrucción>
+- **Qué hizo el agente:** <cambios>
+- **Verificación:** <pruebas, lint, revisión humana>
+- **Decisiones y correcciones humanas:** <ajustes hechos por el humano o "ninguna">
+- **Evidencias:** <enlaces a docs/evidencias/…>
+- **PR:** #<n>
+```
+
+## 2026-12-08 · PR #20 · Correcciones del bot QA
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** corregir los hallazgos del bot QA (AC, BR-04/AC-11, escenarios por regla, OpenAPI y precedencia, CI con PostGIS, runner de migraciones, dependencias).
+- **Qué hizo el agente:** AC-67..71 y ajustes a AC-11/12/44/55/56/65; precedencia y 400 vs 422 en business-rules; OpenAPI con 200/400/403; `packages/shared` sincronizado; `db:migrate`/`db:seed` con tablas de control; CI con PostGIS, cobertura y build; `.dockerignore`, bcryptjs, zod 4 y vitest 5; «Dado» en todos los AC.
+- **Verificación:** migración y seed probados en PostGIS real (idempotentes); lint, pruebas con cobertura y `vite build` en local. Quedan 3 avisos moderados de npm audit (transitivas de vite-plugin-pwa). e2e sigue pendiente en #18.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-qa.md)
+- **PR:** #20
+
+## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender los cambios pedidos por el bot Calidad: IDs RF/RNF, matriz de trazabilidad y checklist ISO 25010, AC de seguridad y rendimiento, plan de pruebas ISO 29119, y correcciones menores de business-rules.
+- **Qué hizo el agente:** RF-01..11 y RNF-01..11 en outcome.md; nuevo `quality.md`; AC-49..66 y ajustes a AC-09, 10, 13, 14, 19, 34, 35; test-plan reescrito; columnas `notificada_*` en alertas para medir RNF-02; business-rules con alcance y tipo de alerta por regla; issues #1, #2, #3, #4, #6, #13, #14, #16 y #17 actualizadas.
+- **Verificación:** `npm run lint` y `npm test` en verde; revisión cruzada de que cada BR tiene AC. No se ejecutaron las pruebas no funcionales (solo se definieron).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad.md)
+- **PR:** #20
+
+## 2026-12-08 · feature/0-fundacion · Fundación del repositorio
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** crear monorepo, especificaciones, backlog en GitHub (labels, milestone, issues por agente), convenciones de commits, skills y carpeta de evidencias.
+- **Qué hizo el agente:** esqueleto de `apps/api`, `apps/web`, `apps/mcp`, `packages/shared`; `docker-compose.yml`; CI; specs en `docs/specs/`; migración y seed PostGIS; `AGENTS.md` y `skills/`; backlog de issues.
+- **Verificación:** `npm run lint` y `npm test` en verde en local; revisión humana pendiente en el PR.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fundacion.md)
+- **PR:** #20
