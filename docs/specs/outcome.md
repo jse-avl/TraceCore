@@ -31,6 +31,42 @@
 - Reducción de las entregas tardías y de los paquetes extraviados frente a la línea base actual.
 - Un asistente de IA puede consultar un envío, listar alertas y generar un informe mediante el servidor MCP.
 
+### Requisitos (ISO/IEC/IEEE 29148)
+
+Cada requisito tiene un ID único, es verificable y se traza en [quality.md](quality.md).
+
+**Funcionales**
+
+| ID | Requisito |
+|---|---|
+| RF-01 | El sistema autentica usuarios con JWT y aplica los roles operador, supervisor y cliente. |
+| RF-02 | El supervisor crea envíos (con código QR) y rutas; el cliente solo ve sus envíos. |
+| RF-03 | El operador registra el estado de un envío escaneando su QR y enviando su ubicación GPS. |
+| RF-04 | Todo evento se valida con el motor de reglas (BR-xx) antes de entrar al historial. |
+| RF-05 | El cliente y el supervisor ven el recorrido en un mapa y en una línea de tiempo. |
+| RF-06 | Los cambios de estado y las alertas se difunden en tiempo real (Socket.IO). |
+| RF-07 | El sistema genera alertas de retraso, desvío e inconsistencia y las notifica por correo (Nodemailer) y push (FCM). |
+| RF-08 | El supervisor consulta dashboards: envíos activos, entregas a tiempo, alertas abiertas y demoras por punto de control. |
+| RF-09 | El supervisor genera informes por fecha, ruta o cliente, exportables a PDF y Excel. |
+| RF-10 | Un asistente de IA consulta un envío, lista alertas y genera un informe mediante el servidor MCP. |
+| RF-11 | El operador puede registrar eventos sin conexión; se envían al recuperar la red. |
+
+**No funcionales (ISO/IEC 25010)**
+
+| ID | Característica | Requisito |
+|---|---|---|
+| RNF-01 | Eficiencia de desempeño | El estado registrado se ve en el portal del cliente en < 1 min (medido del `recibido_en` del evento a la emisión Socket.IO). |
+| RNF-02 | Eficiencia de desempeño | Las alertas se envían en < 5 min (medido de `creada_en` a `notificada_correo_en`/`notificada_push_en`). |
+| RNF-03 | Corrección funcional | El 100 % de los eventos pasa por validación automática antes de entrar al historial. |
+| RNF-04 | Seguridad (autenticidad) | JWT con expiración y firma verificada; contraseñas con bcrypt; límite de intentos de login. |
+| RNF-05 | Seguridad (confidencialidad) | Autorización por rol y aislamiento entre clientes en REST y WebSocket. |
+| RNF-06 | Fiabilidad | Una alerta no se pierde si SMTP o FCM fallan; el cliente WebSocket se reconecta y recupera lo perdido. |
+| RNF-07 | Eficiencia de desempeño | Con carga ligera (20 usuarios concurrentes) la API responde con p95 < 500 ms y sin errores 5xx. |
+| RNF-08 | Usabilidad | La interfaz es usable desde 360 px de ancho, contraste AA y objetivos táctiles ≥ 44 px. |
+| RNF-09 | Seguridad (mínimo privilegio) | El servidor MCP usa un JWT de servicio con el rol mínimo y no expone secretos. |
+| RNF-10 | Mantenibilidad / portabilidad | `docker compose up` levanta el sistema; lint y pruebas corren en CI. |
+| RNF-11 | Integridad de datos | La migración y el seed son reproducibles y cumplen las restricciones del modelo. |
+
 ### Módulos
 
 1. **Registro de eventos:** captura del estado en cada punto de control.
