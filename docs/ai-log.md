@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #10 · Portal del cliente: mapa Leaflet y línea de tiempo en vivo (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de su rama `feature/12-ux-sistema-diseno` y se reutilizó su sistema de diseño sin reescribirlo.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** portal del cliente (HU-08, AC-25..27): mapa OpenStreetMap con la ruta, los puntos y la posición actual, y línea de tiempo en tiempo real por Socket.IO, consumiendo el GeoJSON de rastreo (PR #27) y los eventos del PR #29.
+- **Qué hizo el agente:** servicio de rastreo con respaldo demo, lógica pura de seguimiento (`seguimiento.js`), hook `useSeguimientoEnvio` (carga, Socket.IO, resuscripción y recuperación con `historial?desde=` al reconectar, AC-63), componentes `MapaEnvio` (Leaflet), `LineaTiempo` y `DetalleEnvio` (reutilizable por el supervisor), y lista de envíos enlazada al detalle.
+- **Verificación:** lint y pruebas en verde (incluye AC-25, AC-26, AC-27 y AC-63 con un socket simulado). Verificado en navegador (Chromium con Playwright) contra un servidor mock de API + Socket.IO basado en `openapi.yaml`, en puerto 5180: mapa con teselas OSM, línea de tiempo, y un evento emitido por el servidor aparece sin recargar. No se probó contra la API real (sus PR aún no están en `develop`) ni con teselas sin internet.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), [lista de envíos](evidencias/capturas/2026-12-08-10-cliente-mis-envios-escritorio.png), [detalle escritorio](evidencias/capturas/2026-12-08-10-cliente-detalle-mapa-escritorio.png), [detalle móvil 360 px](evidencias/capturas/2026-12-08-10-cliente-detalle-movil-360.png), [actualización en vivo](evidencias/capturas/2026-12-08-10-cliente-actualizacion-en-vivo.png)
+- **PR:** #36
+
 ## 2026-12-08 · #12 · Sistema de diseño y navegación por rol (UX)
 - **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
