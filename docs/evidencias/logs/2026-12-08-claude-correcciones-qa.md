@@ -25,3 +25,9 @@
 - PostGIS 16-3.4 en Docker: `db:migrate` aplicó `001_init.sql`; segunda ejecución «sin cambios»; `db:seed` aplicó `001_demo.sql`. Conteos: 3 usuarios, 8 puntos, 3 rutas, 3 envíos; 0 geometrías inválidas; SRID 4326; hash bcrypt valida `tracecore123`.
 - `npm run lint`, `npm run test:coverage` y `vite build`: ver resultados en el PR.
 - No ejecutado: `docker compose up --build` completo ni el workflow en GitHub Actions (se verá en el PR).
+
+## Re-revisión QA: B1 (arranque en frío de `docker compose up`)
+
+- **Causa:** el healthcheck `pg_isready` (socket Unix) aprobaba durante la init temporal de la imagen; la API migraba mientras Postgres se reiniciaba (ECONNREFUSED) y no había `restart`.
+- **Corrección:** healthcheck de `db` por TCP (`pg_isready -h 127.0.0.1` + `psql select 1`, `start_period`); `depends_on: service_healthy` (web espera a la API sana); `restart: on-failure` en la API; `db:migrate` reintenta la conexión con retroceso exponencial (8 intentos, 0,5 s a 5 s); puertos del host configurables (`DB_PORT`, `API_PORT`, `WEB_PORT`, `SMTP_PORT`, `MAILPIT_PORT`).
+- **Prueba:** `docker compose down -v` y `up -d --build --wait` desde cero, dos veces seguidas (con puertos alternos porque 5432 estaba ocupado por otro proyecto): api, db y mailpit healthy, web 200, `/health` ok, migración y seed aplicados sin ECONNREFUSED, 3 usuarios.

@@ -20,6 +20,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - AC-11 coherente con BR-04/BR-05; BR-07 devuelve 422; punto de control inactivo devuelve 403 (BR-15); precedencia de reglas y criterio 400 vs 422.
 - OpenAPI: eventos con 200/400/401/403/404/422 y `/health` fuera de `/api/v1`.
 - CI: servicio PostGIS, migración y seed, cobertura y `vite build`.
+- Compose: healthcheck TCP de db, `service_healthy`, `restart: on-failure` y reintentos con backoff en `db:migrate`; puertos del host configurables.
 - Dependencias: `zod` 4, `vitest` 5; se agrega `bcryptjs`.
 - `business-rules.md`: alcance (evento/ruta) y tipo de alerta por regla; BR-07 solo al crear la ruta y BR-14 en cada evento.
 - `alertas`: columnas `notificada_correo_en`, `notificada_push_en` e `intentos_notificacion`.
