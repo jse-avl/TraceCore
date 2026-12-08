@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #8 · API de dashboards (HU-10)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** indicadores agregados para el supervisor: resumen y demoras por punto de control.
+- **Qué hizo el agente:** `dashboards/{service,routes}.js`: `GET /dashboards/resumen` (envíos activos, % de entregas a tiempo, alertas abiertas) y `GET /dashboards/demoras` (demora promedio por punto, mayor a menor, misma definición que BR-06). Solo supervisor. openapi.yaml: `entregas_a_tiempo_pct` admite null; `demoras` añade `codigo` y `llegadas`.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (114 pruebas de API); datos de prueba con cifras calculadas a mano (66,7 % a tiempo; demoras 90 y 10 min).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-dashboards.md)
+- **PR:** ver PR de `feature/8-dashboards`
+
 ## 2026-12-08 · #7 · API de alertas y persistencia desde el motor de reglas (HU-19)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
