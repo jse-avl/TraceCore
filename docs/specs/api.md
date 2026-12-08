@@ -14,7 +14,7 @@ Errores: `{ "error": { "codigo": "BR-08", "mensaje": "..." } }`. Cuerpo inválid
 | Envíos | `POST /envios` | supervisor | Crea envío (genera código QR) |
 | Envíos | `GET /envios/{codigo}` | supervisor, operador, cliente (suyo) | Detalle |
 | Rutas | `GET /rutas`, `GET /puntos-control` | todos | Rutas con sus puntos y catálogo de puntos de control |
-| Rutas | `POST /rutas` | supervisor | Crea ruta; `400 BR-07` si un tramo supera 150 km |
+| Rutas | `POST /rutas` | supervisor | Crea ruta; `422 BR-07` si un tramo supera 150 km |
 | Eventos | `POST /envios/{codigo}/eventos` | operador, supervisor | Registra evento; pasa por el motor de reglas |
 | Rastreo | `GET /envios/{codigo}/historial` | supervisor, cliente (suyo) | Línea de tiempo de eventos aceptados |
 | Rastreo | `GET /envios/{codigo}/rastreo` | supervisor, cliente (suyo) | GeoJSON: ruta, puntos de control, eventos, posición actual |

@@ -44,13 +44,14 @@ paths:
         '200': { description: Rutas, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ruta' } } } } }
     post:
       tags: [Envios]
-      summary: Crear ruta (supervisor). Rechaza con 400 BR-07 si un tramo supera 150 km
+      summary: Crear ruta (supervisor). Rechaza con 422 BR-07 si un tramo supera 150 km
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/RutaNueva' } } }
       responses:
         '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Ruta' } } } }
         '400': { $ref: '#/components/responses/Error' }
+        '422': { description: 'Viola BR-07 (tramo > 150 km)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
         '403': { $ref: '#/components/responses/Error' }
   /puntos-control:
     get:

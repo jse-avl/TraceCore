@@ -92,11 +92,11 @@ test('AC-53 operador y cliente reciben 403 en rutas de supervisor; sin token 401
 
 const P = (n) => `10000000-0000-0000-0000-00000000000${n}`;
 
-test('AC-56 BR-07: ruta con tramo > 150 km → 400 y no se guarda', async (t) => {
+test('AC-56 BR-07: ruta con tramo > 150 km → 422 y no se guarda', async (t) => {
   if (!bd) return t.skip('sin PostgreSQL');
   // Pacífico (1) → Santiago (7): 179 km
   const r = await srv.peticion('POST', '/rutas', { token: sup, cuerpo: { nombre: 'Demasiado larga', puntos: [{ punto_control_id: P(2) }, { punto_control_id: P(7) }] } });
-  assert.equal(r.status, 400);
+  assert.equal(r.status, 422); // cuerpo válido que viola una regla de negocio (business-rules.md: 400 vs 422)
   assert.equal(r.body.error.codigo, 'BR-07');
   const { rows } = await bd.pool.query("SELECT count(*)::int n FROM rutas WHERE nombre = 'Demasiado larga'");
   assert.equal(rows[0].n, 0);
