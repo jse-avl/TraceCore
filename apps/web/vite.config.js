@@ -12,13 +12,26 @@ export default defineConfig({
         short_name: 'TraceCore',
         description: 'Trazabilidad de mercancías en tiempo real',
         theme_color: '#0b5fff',
-        background_color: '#ffffff',
+        background_color: '#f4f7fb',
         display: 'standalone',
         lang: 'es',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),
   ],
-  server: { port: 5173, host: true },
-  test: { environment: 'node' },
+  server: {
+    port: 5173,
+    host: true,
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/socket.io': {
+        target: 'http://localhost:3000',
+        ws: true,
+      },
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+  },
 });
