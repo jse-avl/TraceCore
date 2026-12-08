@@ -18,9 +18,9 @@ Las pruebas indicadas son las **previstas** (se crean en la issue correspondient
 | RF-06 Tiempo real | — | AC-19, AC-20, AC-27, AC-63 | #6, #10 | `apps/api/test/socket.test.js` |
 | RNF-01 < 1 min | — | AC-19 | #6 | `apps/api/test/nfr/latencia-socket.test.js` |
 | RF-07 Alertas (API) | BR-16 | AC-47, AC-48 | #7 | `apps/api/test/alertas.test.js` |
-| RF-07 Correo | — | AC-34, AC-35 | #13 | `apps/api/test/nfr/latencia-correo.test.js` |
+| RF-07 Correo | — | AC-34, AC-35 | #13 | `apps/api/test/alertas-correo-pg.test.js` |
 | RF-07 Push | — | AC-36, AC-37, AC-64 | #14 | `apps/api/test/push.test.js` |
-| RNF-02 < 5 min | — | AC-34 | #13 | `apps/api/test/nfr/latencia-correo.test.js` |
+| RNF-02 < 5 min | — | AC-34 | #13 | `apps/api/test/alertas-correo-pg.test.js` |
 | RF-08 Dashboards | — | AC-28, AC-29, AC-30, AC-31, AC-32 | #8, #11 | `apps/api/test/dashboards.test.js`, e2e |
 | RF-09 Informes | — | AC-38..40 | #15 | `apps/api/test/informes.test.js` |
 | RF-10 MCP | — | AC-41..43 | #16 | `apps/mcp/test/*.test.js` |
