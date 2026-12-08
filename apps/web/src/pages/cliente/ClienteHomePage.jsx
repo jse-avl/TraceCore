@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import { MapPin, Bell, Clock } from 'lucide-react';
 import { Card } from '../../components/ui/Card.jsx';
 import { EstadoBadge } from '../../components/ui/Badge.jsx';
-import { ENVIOS_DEMO } from '../../data/mockData.js';
+import { useDemo } from '../../config/modoDemo.js';
 
 export function ClienteHomePage({ vista = 'envios' }) {
+  const demo = useDemo();
   return (
     <div className="tc-stack">
       <div className="tc-page-head">
@@ -23,7 +24,7 @@ export function ClienteHomePage({ vista = 'envios' }) {
       </div>
 
       <div className="tc-grid-2">
-        {ENVIOS_DEMO.map((envio) => (
+        {(demo?.ENVIOS_DEMO ?? []).map((envio) => (
           <Card
             key={envio.id}
             title={<span className="tc-mono">{envio.codigo}</span>}

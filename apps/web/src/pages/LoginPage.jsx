@@ -1,21 +1,18 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Truck, UserCheck, PackageSearch } from 'lucide-react';
+import { UserCheck } from 'lucide-react';
 import { loginSchema } from '@tracecore/shared';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RUTA_INICIO_POR_ROL } from '../config/navegacion.js';
-import { USUARIOS_DEMO } from '../data/mockData.js';
 import { demoPermitido } from '../config/modoDemo.js';
 import { AlertBanner } from '../components/ui/AlertBanner.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { Input } from '../components/ui/Input.jsx';
 
-const ICONOS_ROL = {
-  operador: Truck,
-  cliente: PackageSearch,
-  supervisor: ShieldCheck,
-};
+/* global __DEMO_BUILD__ */
+// El acceso rápido demo y sus credenciales viven en un módulo aparte que solo se compila fuera de producción.
+const AccesoDemo = __DEMO_BUILD__ ? lazy(() => import('./AccesoDemo.jsx')) : null;
 
 export function LoginPage() {
   const { autenticado, usuario, iniciarSesion } = useAuth();
@@ -54,10 +51,10 @@ export function LoginPage() {
     ejecutarLogin(email, password);
   };
 
-  const handleAccesoDemo = (demoUser) => {
+  const handleAccesoDemo = (demoUser, clave) => {
     setEmail(demoUser.email);
-    setPassword('tracecore123');
-    ejecutarLogin(demoUser.email, 'tracecore123');
+    setPassword(clave);
+    ejecutarLogin(demoUser.email, clave);
   };
 
   return (
@@ -110,29 +107,10 @@ export function LoginPage() {
           </form>
         </Card>
 
-        {demoPermitido() && (
-        <Card title="Acceso rápido de demostración (solo desarrollo)" compact>
-          <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--tc-text-muted)' }}>
-            Selecciona un perfil del seed de Panamá para probar la interfaz por rol:
-          </p>
-          <div className="tc-demo-grid">
-            {USUARIOS_DEMO.map((u) => {
-              const Icon = ICONOS_ROL[u.rol] || UserCheck;
-              return (
-                <Button
-                  key={u.id}
-                  variant="secondary"
-                  onClick={() => handleAccesoDemo(u)}
-                  disabled={cargando}
-                  style={{ flexDirection: 'column', gap: 4, padding: '10px 6px', fontSize: '0.82rem' }}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                  <span style={{ textTransform: 'capitalize' }}>{u.rol}</span>
-                </Button>
-              );
-            })}
-          </div>
-        </Card>
+        {AccesoDemo && demoPermitido() && (
+          <Suspense fallback={null}>
+            <AccesoDemo cargando={cargando} onEntrar={handleAccesoDemo} />
+          </Suspense>
         )}
       </div>
     </main>

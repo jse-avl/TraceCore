@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Package, AlertTriangle, CheckCircle2, FileBarChart } from 'lucide-react';
 import { Card, StatCard } from '../../components/ui/Card.jsx';
-import { ALERTAS_DEMO, ENVIOS_DEMO } from '../../data/mockData.js';
+import { useDemo } from '../../config/modoDemo.js';
 
 export function SupervisorHomePage({ vista = 'dashboard' }) {
+  const demo = useDemo();
   const titulos = {
     dashboard: 'Panel de supervisión',
     envios: 'Gestión de envíos',
@@ -11,8 +12,8 @@ export function SupervisorHomePage({ vista = 'dashboard' }) {
     informes: 'Informes operativos',
   };
 
-  const activos = ENVIOS_DEMO.filter((e) => e.estado !== 'ENTREGADO').length;
-  const abiertas = ALERTAS_DEMO.filter((a) => a.estado === 'abierta').length;
+  const activos = (demo?.ENVIOS_DEMO ?? []).filter((e) => e.estado !== 'ENTREGADO').length;
+  const abiertas = (demo?.ALERTAS_DEMO ?? []).filter((a) => a.estado === 'abierta').length;
 
   return (
     <div className="tc-stack">
