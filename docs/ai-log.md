@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #13 · Correo de alertas con Nodemailer
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Correo de alertas con Nodemailer (issue #13).
+- **Qué hizo el agente:** Módulo apps/api/src/alertas: notificador genérico por canales con reintentos y retroceso exponencial, canal de correo Nodemailer (SMTP por variables de entorno, Mailpit en local) y worker que sondea alertas pendientes; registra notificada_correo_en e intentos_notificacion.
+- **Verificación:** npm run lint y npm test en verde (7 pruebas unitarias nuevas). La prueba AC-34 contra Mailpit real se ejecutó manualmente con un contenedor Mailpit y pasó; en CI se omite sin MAILPIT_API. La medición < 5 min contra PostGIS no se automatizó todavía.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correo-alertas.md)
+- **PR:** ver PR de la issue #13
+
 ## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
