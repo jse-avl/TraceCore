@@ -25,7 +25,7 @@ export function crearRutasAlertas({ db, config, bus }) {
   }));
 
   router.patch('/:id', asyncH(async (req, res) => {
-    const id = z.string().uuid().safeParse(req.params.id);
+    const id = z.guid().safeParse(req.params.id);
     const body = patchSchema.safeParse(req.body);
     if (!id.success) throw new ApiError(404, 'NO_ENCONTRADO', 'Alerta no encontrada');
     if (!body.success) throw new ApiError(400, 'CUERPO_INVALIDO', 'estado debe ser reconocida o resuelta', { detalle: body.error.issues });
