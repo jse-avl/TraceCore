@@ -62,3 +62,38 @@ export async function tokenDe(peticion, rol) {
   const r = await peticion('POST', '/auth/login', { cuerpo: USUARIOS[rol] });
   return r.body.token;
 }
+
+/** Arranca app + Socket.IO en un puerto libre; devuelve helpers HTTP y una fábrica de clientes Socket.IO. */
+export async function arrancarConSocket({ crearApp, crearTiempoReal, bus, db, config, ahora }) {
+  const { createServer } = await import('node:http');
+  const { io: clienteIo } = await import('socket.io-client');
+  const httpServer = createServer(crearApp());
+  const io = crearTiempoReal({ httpServer, bus, db, config, ahora });
+  await new Promise((r) => httpServer.listen(0, '127.0.0.1', r));
+  const puerto = httpServer.address().port;
+  const base = `http://127.0.0.1:${puerto}/api/v1`;
+  const clientes = [];
+  async function peticion(metodo, ruta, { token, cuerpo } = {}) {
+    const res = await fetch(base + ruta, {
+      method: metodo,
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    const t = await res.text();
+    return { status: res.status, body: t ? JSON.parse(t) : null };
+  }
+  /** Conecta un cliente Socket.IO y espera `connect` (o rechaza con el error de autenticación). */
+  const conectar = (token, opciones = {}) => new Promise((resolve, reject) => {
+    const s = clienteIo(`http://127.0.0.1:${puerto}`, { auth: { token }, reconnection: false, forceNew: true, ...opciones });
+    clientes.push(s);
+    s.once('connect', () => resolve(s));
+    s.once('connect_error', (e) => { s.close(); reject(e); });
+  });
+  return {
+    peticion, conectar, io, puerto,
+    async cerrar() {
+      clientes.forEach((c) => c.close());
+      await io.close();
+    },
+  };
+}
