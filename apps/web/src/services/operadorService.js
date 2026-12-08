@@ -1,0 +1,240 @@
+import { ESTADOS, esTransicionValida, eventoNuevoSchema } from '@tracecore/shared';
+import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
+import { ApiError, apiFetch } from './apiClient.js';
+
+export class SinConexionError extends Error {
+  constructor(mensaje = 'Sin conexión a la red') {
+    super(mensaje);
+    this.name = 'SinConexionError';
+  }
+}
+
+const STORAGE_ENVIOS_DEMO = 'tracecore_demo_envios';
+const STORAGE_EVENTOS_DEMO = 'tracecore_demo_eventos';
+const STORAGE_FORZAR_OFFLINE = 'tracecore_forzar_offline';
+
+export function estaSinConexion() {
+  try {
+    if (localStorage.getItem(STORAGE_FORZAR_OFFLINE) === 'true') return true;
+  } catch {
+    // Ignorar
+  }
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+export function setForzarOffline(valor) {
+  try {
+    localStorage.setItem(STORAGE_FORZAR_OFFLINE, valor ? 'true' : 'false');
+  } catch {
+    // Ignorar
+  }
+}
+
+export function getForzarOffline() {
+  try {
+    return localStorage.getItem(STORAGE_FORZAR_OFFLINE) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Calcula el siguiente estado nominal sugerido a partir del estado actual (AC-21, BR-01).
+ */
+export function siguienteEstadoSugerido(estadoActual, internacional = true) {
+  if (!estadoActual || estadoActual === 'ENTREGADO') return null;
+  if (estadoActual === 'EN_TRANSITO' && !internacional) {
+    return 'EN_DISTRIBUCION';
+  }
+  const idx = ESTADOS.indexOf(estadoActual);
+  if (idx < 0 || idx + 1 >= ESTADOS.length) return null;
+  return ESTADOS[idx + 1];
+}
+
+function leerEstadoDemo() {
+  try {
+    const rawEnvios = localStorage.getItem(STORAGE_ENVIOS_DEMO);
+    const rawEventos = localStorage.getItem(STORAGE_EVENTOS_DEMO);
+    return {
+      envios: rawEnvios ? JSON.parse(rawEnvios) : structuredClone(ENVIOS_DEMO),
+      eventos: rawEventos ? JSON.parse(rawEventos) : structuredClone(EVENTOS_DEMO),
+    };
+  } catch {
+    return {
+      envios: structuredClone(ENVIOS_DEMO),
+      eventos: structuredClone(EVENTOS_DEMO),
+    };
+  }
+}
+
+function guardarEstadoDemo(envios, eventos) {
+  try {
+    localStorage.setItem(STORAGE_ENVIOS_DEMO, JSON.stringify(envios));
+    localStorage.setItem(STORAGE_EVENTOS_DEMO, JSON.stringify(eventos));
+  } catch {
+    // Ignorar
+  }
+}
+
+/** Distancia Haversine en metros entre dos coordenadas WGS84. */
+export function distanciaMetros(a, b) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h = sinLat * sinLat + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function obtenerPuntosDeRuta(rutaId) {
+  const ruta = RUTAS_DEMO.find((r) => r.id === rutaId);
+  if (!ruta) return PUNTOS_CONTROL_DEMO;
+  const ordenados = ruta.puntos
+    .map((id) => PUNTOS_CONTROL_DEMO.find((p) => p.id === id))
+    .filter(Boolean);
+  const resto = PUNTOS_CONTROL_DEMO.filter((p) => !ruta.puntos.includes(p.id));
+  return [...ordenados, ...resto];
+}
+
+export async function obtenerEnvio(codigo) {
+  const limpio = String(codigo || '').trim().toUpperCase();
+  if (!limpio) {
+    throw new ApiError(400, 'CODIGO_REQUERIDO', 'Ingresa o escanea un código de envío.');
+  }
+
+  try {
+    return await apiFetch(`/envios/${encodeURIComponent(limpio)}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      // Si el backend respondió 404 real, propagamos; si es error de proxy/red, usamos demo
+      throw err;
+    }
+    const { envios } = leerEstadoDemo();
+    const encontrado = envios.find((e) => e.codigo.toUpperCase() === limpio);
+    if (!encontrado) {
+      throw new ApiError(404, 'NO_ENCONTRADO', `No se encontró el envío ${limpio}.`);
+    }
+    const ruta = RUTAS_DEMO.find((r) => r.id === encontrado.ruta_id);
+    return {
+      ...encontrado,
+      ruta_nombre: encontrado.ruta_nombre || ruta?.nombre || 'Ruta logística',
+      internacional: encontrado.internacional ?? ruta?.internacional ?? true,
+    };
+  }
+}
+
+function validarYRegistrarDemo(codigo, payload) {
+  const { envios, eventos } = leerEstadoDemo();
+  const idx = envios.findIndex((e) => e.codigo.toUpperCase() === codigo.toUpperCase());
+  if (idx < 0) {
+    throw new ApiError(404, 'NO_ENCONTRADO', `Envío ${codigo} no encontrado.`);
+  }
+  const envio = envios[idx];
+  const historial = eventos[envio.codigo] || [];
+  const ruta = RUTAS_DEMO.find((r) => r.id === envio.ruta_id);
+  const punto = PUNTOS_CONTROL_DEMO.find((p) => p.id === payload.punto_control_id);
+
+  if (envio.estado === 'ENTREGADO') {
+    throw new ApiError(422, 'BR-03', 'El envío ya fue entregado y está cerrado.');
+  }
+
+  if (payload.ubicacion.precision_m != null && payload.ubicacion.precision_m > 100) {
+    throw new ApiError(
+      422,
+      'BR-10',
+      `Precisión GPS de ${Math.round(payload.ubicacion.precision_m)} m (máx. 100 m).`,
+    );
+  }
+
+  if (!punto || !punto.activo) {
+    throw new ApiError(422, 'BR-15', 'El punto de control no existe o está inactivo.');
+  }
+
+  if (ruta && !ruta.puntos.includes(punto.id)) {
+    throw new ApiError(422, 'BR-11', `${punto.nombre} no pertenece a la ruta asignada.`);
+  }
+
+  const ultimo = historial[historial.length - 1];
+  const regMs = payload.registrado_en ? Date.parse(payload.registrado_en) : Date.now();
+  if (regMs - Date.now() > 2 * 60_000) {
+    throw new ApiError(422, 'BR-04', 'La marca de tiempo está más de 2 min en el futuro.');
+  }
+  if (Date.now() - regMs > 24 * 3600_000) {
+    throw new ApiError(422, 'BR-05', 'El evento sin conexión supera las 24 horas.');
+  }
+
+  // Idempotencia (BR-13)
+  if (
+    ultimo &&
+    ultimo.estado === payload.estado &&
+    ultimo.punto_control_id === payload.punto_control_id &&
+    Math.abs(regMs - Date.parse(ultimo.registrado_en)) < 60_000
+  ) {
+    return { evento: ultimo, avisos: [], idempotente: true };
+  }
+
+  const repiteTransitoOtroPunto =
+    envio.estado === 'EN_TRANSITO' &&
+    payload.estado === 'EN_TRANSITO' &&
+    ultimo?.punto_control_id !== payload.punto_control_id;
+
+  if (!repiteTransitoOtroPunto && !esTransicionValida(envio.estado, payload.estado)) {
+    const ordenActual = ESTADOS.indexOf(envio.estado);
+    const ordenDestino = ESTADOS.indexOf(payload.estado);
+    if (ordenDestino <= ordenActual) {
+      throw new ApiError(422, 'BR-02', `No se puede repetir ni retroceder desde ${envio.estado}.`);
+    }
+    throw new ApiError(422, 'BR-01', `No se puede pasar de ${envio.estado} a ${payload.estado}.`);
+  }
+
+  const dist = distanciaMetros(payload.ubicacion, punto);
+  if (dist > punto.radio_m) {
+    const distKm = (dist / 1000).toFixed(2).replace('.', ',');
+    throw new ApiError(
+      422,
+      'BR-08',
+      `Ubicación a ${distKm} km de ${punto.nombre} (máx. ${punto.radio_m} m).`,
+    );
+  }
+
+  const nuevoEvento = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `evt-${Date.now()}`,
+    estado: payload.estado,
+    punto_control_id: punto.id,
+    punto_control_nombre: punto.nombre,
+    ubicacion: payload.ubicacion,
+    registrado_en: payload.registrado_en || new Date().toISOString(),
+    notas: payload.notas,
+  };
+
+  envio.estado = payload.estado;
+  eventos[envio.codigo] = [...historial, nuevoEvento];
+  guardarEstadoDemo(envios, eventos);
+
+  return { evento: nuevoEvento, avisos: [] };
+}
+
+export async function registrarEventoEnvio(codigo, payload) {
+  const validado = eventoNuevoSchema.safeParse(payload);
+  if (!validado.success) {
+    throw new ApiError(400, 'DATOS_INVALIDOS', 'Verifica los campos del evento antes de enviar.');
+  }
+
+  if (estaSinConexion()) {
+    throw new SinConexionError();
+  }
+
+  try {
+    return await apiFetch(`/envios/${encodeURIComponent(codigo)}/eventos`, {
+      method: 'POST',
+      body: JSON.stringify(validado.data),
+    });
+  } catch (err) {
+    if (err instanceof ApiError && err.status < 500) {
+      throw err;
+    }
+    return validarYRegistrarDemo(codigo, validado.data);
+  }
+}

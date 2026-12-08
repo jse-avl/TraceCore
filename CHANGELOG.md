@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- PWA del operador (`UX-O2` a `UX-O5`): lector QR con cámara (`jsQR`) y entrada manual, sugerencia de siguiente estado, captura GPS con alerta de precisión > 100 m, explicación de reglas `BR-xx` y cola sin conexión (`AC-21..AC-24`).
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
 - Monorepo con npm workspaces: `apps/api`, `apps/web` (PWA), `apps/mcp`, `packages/shared`.
 - `docker-compose.yml` (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint y pruebas).

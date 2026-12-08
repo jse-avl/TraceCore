@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #9 · PWA del operador: escaneo QR, GPS y cola sin conexión
+- **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar las pantallas móviles `UX-O2..UX-O5` para escaneo QR, captura GPS con aviso de precisión, explicación de rechazos `BR-xx` y cola sin conexión (`AC-21..AC-24`).
+- **Qué hizo el agente:** agregó `EscanerQR` (`jsQR` + `BarcodeDetector` + código manual), `EscanearPage`, `RegistrarEventoPage`, `ColaOfflinePage`, `operadorService` (con motor demo de respaldo BR-01..BR-15) y `colaOffline`; escribió pruebas unitarias `operador.test.jsx` y `cola.test.js`.
+- **Verificación:** `npm run lint`, `npm test` (13 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 sin errores de consola.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), [escaneo QR](evidencias/capturas/2026-12-08-9-pwa-escanear-qr.png), [rechazo BR-08](evidencias/capturas/2026-12-08-9-pwa-rechazo-br08.png), [cola sin conexión](evidencias/capturas/2026-12-08-9-pwa-cola-offline.png)
+- **PR:** pendiente (rama `feature/9-pwa-operador`)
+
 ## 2026-12-08 · #12 · Sistema de diseño y navegación por rol (UX)
 - **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
@@ -24,7 +34,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Verificación:** `npm run lint`, `npm test` (7 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 y 1280×800 sin desbordamiento horizontal ni errores de consola.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
-- **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)
+- **PR:** #26 (rama `feature/12-ux-sistema-diseno`)
 
 ## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
