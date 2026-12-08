@@ -10,6 +10,7 @@ import { Input, Select, Textarea } from '../../components/ui/Input.jsx';
 import { PUNTOS_CONTROL_DEMO } from '../../data/mockData.js';
 import { encolarEventoOffline } from '../../services/colaOffline.js';
 import {
+  esErrorReintentable,
   estaSinConexion,
   getForzarOffline,
   obtenerEnvio,
@@ -17,11 +18,14 @@ import {
   registrarEventoEnvio,
   setForzarOffline,
   siguienteEstadoSugerido,
+  requiereNuevoLogin,
   SinConexionError,
 } from '../../services/operadorService.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { explicarRegla } from '../../services/reglasTexto.js';
 
 export function RegistrarEventoPage() {
+  const { usuario } = useAuth();
   const [searchParams] = useSearchParams();
   const codigoParam = searchParams.get('codigo') || 'TC-0001';
 
@@ -131,11 +135,13 @@ export function RegistrarEventoPage() {
         avisos: resp.avisos || [],
       });
     } catch (err) {
-      if (err instanceof SinConexionError || !navigator.onLine) {
-        const item = encolarEventoOffline(codigo, payload);
+      // Red caída, 5xx, 429 o sesión vencida: el evento no se pierde, queda pendiente en la cola (AC-24).
+      if (esErrorReintentable(err) || !navigator.onLine) {
+        const item = encolarEventoOffline(codigo, payload, usuario?.id ?? null);
         setResultado({
           tipo: 'offline',
           item,
+          requiereLogin: requiereNuevoLogin(err),
         });
       } else {
         setResultado({
@@ -194,6 +200,11 @@ export function RegistrarEventoPage() {
               con marca <span className="tc-mono">{resultado.item.payload.registrado_en}</span>. Se
               enviará automáticamente al recuperar la red.
             </AlertBanner>
+            {resultado.requiereLogin && (
+              <AlertBanner tono="warning" title="Tu sesión venció">
+                Inicia sesión de nuevo para que el evento pendiente se envíe.
+              </AlertBanner>
+            )}
             <Link to="/operador/cola" className="tc-btn tc-btn--secondary">
               Ver cola sin conexión
             </Link>

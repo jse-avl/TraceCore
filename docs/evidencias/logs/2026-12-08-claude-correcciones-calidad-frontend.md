@@ -1,0 +1,19 @@
+# Log de sesión · Correcciones de Calidad en el frontend (#26, #35, #36, #37)
+
+**Agente:** Claude (Claude Sonnet 5.5) · **Dirigido por:** José Avila · **Fecha:** 2026-12-08
+
+Causa común: el respaldo demo estaba activo en producción. Política nueva (`config/modoDemo.js`): solo con `import.meta.env.DEV`
+o `VITE_MODO_DEMO=true`, con aviso visible; en producción se muestra el error con reintento. Las escrituras nunca usan respaldo.
+
+## #26
+- `loginRequest` no cae a demo en producción; tokens `.demo` guardados se descartan; acceso rápido demo oculto; 401 cierra sesión.
+- Pruebas: `src/test/modoDemo.test.jsx` (8). Se usó `vi.stubEnv('DEV', false)` para simular producción.
+- Se hizo merge de `origin/develop` (conflictos de `package.json`, `vite.config.js`, `ai-log.md` y lockfile resueltos conservando ambos lados).
+
+## Pendiente / no verificado
+- No se repitió la verificación en navegador de #26; el riesgo XSS del JWT en `localStorage` queda por documentar.
+
+## #35
+- `enviarEventoApi` (estricta) para la cola; `registrarEventoEnvio` sin éxito simulado; reintentable = red, 5xx, 401/403/408/429; rechazo definitivo solo 422 BR-xx; orden por `registrado_en`; `operador_id` por ítem.
+- Pruebas: `src/test/colaFiabilidad.test.js` (11). Suite: 34 en verde (con `--pool=threads --no-file-parallelism` por saturación de CPU).
+- `packages/shared`: `punto_control_id` usa `z.guid()` (zod 4 rechaza los UUID de la semilla con `.uuid()`).

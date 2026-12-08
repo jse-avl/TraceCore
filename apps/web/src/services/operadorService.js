@@ -1,6 +1,7 @@
 import { ESTADOS, esTransicionValida, eventoNuevoSchema } from '@tracecore/shared';
 import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
 import { ApiError, apiFetch } from './apiClient.js';
+import { demoPermitido, esApiNoDisponible } from '../config/modoDemo.js';
 
 export class SinConexionError extends Error {
   constructor(mensaje = 'Sin conexión a la red') {
@@ -107,8 +108,8 @@ export async function obtenerEnvio(codigo) {
   try {
     return await apiFetch(`/envios/${encodeURIComponent(limpio)}`);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      // Si el backend respondió 404 real, propagamos; si es error de proxy/red, usamos demo
+    // Fuera de desarrollo nunca se inventa un envío: el error se muestra y el operador reintenta.
+    if (!demoPermitido() || !esApiNoDisponible(err)) {
       throw err;
     }
     const { envios } = leerEstadoDemo();
@@ -216,6 +217,43 @@ function validarYRegistrarDemo(codigo, payload) {
   return { evento: nuevoEvento, avisos: [] };
 }
 
+/**
+ * ¿El fallo es transitorio y el evento debe conservarse en la cola offline como pendiente (AC-24)?
+ * Red caída, 5xx, 408, 429 y 401/403 (sesión vencida: hay que volver a iniciar sesión, el evento no se pierde).
+ * Solo un 422 con regla BR-xx es un rechazo de negocio definitivo.
+ */
+export function esErrorReintentable(err) {
+  if (err instanceof SinConexionError) return true;
+  if (!(err instanceof ApiError)) return true;
+  return err.status >= 500 || [401, 403, 408, 429].includes(err.status);
+}
+
+/** 401/403: el token venció o no es válido; el operador debe iniciar sesión de nuevo. */
+export const requiereNuevoLogin = (err) => err instanceof ApiError && (err.status === 401 || err.status === 403);
+
+/** Rechazo de negocio definitivo: 422 con código BR-xx (AC-23, AC-24). */
+export const esRechazoDeNegocio = (err) => err instanceof ApiError && err.status === 422 && /^BR-\d+/.test(err.codigo || '');
+
+/**
+ * Envía el evento al servidor. Éxito solo con respuesta 2xx de la API; nunca simula (usado también por la cola).
+ * Un fallo de red se convierte en SinConexionError.
+ */
+export async function enviarEventoApi(codigo, payload) {
+  try {
+    return await apiFetch(`/envios/${encodeURIComponent(codigo)}/eventos`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    throw new SinConexionError('No se pudo contactar con el servidor');
+  }
+}
+
+/**
+ * Registra un evento. No responde éxito sin haberlo enviado: ante red o 5xx lanza un error reintentable
+ * (la pantalla lo encola) y solo en desarrollo (VITE_MODO_DEMO) usa el simulador local.
+ */
 export async function registrarEventoEnvio(codigo, payload) {
   const validado = eventoNuevoSchema.safeParse(payload);
   if (!validado.success) {
@@ -227,14 +265,12 @@ export async function registrarEventoEnvio(codigo, payload) {
   }
 
   try {
-    return await apiFetch(`/envios/${encodeURIComponent(codigo)}/eventos`, {
-      method: 'POST',
-      body: JSON.stringify(validado.data),
-    });
+    return await enviarEventoApi(codigo, validado.data);
   } catch (err) {
-    if (err instanceof ApiError && err.status < 500) {
-      throw err;
+    const apiCaida = err instanceof SinConexionError || esApiNoDisponible(err);
+    if (apiCaida && demoPermitido()) {
+      return validarYRegistrarDemo(codigo, validado.data);
     }
-    return validarYRegistrarDemo(codigo, validado.data);
+    throw err;
   }
 }

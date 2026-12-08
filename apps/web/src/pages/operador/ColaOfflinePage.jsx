@@ -14,9 +14,10 @@ import {
 import {
   estaSinConexion,
   getForzarOffline,
-  registrarEventoEnvio,
+  enviarEventoApi,
   setForzarOffline,
 } from '../../services/operadorService.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { explicarRegla } from '../../services/reglasTexto.js';
 
 const BADGE_COLA = {
@@ -26,6 +27,7 @@ const BADGE_COLA = {
 };
 
 export function ColaOfflinePage() {
+  const { usuario } = useAuth();
   const [cola, setCola] = useState(() => leerColaOffline());
   const [offlineSimulado, setOfflineSimulado] = useState(() => getForzarOffline());
   const [sincronizando, setSincronizando] = useState(false);
@@ -38,15 +40,19 @@ export function ColaOfflinePage() {
     }
     setSincronizando(true);
     try {
-      const res = await sincronizarColaOffline(registrarEventoEnvio);
+      // Estricta: solo cuenta como enviado lo que el servidor aceptó con 2xx.
+      const res = await sincronizarColaOffline(enviarEventoApi, { operadorId: usuario?.id ?? null });
       setCola(res.cola);
+      const pendientes = res.cola.filter((i) => i.estadoCola === 'pendiente').length;
       setResumen(
-        `Sincronización finalizada: ${res.enviados} enviados, ${res.rechazados} rechazados.`,
+        res.requiereLogin
+          ? 'Tu sesión venció: inicia sesión de nuevo para enviar los eventos pendientes.'
+          : `Sincronización finalizada: ${res.enviados} enviados, ${res.rechazados} rechazados, ${pendientes} pendientes.`,
       );
     } finally {
       setSincronizando(false);
     }
-  }, []);
+  }, [usuario?.id]);
 
   useEffect(() => {
     const onOnline = () => {

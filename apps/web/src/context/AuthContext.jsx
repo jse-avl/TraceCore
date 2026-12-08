@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { loginRequest } from '../services/apiClient.js';
+import { createContext, useCallback, useEffect, useContext, useMemo, useState } from 'react';
+import { EVENTO_SESION_EXPIRADA, loginRequest } from '../services/apiClient.js';
+import { demoPermitido } from '../config/modoDemo.js';
 
 const TOKEN_KEY = 'tracecore_token';
 const DEMO_KEY = 'tracecore_modo_demo';
@@ -39,6 +40,12 @@ function leerSesionInicial() {
       return { token: null, usuario: null, modoDemo: false };
     }
     const modoDemo = localStorage.getItem(DEMO_KEY) === 'true' || token.endsWith('.demo');
+    // Un token de demostración no está firmado: fuera de desarrollo no se acepta.
+    if (modoDemo && !demoPermitido()) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(DEMO_KEY);
+      return { token: null, usuario: null, modoDemo: false };
+    }
     return {
       token,
       modoDemo,
@@ -78,6 +85,12 @@ export function AuthProvider({ children, initialSession = null }) {
     }
     setSesion({ token: null, usuario: null, modoDemo: false });
   }, []);
+
+  // Un 401 de la API (token vencido) cierra la sesión y devuelve al login.
+  useEffect(() => {
+    window.addEventListener(EVENTO_SESION_EXPIRADA, cerrarSesion);
+    return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, cerrarSesion);
+  }, [cerrarSesion]);
 
   const value = useMemo(
     () => ({

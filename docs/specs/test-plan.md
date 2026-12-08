@@ -12,8 +12,10 @@ Verificar que cada requisito RF/RNF ([outcome.md](outcome.md)) se cumple, con tr
 | Integración API | `node:test` + PostgreSQL/PostGIS (servicio en CI) | Endpoints, auth por rol, motor de reglas con BD | `apps/api/test` |
 | Contrato | Validación contra `openapi.yaml` | Respuestas conformes al contrato | `apps/api/test` |
 | No funcionales | `node:test` con reloj, autocannon o k6, Mailpit API | Latencia, carga ligera, resiliencia, seguridad | `apps/api/test/nfr` |
-| e2e | Playwright | Flujo principal y capturas por rol (AC-45, AC-46) | `e2e/` |
+| e2e | Playwright | **Pendiente (issue #18; capturas en #19):** flujo principal y capturas por rol (AC-45, AC-46). Aún no hay job e2e en `ci.yml` | `e2e/` |
 | Estáticas | ESLint | Todo el monorepo | CI |
+| Cobertura | `node --experimental-test-coverage` (api, mcp, shared), `vitest --coverage` (web) | `npm run test:coverage`; artefacto `cobertura` en CI | CI |
+| Integridad de BD | PostGIS en CI + `npm run db:migrate` / `db:seed` | AC-65, AC-69, AC-70 | CI |
 
 Convención: el título de cada prueba nombra su AC, p. ej. `test('AC-10: secuencia inválida → BR-01')`.
 
@@ -41,7 +43,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-01..03, AC-49..53 | `apps/api/test/auth.test.js`, `roles.test.js` |
 | AC-04..06, AC-56 | `apps/api/test/envios.test.js`, `rutas.test.js` |
 | AC-07..09, AC-54, AC-55 | `apps/api/test/eventos.test.js` |
-| AC-10..16, AC-57..60 | `apps/api/test/reglas/*.test.js` |
+| AC-10..16, AC-57..60 | `apps/api/test/reglas/*.test.js` (un archivo por BR) |
 | AC-61 | `apps/api/test/reglas/invariante.test.js` |
 | AC-17, AC-18 | `apps/api/test/rastreo.test.js` |
 | AC-19, AC-20, AC-63 | `apps/api/test/socket.test.js`, `nfr/latencia-socket.test.js`, `nfr/resiliencia.test.js` |
@@ -54,7 +56,10 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-36, AC-37, AC-64 | `apps/api/test/push.test.js` |
 | AC-38..40 | `apps/api/test/informes.test.js` |
 | AC-41..43, AC-66 | `apps/mcp/test/*.test.js` |
-| AC-44, AC-65 | CI + `apps/api/test/db/migracion.test.js` |
+| AC-44, AC-68 | `docker compose up -d --build` + `curl` (job de infra, issue #17) |
+| AC-65, AC-69, AC-70 | CI (servicio PostGIS) + `apps/api/test/db/migracion.test.js` |
+| AC-71 | `.github/workflows/ci.yml` |
+| AC-67 | `apps/api/test/reglas/precision.test.js` |
 | AC-45 | `e2e/flujo-principal.spec.js` |
 | AC-46 | `e2e/capturas.spec.js` |
 | AC-47, AC-48 | `apps/api/test/alertas.test.js` |
@@ -92,7 +97,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 
 **Entrada** (para empezar a probar una issue): AC-xx definidos y enlazados en la issue; rama creada desde `develop`; CI y entorno de pruebas disponibles; contratos (`shared`/OpenAPI) acordados.
 
-**Salida** (para cerrar una issue): todos sus AC con prueba automatizada que pasa; `npm run lint` y `npm test` verdes en CI; sin defectos críticos o altos abiertos; matriz de `quality.md` actualizada; checklist de code review completo; evidencias guardadas. **Salida del proyecto:** además, e2e AC-45 verde, NFT-01 a NFT-10 pasan y se guardan sus reportes.
+**Salida** (para cerrar una issue): todos sus AC con prueba automatizada que pasa; `npm run lint` y `npm test` verdes en CI; sin defectos críticos o altos abiertos; matriz de `quality.md` actualizada; checklist de code review completo; evidencias guardadas. **Salida del proyecto:** además, e2e AC-45 verde (pendiente de #18), NFT-01 a NFT-10 pasan y se guardan sus reportes.
 
 **Suspensión:** se detienen las pruebas si CI está roto en `develop`, el entorno (PostGIS/Mailpit) no levanta, el contrato cambió sin actualizar `shared`/OpenAPI, o fallan > 20 % de las pruebas por una causa común. **Reanudación:** causa corregida y CI en verde en `develop`.
 
