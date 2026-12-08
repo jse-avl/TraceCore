@@ -55,19 +55,20 @@ Escenario: Cuerpo inválido
   Cuando el cuerpo no cumple el esquema compartido (estado desconocido, lat fuera de rango)
   Entonces recibe 400 con el detalle de los campos
 
-# AC-09
-Escenario: Evento duplicado (BR-13)
-  Cuando se reenvía el mismo evento en menos de 60 s
+# AC-09  (BR-13)
+Escenario: Evento duplicado
+  Cuando se reenvía el mismo envío + estado + punto de control en menos de 60 s
   Entonces recibe 200 con el evento existente y no se crea otro
+  Y pasados 60 s el mismo envío+estado+punto se evalúa como evento nuevo (y BR-02 lo rechaza)
 ```
 
 ## HU-04 Motor de reglas
 ```gherkin
-# AC-10  (BR-01, BR-02, BR-03)
+# AC-10  (BR-01)
 Escenario: Secuencia inválida
   Dado un envío CREADO
   Cuando se registra ENTREGADO
-  Entonces recibe 422 con código BR-01 y no se escribe en el historial
+  Entonces recibe 422 con código BR-01, no se escribe en el historial y se crea una alerta INCONSISTENCIA
 
 # AC-11  (BR-04, BR-05)
 Escenario: Ventana de tiempo
@@ -79,12 +80,12 @@ Escenario: Ubicación incoherente
   Cuando el GPS está a 1,2 km del punto de control declarado
   Entonces recibe 422 con código BR-08 y se crea una alerta INCONSISTENCIA
 
-# AC-13  (BR-09, BR-14)
-Escenario: Salto imposible
+# AC-13  (BR-09)
+Escenario: Velocidad imposible
   Cuando la velocidad implícita desde el evento previo supera 120 km/h
-  Entonces recibe 422 con código BR-09
+  Entonces recibe 422 con código BR-09 y se crea una alerta INCONSISTENCIA
 
-# AC-14  (BR-11)
+# AC-14  (BR-11, alerta DESVIO)
 Escenario: Punto fuera de ruta
   Cuando el punto de control no pertenece a la ruta del envío
   Entonces recibe 422 con código BR-11 y se crea una alerta DESVIO
@@ -116,11 +117,13 @@ Escenario: GeoJSON de rastreo
 
 ## HU-06 Tiempo real (Socket.IO)
 ```gherkin
-# AC-19
+# AC-19  (RNF-01)
 Escenario: Cliente ve el cambio en menos de 1 minuto
   Dado un cliente suscrito a su envío
   Cuando el operador registra un evento válido
   Entonces el cliente recibe evento.registrado en menos de 60 s
+  Y la prueba automatizada mide: emitido_en (payload Socket.IO) − recibido_en (BD) < 60 s,
+    y t(recepción en el cliente de prueba) − t(respuesta 201) < 60 s, en 20 repeticiones (máximo reportado, no promedio)
 
 # AC-20
 Escenario: Aislamiento entre clientes
@@ -210,15 +213,17 @@ Escenario: Navegación por rol
 
 ## HU-12 Alertas por correo
 ```gherkin
-# AC-34
+# AC-34  (RNF-02)
 Escenario: Correo ante alerta
   Cuando se crea una alerta de un envío
   Entonces el cliente recibe un correo (Nodemailer/SMTP) en menos de 5 minutos con tipo, regla y enlace al portal
+  Y la prueba automatizada mide notificada_correo_en − creada_en < 5 min y confirma la recepción en Mailpit (API :8025)
 
-# AC-35
+# AC-35  (RNF-06)
 Escenario: Fallo de SMTP
   Cuando el servidor SMTP no responde
-  Entonces se reintenta con retroceso y el fallo se registra sin afectar el registro del evento
+  Entonces la alerta queda guardada, se reintenta con retroceso y el fallo se registra sin afectar el registro del evento
+  Y al restablecerse SMTP el correo se envía y notificada_correo_en queda registrada
 ```
 
 ## HU-13 Alertas push
@@ -228,7 +233,7 @@ Escenario: Registro de token FCM
   Cuando el usuario concede permiso de notificaciones
   Entonces su token se guarda en suscripciones_push
 
-# AC-37
+# AC-37  (RF-07)
 Escenario: Push ante alerta
   Cuando se crea una alerta
   Entonces los dispositivos suscritos del cliente y de los supervisores reciben una notificación push; los tokens inválidos se eliminan
@@ -305,17 +310,122 @@ Escenario: Gestionar alertas
   Entonces el estado cambia y se emite alerta.actualizada
 ```
 
+## Requisitos transversales (seguridad, rendimiento, fiabilidad, integridad)
+
+```gherkin
+# AC-49  (RNF-04)  — HU-01
+Escenario: Token expirado o con firma inválida
+  Cuando se llama a cualquier ruta protegida con un JWT expirado o firmado con otra clave
+  Entonces recibe 401 sin detalles internos y no se ejecuta la operación
+
+# AC-50  (RNF-04)  — HU-01
+Escenario: Token ausente
+  Cuando se llama a una ruta protegida sin Authorization (o sin esquema Bearer)
+  Entonces recibe 401
+
+# AC-51  (RNF-04)  — HU-01
+Escenario: Contraseñas con bcrypt
+  Entonces password_hash almacena un hash bcrypt (prefijo $2a$/$2b$, costo ≥ 10), nunca texto plano, y la API nunca lo devuelve
+
+# AC-52  (RNF-04)  — HU-01
+Escenario: Límite de intentos de login
+  Cuando hay 5 intentos fallidos desde la misma IP+email en 15 min
+  Entonces los siguientes reciben 429 con Retry-After, incluso con la contraseña correcta, hasta que expire la ventana
+
+# AC-53  (RNF-05)  — HU-01
+Escenario: 403 por rol en rutas de supervisor
+  Cuando un operador o un cliente llama a POST /envios, GET /alertas, PATCH /alertas/{id}, /dashboards/* o /informes
+  Entonces recibe 403
+
+# AC-54  (BR-15, RNF-05)  — HU-03
+Escenario: 403 por rol en rutas de operador
+  Cuando un cliente llama a POST /envios/{codigo}/eventos
+  Entonces recibe 403 y no se crea evento ni alerta
+
+# AC-55  (BR-15)  — HU-03
+Escenario: Punto de control inactivo
+  Cuando se registra un evento en un punto de control con activo = false
+  Entonces recibe 422 con código BR-15 y no se escribe en el historial
+
+# AC-56  (BR-07)  — HU-02
+Escenario: Distancia máxima entre puntos al crear la ruta
+  Cuando se crea una ruta con dos puntos consecutivos a más de 150 km
+  Entonces recibe 400 con código BR-07 y la ruta no se guarda
+
+# AC-57  (BR-02)  — HU-04
+Escenario: Estado repetido o retroceso
+  Dado un envío EN_TRANSITO
+  Cuando se registra RECOLECTADO (retroceso) o EN_TRANSITO en el mismo punto (repetido, pasados 60 s)
+  Entonces recibe 422 con código BR-02 y se crea una alerta INCONSISTENCIA
+  Y repetir EN_TRANSITO en otro punto de control de la ruta se acepta
+
+# AC-58  (BR-03)  — HU-04
+Escenario: Envío cerrado
+  Dado un envío ENTREGADO
+  Cuando se registra cualquier evento
+  Entonces recibe 422 con código BR-03 y el historial no cambia
+
+# AC-59  (BR-04, BR-05)  — HU-04
+Escenario: Reglas de tiempo con alerta
+  Cuando un evento es rechazado por BR-04 o BR-05
+  Entonces se crea una alerta INCONSISTENCIA con la regla correspondiente
+
+# AC-60  (BR-14)  — HU-04
+Escenario: Distancia máxima entre eventos
+  Dado un evento previo en el punto A
+  Cuando se registra un evento en un punto B a más de 165 km de A (y a ≤ 120 km/h implícitos)
+  Entonces recibe 422 con código BR-14 y se crea una alerta INCONSISTENCIA
+  Y a 160 km se acepta (tolerancia del 10 %)
+
+# AC-61  (RNF-03)  — HU-04
+Escenario: El 100 % de los eventos se valida
+  Entonces no existe ruta de código que inserte en eventos sin pasar por el motor de reglas
+  Y en una prueba de propiedades con 200 eventos aleatorios, todo evento persistido satisface BR-01..BR-05, BR-08..BR-11 y BR-14
+
+# AC-62  (RNF-07)  — HU-03
+Escenario: Carga ligera
+  Cuando 20 conexiones concurrentes ejecutan durante 30 s un mix de GET /envios, GET /historial y POST /eventos (autocannon o k6)
+  Entonces p95 < 500 ms, 0 errores 5xx y 0 eventos duplicados o perdidos
+
+# AC-63  (RNF-06)  — HU-06
+Escenario: Reconexión de WebSocket
+  Dado un cliente suscrito
+  Cuando la conexión se corta y se restablece
+  Entonces se re-suscribe automáticamente y recibe los eventos ocurridos durante el corte (GET /historial?desde=…) sin duplicados
+
+# AC-64  (RNF-06)  — HU-13
+Escenario: Caída de FCM
+  Cuando FCM responde error o no está disponible
+  Entonces la alerta queda guardada, el envío push se reintenta con retroceso y no afecta el correo ni el registro del evento
+  Y notificada_push_en queda registrada al enviarse
+
+# AC-65  (RNF-11)  — HU-16
+Escenario: Migración y seed reproducibles
+  Dada una base PostGIS vacía
+  Cuando se aplican 001_init.sql y 001_demo.sql
+  Entonces ambos terminan sin error, PostGIS está activo, hay 3 usuarios, 8 puntos de control, 3 rutas y 3 envíos
+  Y todas las geometrías son válidas (ST_IsValid) con SRID 4326
+  Y reaplicar la migración sobre una BD limpia es idempotente (docker compose down -v && up)
+  Y el hash del seed valida con bcrypt contra "tracecore123"
+
+# AC-66  (RNF-09)  — HU-15
+Escenario: Mínimo privilegio en MCP
+  Cuando el servidor MCP se inicia
+  Entonces usa TRACECORE_API_TOKEN (JWT de servicio) y no accede a la BD
+  Y nunca imprime el token ni contraseñas en logs ni respuestas de herramientas
+```
+
 ## Trazabilidad historias ↔ issues
 
 
 | Historia | Issue | AC | Agente |
 |---|---|---|---|
-| HU-01 Autenticación | #1 | AC-01..03 | claude |
-| HU-02 Envíos | #2 | AC-04..06 | claude |
-| HU-03 Registro de eventos | #3 | AC-07..09 | claude |
-| HU-04 Motor de reglas | #4 | AC-10..16 | claude |
+| HU-01 Autenticación | #1 | AC-01..03, AC-49..53 | claude |
+| HU-02 Envíos | #2 | AC-04..06, AC-56 | claude |
+| HU-03 Registro de eventos | #3 | AC-07..09, AC-54, AC-55, AC-62 | claude |
+| HU-04 Motor de reglas | #4 | AC-10..16, AC-57..61 | claude |
 | HU-05 Rastreo e historial | #5 | AC-17..18 | claude |
-| HU-06 Socket.IO | #6 | AC-19..20 | claude |
+| HU-06 Socket.IO | #6 | AC-19..20, AC-63 | claude |
 | HU-19 API de alertas | #7 | AC-47..48 | claude |
 | HU-10 API de dashboards | #8 | AC-31..32 | claude |
 | HU-07 PWA operador | #9 | AC-21..24 | antigravity |
@@ -323,9 +433,9 @@ Escenario: Gestionar alertas
 | HU-09 Panel supervisor | #11 | AC-28..30 | antigravity |
 | HU-11 UX/UI | #12 | AC-33 | antigravity |
 | HU-12 Correo | #13 | AC-34..35 | opencode |
-| HU-13 Push FCM | #14 | AC-36..37 | opencode |
+| HU-13 Push FCM | #14 | AC-36..37, AC-64 | opencode |
 | HU-14 Informes | #15 | AC-38..40 | opencode |
-| HU-15 MCP | #16 | AC-41..43 | opencode |
-| HU-16 Docker/CI/deploy | #17 | AC-44 | opencode |
+| HU-15 MCP | #16 | AC-41..43, AC-66 | opencode |
+| HU-16 Docker/CI/deploy | #17 | AC-44, AC-65 | opencode |
 | HU-17 e2e | #18 | AC-45 | opencode |
 | HU-18 Capturas automáticas | #19 | AC-46 | opencode |
