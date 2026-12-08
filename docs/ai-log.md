@@ -26,6 +26,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), [lista de envíos](evidencias/capturas/2026-12-08-10-cliente-mis-envios-escritorio.png), [detalle escritorio](evidencias/capturas/2026-12-08-10-cliente-detalle-mapa-escritorio.png), [detalle móvil 360 px](evidencias/capturas/2026-12-08-10-cliente-detalle-movil-360.png), [actualización en vivo](evidencias/capturas/2026-12-08-10-cliente-actualizacion-en-vivo.png)
 - **PR:** #36
 
+## 2026-12-08 · PR #26 · Correcciones del bot Calidad: respaldo demo solo en desarrollo (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender el bloqueante de Calidad: el login demo con `tracecore123` estaba activo en producción.
+- **Qué hizo el agente:** `config/modoDemo.js` (`demoPermitido`: solo `import.meta.env.DEV` o `VITE_MODO_DEMO=true`; `conRespaldo` solo para lecturas); `loginRequest` ya no cae a demo en producción; se descartan tokens `.demo` guardados; el acceso rápido demo solo se muestra si está permitido y el aviso "Modo demostración: datos ficticios" es visible; un 401 de la API cierra la sesión (no bloqueante de Calidad).
+- **Verificación:** lint y 15 pruebas web en verde, con casos de producción (API caída, 503, token demo, login sin acceso demo, 401). No se repitió la verificación en navegador.
+- **Decisiones y correcciones humanas:** ninguna todavía. Pendiente documentar el riesgo XSS del JWT en `localStorage`.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #26
+
 ## 2026-12-08 · #12 · Sistema de diseño y navegación por rol (UX)
 - **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila

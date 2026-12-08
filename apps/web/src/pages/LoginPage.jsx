@@ -5,6 +5,7 @@ import { loginSchema } from '@tracecore/shared';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RUTA_INICIO_POR_ROL } from '../config/navegacion.js';
 import { USUARIOS_DEMO } from '../data/mockData.js';
+import { demoPermitido } from '../config/modoDemo.js';
 import { AlertBanner } from '../components/ui/AlertBanner.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
@@ -109,7 +110,8 @@ export function LoginPage() {
           </form>
         </Card>
 
-        <Card title="Acceso rápido de demostración" compact>
+        {demoPermitido() && (
+        <Card title="Acceso rápido de demostración (solo desarrollo)" compact>
           <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--tc-text-muted)' }}>
             Selecciona un perfil del seed de Panamá para probar la interfaz por rol:
           </p>
@@ -131,6 +133,7 @@ export function LoginPage() {
             })}
           </div>
         </Card>
+        )}
       </div>
     </main>
   );

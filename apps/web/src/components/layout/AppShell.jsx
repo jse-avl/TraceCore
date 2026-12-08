@@ -32,7 +32,7 @@ export function AppShell() {
         <div className="tc-topbar__right">
           {modoDemo && (
             <Badge tono="warning" className="tc-demo-badge">
-              Demo local
+              Modo demostración: datos ficticios
             </Badge>
           )}
           <span className="tc-user-chip">
