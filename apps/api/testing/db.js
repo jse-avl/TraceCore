@@ -22,6 +22,7 @@ export async function crearBaseDePrueba({ seed = true } = {}) {
   const url = new URL(ADMIN_URL);
   url.pathname = `/${nombre}`;
   const pool = new pg.Pool({ connectionString: url.toString(), max: 10 });
+  pool.on('error', () => {}); // conexiones inactivas cortadas al borrar la BD de prueba
   await pool.query(readFileSync(new URL('migrations/001_init.sql', RAIZ), 'utf8'));
   if (seed) await pool.query(readFileSync(new URL('seeds/001_demo.sql', RAIZ), 'utf8'));
   return {
