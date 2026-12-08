@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Bell, Clock, PackageSearch } from 'lucide-react';
+import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { AlertBanner } from '../../components/ui/AlertBanner.jsx';
@@ -11,16 +12,18 @@ import { listarEnvios } from '../../services/rastreoService.js';
 function ListaEnvios() {
   const [envios, setEnvios] = useState(null);
   const [error, setError] = useState(null);
+  const [intento, setIntento] = useState(0);
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     let activo = true;
     listarEnvios()
-      .then(({ datos }) => activo && setEnvios(datos))
+      .then(({ datos, demo: d }) => { if (activo) { setEnvios(datos); setDemo(d); setError(null); } })
       .catch((err) => activo && setError(err.message));
     return () => {
       activo = false;
     };
-  }, []);
+  }, [intento]);
 
   return (
     <div className="tc-stack">
@@ -35,7 +38,12 @@ function ListaEnvios() {
         </Link>
       </div>
 
-      {error && <AlertBanner tono="danger" title="No se pudieron cargar tus envíos">{error}</AlertBanner>}
+      {error && (
+        <AlertBanner tono="danger" title="No se pudieron cargar tus envíos" action={<Button variant="secondary" onClick={() => { setError(null); setIntento((n) => n + 1); }}>Reintentar</Button>}>
+          {error}
+        </AlertBanner>
+      )}
+      {demo && <AlertBanner tono="warning" title="Modo demostración">Los envíos mostrados son ficticios.</AlertBanner>}
       {envios && envios.length === 0 && (
         <EmptyState icon={<PackageSearch size={32} aria-hidden="true" />} title="Aún no tienes envíos" description="Cuando se registre un envío a tu nombre aparecerá aquí." />
       )}

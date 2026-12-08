@@ -1,20 +1,7 @@
 import { ApiError, apiFetch } from './apiClient.js';
 import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
 
-/** La API no responde (red caída, proxy sin backend o error 5xx): se usa el respaldo demo. */
-function apiNoDisponible(err) {
-  if (!(err instanceof ApiError)) return true;
-  return err.status >= 500 || (err.status === 404 && !err.codigo);
-}
-
-async function conRespaldo(peticion, respaldo) {
-  try {
-    return { datos: await peticion(), demo: false };
-  } catch (err) {
-    if (apiNoDisponible(err)) return { datos: respaldo(), demo: true };
-    throw err;
-  }
-}
+import { conRespaldo } from '../config/modoDemo.js';
 
 /** GeoJSON de rastreo equivalente al de GET /envios/{codigo}/rastreo, armado con los datos demo (AC-18). */
 export function construirRastreoDemo(codigo) {

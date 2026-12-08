@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useState, useMemo, useReducer, useRef } from 'react';
+import { EVENTO_SESION_EXPIRADA } from './apiClient.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { obtenerHistorial, obtenerRastreo } from './rastreoService.js';
 import {
@@ -10,7 +11,7 @@ import {
 } from './seguimiento.js';
 import { crearSocket } from './tiempoReal.js';
 
-const inicial = { cargando: true, error: null, geojson: null, eventos: [], conectado: false, demo: false, actualizadoEn: null };
+const inicial = { cargando: true, error: null, aviso: null, geojson: null, eventos: [], conectado: false, demo: false, actualizadoEn: null };
 
 function reducer(estado, accion) {
   switch (accion.tipo) {
@@ -38,6 +39,10 @@ function reducer(estado, accion) {
           ? { ...estado.geojson, properties: { ...estado.geojson.properties, envio: { ...estado.geojson.properties?.envio, estado: accion.estado, eta: accion.eta ?? estado.geojson.properties?.envio?.eta } } }
           : estado.geojson,
       };
+    case 'reiniciar':
+      return inicial;
+    case 'aviso':
+      return { ...estado, aviso: accion.mensaje };
     case 'conexion':
       return { ...estado, conectado: accion.conectado };
     default:
@@ -52,6 +57,11 @@ function reducer(estado, accion) {
 export function useSeguimientoEnvio(codigo, { crear = crearSocket } = {}) {
   const { token, modoDemo } = useAuth();
   const [estado, dispatch] = useReducer(reducer, inicial);
+  const [intento, setIntento] = useState(0);
+  const reintentar = useCallback(() => {
+    dispatch({ tipo: 'reiniciar' });
+    setIntento((n) => n + 1);
+  }, []);
   const eventosRef = useRef([]);
   eventosRef.current = estado.eventos;
 
@@ -68,7 +78,7 @@ export function useSeguimientoEnvio(codigo, { crear = crearSocket } = {}) {
     return () => {
       activo = false;
     };
-  }, [codigo]);
+  }, [codigo, intento]);
 
   useEffect(() => {
     if (modoDemo || !token) return undefined;
@@ -77,7 +87,12 @@ export function useSeguimientoEnvio(codigo, { crear = crearSocket } = {}) {
 
     const alConectar = async () => {
       dispatch({ tipo: 'conexion', conectado: true });
-      socket.emit('suscribir', { codigo }, () => {});
+      // Con el aislamiento del servidor (AC-20) la suscripción puede rechazarse: se avisa al usuario.
+      socket.emit('suscribir', { codigo }, (ack) => {
+        if (activo && ack && ack.ok === false) {
+          dispatch({ tipo: 'aviso', mensaje: ack.error?.mensaje || 'No se pudo activar el seguimiento en vivo de este envío.' });
+        }
+      });
       const desde = ultimoRecibidoEn(eventosRef.current);
       if (!desde) return;
       try {
@@ -88,6 +103,12 @@ export function useSeguimientoEnvio(codigo, { crear = crearSocket } = {}) {
       }
     };
     socket.on('connect', alConectar);
+    // Token vencido en el socket: se cierra la sesión (el AuthContext escucha este evento).
+    socket.on('connect_error', (err) => {
+      if (err?.message === 'NO_AUTENTICADO' || err?.data?.codigo === 'NO_AUTENTICADO') {
+        window.dispatchEvent(new CustomEvent(EVENTO_SESION_EXPIRADA));
+      }
+    });
     socket.on('disconnect', () => dispatch({ tipo: 'conexion', conectado: false }));
     socket.on('evento.registrado', (msg) => {
       if (msg?.envio?.codigo === codigo && msg.evento) dispatch({ tipo: 'evento', evento: msg.evento, en: new Date().toISOString() });
@@ -104,5 +125,5 @@ export function useSeguimientoEnvio(codigo, { crear = crearSocket } = {}) {
   }, [codigo, token, modoDemo, crear]);
 
   const lineaTiempo = useMemo(() => construirLineaTiempo(estado.eventos, nombresPuntos(estado.geojson)), [estado.eventos, estado.geojson]);
-  return { ...estado, lineaTiempo };
+  return { ...estado, lineaTiempo, reintentar };
 }

@@ -12,3 +12,7 @@ o `VITE_MODO_DEMO=true`, con aviso visible; en producción se muestra el error c
 
 ## Pendiente / no verificado
 - No se repitió la verificación en navegador de #26; el riesgo XSS del JWT en `localStorage` queda por documentar.
+
+## #36
+- `conRespaldo` central y gateado; error con "Reintentar"; aviso de demo; ack `ok:false` de `suscribir`; `connect_error` NO_AUTENTICADO cierra sesión.
+- Pruebas: `src/test/portalProduccion.test.jsx`. Se agregó `@testing-library/user-event` como devDependency.

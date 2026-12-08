@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · PR #36 · Correcciones del bot Calidad: sin datos ficticios en producción (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender el bloqueante de Calidad: `conRespaldo` devolvía envíos y GeoJSON demo ante 5xx, red o 404 sin código.
+- **Qué hizo el agente:** `conRespaldo` pasó a `config/modoDemo.js` y solo devuelve demo con `DEV`/`VITE_MODO_DEMO=true`; en producción la lista y el detalle muestran el error con "Reintentar"; aviso visible "Modo demostración". No bloqueantes: aviso si `suscribir` responde `ok:false` y cierre de sesión ante `connect_error` NO_AUTENTICADO.
+- **Verificación:** 33 pruebas web en verde (casos de producción 5xx/red/404, reintento, ack rechazado, token vencido); lint. Sin verificar en navegador tras el cambio.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #36
+
 ## 2026-12-08 · #10 · Portal del cliente: mapa Leaflet y línea de tiempo en vivo (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de su rama `feature/12-ux-sistema-diseno` y se reutilizó su sistema de diseño sin reescribirlo.
 - **Dirigido por:** José Avila

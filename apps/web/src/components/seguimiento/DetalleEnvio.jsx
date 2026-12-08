@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Clock, Radio, WifiOff } from 'lucide-react';
 import { AlertBanner } from '../ui/AlertBanner.jsx';
+import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 import { EstadoBadge } from '../ui/Badge.jsx';
 import { MapaEnvio } from './MapaEnvio.jsx';
@@ -9,7 +10,7 @@ import { useSeguimientoEnvio } from '../../services/useSeguimientoEnvio.js';
 
 /** Detalle de envío con mapa y línea de tiempo en vivo (UX-C3 y UX-S4). */
 export function DetalleEnvio({ codigo, volverA, volverTexto }) {
-  const { cargando, error, geojson, lineaTiempo, conectado, demo } = useSeguimientoEnvio(codigo);
+  const { cargando, error, aviso, geojson, lineaTiempo, conectado, demo, reintentar } = useSeguimientoEnvio(codigo);
   const envio = geojson?.properties?.envio;
 
   return (
@@ -39,10 +40,12 @@ export function DetalleEnvio({ codigo, volverA, volverTexto }) {
       </div>
 
       {error && (
-        <AlertBanner tono="danger" title="No se pudo cargar el envío">
+        <AlertBanner tono="danger" title="No se pudo cargar el envío" action={<Button variant="secondary" onClick={reintentar}>Reintentar</Button>}>
           {error}
         </AlertBanner>
       )}
+      {aviso && <AlertBanner tono="warning" title="Seguimiento en vivo no disponible">{aviso}</AlertBanner>}
+      {demo && <AlertBanner tono="warning" title="Modo demostración">Los datos mostrados son ficticios.</AlertBanner>}
       {cargando && !error && <p role="status">Cargando seguimiento…</p>}
 
       {geojson && (
