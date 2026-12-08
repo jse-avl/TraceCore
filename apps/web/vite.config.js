@@ -20,5 +20,5 @@ export default defineConfig({
     }),
   ],
   server: { port: 5173, host: true },
-  test: { environment: 'node' },
+  test: { environment: 'node', coverage: { provider: 'v8', reporter: ['text', 'lcov'] } },
 });

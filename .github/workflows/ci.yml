@@ -6,6 +6,21 @@ on:
 jobs:
   verificar:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: tracecore
+          POSTGRES_PASSWORD: tracecore
+          POSTGRES_DB: tracecore
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tracecore"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://tracecore:tracecore@localhost:5432/tracecore
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,4 +29,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - name: Migrar y sembrar (AC-69, AC-70)
+        run: |
+          npm run db:migrate
+          npm run db:seed
+          npm run db:migrate   # segunda ejecución: "sin cambios"
+      - name: Pruebas con cobertura
+        run: npm run test:coverage
+      - name: Compilar web (vite build)
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura
+          path: |
+            apps/*/coverage
+            packages/*/coverage
+          if-no-files-found: ignore
+  # Pendiente (issue #18): job e2e con Playwright (AC-45) y capturas (AC-46, issue #19).
