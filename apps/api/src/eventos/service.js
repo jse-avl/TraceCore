@@ -32,7 +32,7 @@ export async function registrarEvento(db, { codigo, usuario, cuerpo, ahora = new
 
     if (r.resultado === 'rechazado') {
       // BR-16: el rechazo queda registrado con la regla. BR-15 no genera alerta de negocio.
-      const alerta = r.rechazo.tipo ? await insertarAlerta(c, { envioId, hallazgo: r.rechazo }) : null;
+      const alerta = r.rechazo.tipo ? await insertarAlerta(c, { envioId, envioCodigo: codigo, hallazgo: r.rechazo }) : null;
       return { estado: 'rechazado', rechazo: r.rechazo, alerta, codigo: envioCtx.codigo };
     }
 
@@ -44,7 +44,7 @@ export async function registrarEvento(db, { codigo, usuario, cuerpo, ahora = new
     );
     const { rows: [envio] } = await c.query('UPDATE envios SET estado = $2 WHERE id = $1 RETURNING codigo, estado, eta', [envioId, evento.estado]);
     const alertas = [];
-    for (const hallazgo of r.avisos) alertas.push(await insertarAlerta(c, { envioId, eventoId: guardado.id, hallazgo }));
+    for (const hallazgo of r.avisos) alertas.push(await insertarAlerta(c, { envioId, envioCodigo: codigo, eventoId: guardado.id, hallazgo }));
     return { estado: 'creado', evento: aEvento(guardado), avisos: alertas, envio, estadoAnterior: envioCtx.estado };
   });
 

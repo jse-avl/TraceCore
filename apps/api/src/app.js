@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { cargarConfig } from './config.js';
 import { manejadorErrores, ApiError } from './errors.js';
+import { crearRutasAlertas } from './alertas/routes.js';
 import { crearRutasAuth } from './auth/routes.js';
 import { crearRutasEnvios } from './envios/routes.js';
 import { crearRutasEventos } from './eventos/routes.js';
@@ -30,6 +31,7 @@ export function createApp({ db, config = cargarConfig(), limitadorLogin, bus = n
     api.use('/envios', crearRutasEnvios({ db, config }));
     api.use('/envios', crearRutasEventos({ db, config, bus, reloj }));
     api.use('/envios', crearRutasRastreo({ db, config }));
+    api.use('/alertas', crearRutasAlertas({ db, config, bus }));
     api.use(crearRutasRutas({ db, config }));
   }
   app.use('/api/v1', api);
