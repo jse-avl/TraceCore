@@ -25,3 +25,8 @@ o `VITE_MODO_DEMO=true`, con aviso visible; en producción se muestra el error c
 ## #36
 - `conRespaldo` central y gateado; error con "Reintentar"; aviso de demo; ack `ok:false` de `suscribir`; `connect_error` NO_AUTENTICADO cierra sesión.
 - Pruebas: `src/test/portalProduccion.test.jsx`. Se agregó `@testing-library/user-event` como devDependency.
+
+## #37
+- Escrituras (`crearEnvio`, `actualizarAlerta`) sin respaldo; lecturas con demo solo en DEV y aviso global (`EVENTO_DEMO_ACTIVO` → badge del AppShell).
+- Nuevos: `listarClientes` (GET /clientes), `obtenerEntregasPorDia` (GET /dashboards/entregas-por-dia) y `GraficaEntregasDia`.
+- Pruebas: `panelSupervisor.test.jsx` reescrito con una API simulada con estado (46 en total, verde).

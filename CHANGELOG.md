@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
 
 ### Added
+- Panel del supervisor: dashboard con gráficas Chart.js (demoras por punto de control y entregas a tiempo), bandeja de alertas, envíos con QR imprimible e informes con descarga PDF/Excel (`AC-28`, `AC-29`, `AC-30`, `AC-38`..`AC-40`) en `apps/web`.
 - Portal del cliente: detalle de envío con mapa Leaflet/OpenStreetMap y línea de tiempo en vivo por Socket.IO, con recuperación al reconectar (`AC-25`, `AC-26`, `AC-27`, `AC-63`) en `apps/web`.
 - PWA del operador (`UX-O2` a `UX-O5`): lector QR con cámara (`jsQR`) y entrada manual, sugerencia de siguiente estado, captura GPS con alerta de precisión > 100 m, explicación de reglas `BR-xx` y cola sin conexión (`AC-21..AC-24`).
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
