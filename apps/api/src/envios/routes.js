@@ -8,7 +8,7 @@ import { crearEnvio, listarEnvios, obtenerEnvio } from './service.js';
 const fecha = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'fecha inválida');
 const filtrosSchema = z.object({
   estado: estadoSchema.optional(),
-  ruta: z.string().uuid().optional(),
+  ruta: z.guid().optional(),
   desde: fecha.optional(),
   hasta: fecha.optional(),
 });
