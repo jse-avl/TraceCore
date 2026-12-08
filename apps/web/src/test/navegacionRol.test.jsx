@@ -94,7 +94,7 @@ describe('HU-11 Sistema de diseño y navegación por rol (AC-33)', () => {
     });
 
     // Acceso rápido demo como supervisor
-    fireEvent.click(screen.getByRole('button', { name: /supervisor/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /supervisor/i }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Panel de supervisión/i })).toBeInTheDocument();
     });

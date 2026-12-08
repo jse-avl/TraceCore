@@ -7,6 +7,9 @@ const ahora = Date.now();
 const horasAtras = (h) => new Date(ahora - h * 3600_000).toISOString();
 const horasAdelante = (h) => new Date(ahora + h * 3600_000).toISOString();
 
+/** Contraseña de los usuarios del seed. SOLO modo demostración: este módulo no entra al build de producción. */
+export const DEMO_PASSWORD = 'tracecore123';
+
 export const USUARIOS_DEMO = [
   {
     id: '00000000-0000-0000-0000-000000000001',
