@@ -507,6 +507,23 @@ Escenario: Mínimo privilegio en MCP
   Y nunca imprime el token ni contraseñas en logs ni respuestas de herramientas
 ```
 
+## HU-20 Apoyo al panel del supervisor
+```gherkin
+# AC-72  — HU-20
+Escenario: Listar clientes
+  Dado un supervisor autenticado y un usuario cliente inactivo
+  Cuando llama a GET /clientes
+  Entonces recibe los clientes activos { id, nombre, email } ordenados por nombre, sin password_hash
+  Y un operador o un cliente recibe 403
+
+# AC-73  — HU-20
+Escenario: Entregas por día
+  Dado entregas ENTREGADO con ETA en distintos días, unas a tiempo y otras tarde
+  Cuando un supervisor llama a GET /dashboards/entregas-por-dia?dias=7
+  Entonces recibe 7 filas { fecha, a_tiempo, tarde } (America/Panama), con ceros en los días sin entregas
+  Y dias fuera de 1..90 devuelve 400 y un operador o cliente recibe 403
+```
+
 ## Trazabilidad historias ↔ issues
 
 
@@ -520,6 +537,7 @@ Escenario: Mínimo privilegio en MCP
 | HU-06 Socket.IO | #6 | AC-19..20, AC-63 | claude |
 | HU-19 API de alertas | #7 | AC-47..48 | claude |
 | HU-10 API de dashboards | #8 | AC-31..32 | claude |
+| HU-20 Apoyo al panel (clientes, entregas por día) | #38 | AC-72..73 | claude |
 | HU-07 PWA operador | #9 | AC-21..24 | antigravity |
 | HU-08 Portal cliente | #10 | AC-25..27 | antigravity |
 | HU-09 Panel supervisor | #11 | AC-28..30 | antigravity |

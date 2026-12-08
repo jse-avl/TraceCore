@@ -13,6 +13,7 @@ Errores: `{ "error": { "codigo": "BR-08", "mensaje": "..." } }`. Cuerpo inválid
 | Envíos | `GET /envios` | supervisor, cliente (solo suyos) | Lista con filtros `estado`, `ruta`, `desde`, `hasta` |
 | Envíos | `POST /envios` | supervisor | Crea envío (genera código QR) |
 | Envíos | `GET /envios/{codigo}` | supervisor, operador, cliente (suyo) | Detalle |
+| Clientes | `GET /clientes` | supervisor | Clientes activos `{ id, nombre, email }` para elegirlos por nombre |
 | Rutas | `GET /rutas`, `GET /puntos-control` | todos | Rutas con sus puntos y catálogo de puntos de control |
 | Rutas | `POST /rutas` | supervisor | Crea ruta; `422 BR-07` si un tramo supera 150 km |
 | Eventos | `POST /envios/{codigo}/eventos` | operador, supervisor | Registra evento; pasa por el motor de reglas |
@@ -21,6 +22,7 @@ Errores: `{ "error": { "codigo": "BR-08", "mensaje": "..." } }`. Cuerpo inválid
 | Alertas | `GET /alertas` | supervisor | Filtros `estado`, `tipo`, `envio` |
 | Alertas | `PATCH /alertas/{id}` | supervisor | Reconocer / resolver |
 | Dashboards | `GET /dashboards/resumen` | supervisor | Envíos activos, % a tiempo, alertas abiertas |
+| Dashboards | `GET /dashboards/entregas-por-dia` | supervisor | Entregas por día, a tiempo vs tarde (`?dias=14`, máx. 90) |
 | Dashboards | `GET /dashboards/demoras` | supervisor | Demora promedio por punto de control |
 | Informes | `GET /informes` | supervisor | Parámetros `desde`, `hasta`, `ruta`, `cliente`, `formato=json\|pdf\|xlsx` |
 | Salud | `GET /health` (**fuera** de `/api/v1`) | público | Estado del servicio |
