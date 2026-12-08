@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+### Agregado
+- Presentación final en PowerPoint (`docs/presentacion/TraceCore.pptx`, 5 láminas con notas del orador), guion de demo, preguntas probables y vistas previas (#49). [agent:claude]
+
 ## [1.0.0] - 2026-12-08
 
 Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #44 y la documentación final (#47).
