@@ -12,6 +12,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - `AGENTS.md`, `skills/` (commits, ai-log, pr) y carpeta `docs/evidencias/`.
 - Bitácora de IA `docs/ai-log.md`.
 - Requisitos RF-xx/RNF-xx (ISO 29148), `docs/specs/quality.md` (matriz de trazabilidad y checklist ISO 25010), pruebas no funcionales y plan ISO 29119, AC-49..66.
+- Prueba de integración `apps/api/test/migracion.test.js` (AC-65) para validar migración/seed en PostGIS.
+
+### Changed
+- `docker-compose.yml`: healthchecks de DB/API y variables SMTP/FCM para `docker compose up`.
+- CI (`.github/workflows/ci.yml`): servicio PostGIS y aplicación de migración/seed antes de `npm test`.
+- `README.md`: sección de despliegue local/CI.
 
 ### Changed
 - `business-rules.md`: alcance (evento/ruta) y tipo de alerta por regla; BR-07 solo al crear la ruta y BR-14 en cada evento.

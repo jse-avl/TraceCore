@@ -1,0 +1,23 @@
+﻿# dependencias
+node_modules
+**/node_modules
+
+# build
+**/dist
+**/.vite
+coverage
+
+# entorno y secretos
+.env
+.env.*
+!.env.example
+
+# git / editor
+.git
+.github
+.vscode
+.idea
+.DS_Store
+
+# evidencias locales pesadas
+*.log
