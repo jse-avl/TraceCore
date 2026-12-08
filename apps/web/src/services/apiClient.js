@@ -1,6 +1,9 @@
 import { USUARIOS_DEMO, crearTokenDemo } from '../data/mockData.js';
+import { demoPermitido } from '../config/modoDemo.js';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+
+export const EVENTO_SESION_EXPIRADA = 'tracecore:sesion-expirada';
 
 export class ApiError extends Error {
   constructor(status, codigo, mensaje) {
@@ -33,6 +36,10 @@ export async function apiFetch(path, options = {}) {
   });
 
   if (!response.ok) {
+    // Token vencido o revocado: se avisa a la sesión para cerrarla (no aplica al login, que no envía token).
+    if (response.status === 401 && token) {
+      window.dispatchEvent(new CustomEvent(EVENTO_SESION_EXPIRADA));
+    }
     let body = null;
     try {
       body = await response.json();
@@ -67,7 +74,11 @@ export async function loginRequest(email, password) {
     if (err instanceof ApiError && err.status !== 404 && err.status < 500) {
       throw err;
     }
-    // Respaldo demo basado en 001_demo.sql cuando el backend no está levantado
+    // En producción nunca hay login sin API: el error se propaga y la pantalla lo muestra.
+    if (!demoPermitido()) {
+      throw err instanceof ApiError ? err : new ApiError(503, 'API_NO_DISPONIBLE', 'No se pudo conectar con el servidor. Inténtalo de nuevo.');
+    }
+    // Respaldo demo (solo desarrollo o VITE_MODO_DEMO=true) basado en 001_demo.sql cuando el backend no está levantado
     const usuario = USUARIOS_DEMO.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!usuario || password !== 'tracecore123') {
       throw new ApiError(401, 'CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos.');
