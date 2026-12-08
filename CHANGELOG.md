@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+### Fixed
+- El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
+
 ### Added
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
 - Monorepo con npm workspaces: `apps/api`, `apps/web` (PWA), `apps/mcp`, `packages/shared`.
@@ -14,6 +17,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Bitácora de IA `docs/ai-log.md`.
 - Requisitos RF-xx/RNF-xx (ISO 29148), `docs/specs/quality.md` (matriz de trazabilidad y checklist ISO 25010), pruebas no funcionales y plan ISO 29119, AC-49..66.
 
+### Added (QA)
+- Runner de migraciones y seed (`npm run db:migrate`, `npm run db:seed`) con tablas de control; `.dockerignore`; AC-67..71.
+
 ### Changed
+- AC-11 coherente con BR-04/BR-05; BR-07 devuelve 422; punto de control inactivo devuelve 403 (BR-15); precedencia de reglas y criterio 400 vs 422.
+- OpenAPI: eventos con 200/400/401/403/404/422 y `/health` fuera de `/api/v1`.
+- CI: servicio PostGIS, migración y seed, cobertura y `vite build`.
+- Compose: healthcheck TCP de db, `service_healthy`, `restart: on-failure` y reintentos con backoff en `db:migrate`; puertos del host configurables.
+- Dependencias: `zod` 4, `vitest` 5; se agrega `bcryptjs`.
 - `business-rules.md`: alcance (evento/ruta) y tipo de alerta por regla; BR-07 solo al crear la ruta y BR-14 en cada evento.
 - `alertas`: columnas `notificada_correo_en`, `notificada_push_en` e `intentos_notificacion`.
