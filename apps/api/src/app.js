@@ -3,6 +3,8 @@ import cors from 'cors';
 import { cargarConfig } from './config.js';
 import { manejadorErrores, ApiError } from './errors.js';
 import { crearRutasAuth } from './auth/routes.js';
+import { crearRutasEnvios } from './envios/routes.js';
+import { crearRutasRutas } from './rutas/routes.js';
 
 /**
  * Crea la app Express. `db` es un pool de `pg` (o compatible). Si no se pasa,
@@ -21,6 +23,8 @@ export function createApp({ db, config = cargarConfig(), limitadorLogin } = {}) 
   api.get('/health', salud);
   if (db) {
     api.use('/auth', crearRutasAuth({ db, config, limitador: limitadorLogin }));
+    api.use('/envios', crearRutasEnvios({ db, config }));
+    api.use(crearRutasRutas({ db, config }));
   }
   app.use('/api/v1', api);
 

@@ -36,6 +36,29 @@ paths:
         content: { application/json: { schema: { type: object, required: [fcm_token], properties: { fcm_token: { type: string }, plataforma: { type: string, default: web } } } } }
       responses:
         '201': { description: Registrada }
+  /rutas:
+    get:
+      tags: [Envios]
+      summary: Listar rutas con sus puntos de control
+      responses:
+        '200': { description: Rutas, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ruta' } } } } }
+    post:
+      tags: [Envios]
+      summary: Crear ruta (supervisor). Rechaza con 422 BR-07 si un tramo supera 150 km
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RutaNueva' } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Ruta' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '422': { description: 'Viola BR-07 (tramo > 150 km)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /puntos-control:
+    get:
+      tags: [Envios]
+      summary: Listar puntos de control
+      responses:
+        '200': { description: Puntos, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PuntoControl' } } } } }
   /envios:
     get:
       tags: [Envios]
@@ -179,6 +202,9 @@ components:
     LoginRespuesta: { type: object, properties: { token: { type: string }, usuario: { $ref: '#/components/schemas/Usuario' } } }
     Usuario: { type: object, properties: { id: { type: string, format: uuid }, nombre: { type: string }, email: { type: string }, rol: { $ref: '#/components/schemas/Rol' } } }
     Ubicacion: { type: object, required: [lat, lng], properties: { lat: { type: number }, lng: { type: number }, precision_m: { type: number } } }
+    PuntoControl: { type: object, properties: { id: { type: string, format: uuid }, codigo: { type: string }, nombre: { type: string }, lat: { type: number }, lng: { type: number }, radio_m: { type: integer }, activo: { type: boolean } } }
+    RutaNueva: { type: object, required: [nombre, puntos], properties: { nombre: { type: string }, internacional: { type: boolean, default: false }, puntos: { type: array, minItems: 2, items: { type: object, required: [punto_control_id], properties: { punto_control_id: { type: string, format: uuid }, tiempo_estimado_min: { type: integer, minimum: 0, default: 0 } } } } } }
+    Ruta: { type: object, properties: { id: { type: string, format: uuid }, nombre: { type: string }, internacional: { type: boolean }, puntos: { type: array, items: { type: object } } } }
     EnvioNuevo: { type: object, required: [cliente_id, ruta_id], properties: { cliente_id: { type: string, format: uuid }, ruta_id: { type: string, format: uuid }, eta: { type: string, format: date-time } } }
     Envio: { type: object, properties: { id: { type: string, format: uuid }, codigo: { type: string }, estado: { $ref: '#/components/schemas/Estado' }, ruta_id: { type: string, format: uuid }, cliente_id: { type: string, format: uuid }, eta: { type: string, format: date-time } } }
     EventoNuevo: { type: object, required: [estado, punto_control_id, ubicacion], properties: { estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time }, notas: { type: string, maxLength: 500 } } }
