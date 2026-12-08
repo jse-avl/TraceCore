@@ -34,16 +34,6 @@ export async function tokensDestino(db, clienteId) {
   return rows.map((r) => r.fcm_token);
 }
 
-/** Registra (idempotente) el token FCM de un usuario (AC-36). */
-export async function registrarSuscripcion(db, { usuarioId, token, plataforma = 'web' }) {
-  await db.query(
-    `INSERT INTO suscripciones_push (usuario_id, fcm_token, plataforma)
-     VALUES ($1, $2, $3)
-     ON CONFLICT (fcm_token) DO UPDATE SET usuario_id = EXCLUDED.usuario_id, plataforma = EXCLUDED.plataforma`,
-    [usuarioId, token, plataforma],
-  );
-}
-
 export function componerPush(alerta, { portalUrl }) {
   return {
     notification: {
@@ -87,17 +77,5 @@ export function crearCanalPush({ db, mensajeria, portalUrl, log = console }) {
         throw new Error(`FCM no entregó el push (${transitorios} fallos transitorios)`);
       }
     },
-  };
-}
-
-/** Router Express para POST /auth/push-suscripciones (AC-36). `autenticar` es el middleware JWT. */
-export function crearHandlerSuscripcion(db) {
-  return async (req, res) => {
-    const token = req.body?.token;
-    if (typeof token !== 'string' || token.length < 10 || token.length > 4096) {
-      return res.status(400).json({ error: { codigo: 'VALIDACION', mensaje: 'token FCM inválido' } });
-    }
-    await registrarSuscripcion(db, { usuarioId: req.usuario.id, token, plataforma: req.body.plataforma ?? 'web' });
-    res.status(201).json({ ok: true });
   };
 }

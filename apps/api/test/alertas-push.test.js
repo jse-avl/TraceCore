@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearCanalPush, componerPush, registrarSuscripcion, crearHandlerSuscripcion, crearMensajeria } from '../src/alertas/push.js';
+import { crearCanalPush, componerPush, crearMensajeria } from '../src/alertas/push.js';
 import { crearNotificador } from '../src/alertas/notificador.js';
 
 const alerta = { id: 'a1', tipo: 'DESVIO', regla: 'BR-09', mensaje: 'Fuera de ruta', envio_codigo: 'TC-0002', cliente_id: 'c1', intentos_notificacion: 0 };
@@ -80,29 +80,39 @@ test('AC-64: FCM caído lanza para que el notificador reintente; el correo no se
   assert.ok(d.llamadas.some((c) => c.sql.includes('notificada_push_en = now()')));
 });
 
-test('AC-36: registra el token en suscripciones_push de forma idempotente', async () => {
-  const d = db();
-  await registrarSuscripcion(d, { usuarioId: 'u1', token: 'tok-123456789' });
-  assert.match(d.llamadas[0].sql, /ON CONFLICT \(fcm_token\)/);
-  assert.deepEqual(d.llamadas[0].params, ['u1', 'tok-123456789', 'web']);
-});
-
-test('AC-36: el handler valida el token y responde 201', async () => {
-  const d = db();
-  const h = crearHandlerSuscripcion(d);
-  const res = () => { const r = { status(c) { r.codigo = c; return r; }, json(b) { r.cuerpo = b; return r; } }; return r; };
-  const mala = res();
-  await h({ body: { token: 'x' }, usuario: { id: 'u1' } }, mala);
-  assert.equal(mala.codigo, 400);
-  const buena = res();
-  await h({ body: { token: 'tok-123456789' }, usuario: { id: 'u1' } }, buena);
-  assert.equal(buena.codigo, 201);
-});
-
 test('sin FCM_SERVICE_ACCOUNT_JSON el push queda desactivado', () => {
   assert.equal(crearMensajeria({}), null);
 });
 
 test('componerPush incluye datos para abrir el envío', () => {
   assert.equal(componerPush(alerta, { portalUrl: 'http://p/' }).data.regla, 'BR-09');
+});
+
+// AC-36 + AC-37 con PostgreSQL real: el endpoint de auth (#21) guarda fcm_token y el canal push lo encuentra.
+import { before, after } from 'node:test';
+import { createApp } from '../src/app.js';
+import { cargarConfig } from '../src/config.js';
+import { tokensDestino } from '../src/alertas/push.js';
+import { crearBaseDePrueba, arrancar, tokenDe } from '../testing/db.js';
+
+const cfg = cargarConfig({ JWT_SECRET: 'secreto-de-prueba' });
+let bd, srv;
+before(async () => {
+  bd = await crearBaseDePrueba();
+  if (bd) srv = await arrancar(createApp({ db: bd.pool, config: cfg }));
+});
+after(async () => {
+  await srv?.cerrar();
+  await bd?.cerrar();
+});
+
+test('AC-36/AC-37: POST /auth/push-suscripciones guarda fcm_token y llega a cliente y supervisores', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  for (const [rol, fcm_token] of [['cliente', 'tok-cliente-0001'], ['supervisor', 'tok-supervisor-0001'], ['operador', 'tok-operador-0001']]) {
+    const token = await tokenDe(srv.peticion, rol);
+    assert.equal((await srv.peticion('POST', '/auth/push-suscripciones', { token, cuerpo: { fcm_token } })).status, 201);
+  }
+  const { rows } = await bd.pool.query("SELECT id FROM usuarios WHERE rol = 'cliente' LIMIT 1");
+  const tokens = await tokensDestino(bd.pool, rows[0].id);
+  assert.deepEqual(tokens.sort(), ['tok-cliente-0001', 'tok-supervisor-0001']); // sin el operador
 });
