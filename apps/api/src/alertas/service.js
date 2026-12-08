@@ -33,11 +33,13 @@ export async function actualizarAlerta(db, id, estado, bus) {
     throw new ApiError(409, 'TRANSICION_INVALIDA', `La alerta ya está ${actual.estado}; no puede volver a ${estado}`);
   }
   if (estado === actual.estado) return { alerta: actual, cambio: false };
+  // UPDATE condicional: solo avanza si el estado sigue siendo el leído (evita la carrera entre dos PATCH simultáneos).
   const { rows: [alerta] } = await db.query(
     `UPDATE alertas a SET estado = $2::estado_alerta, resuelta_en = CASE WHEN $2::estado_alerta = 'resuelta' THEN now() ELSE a.resuelta_en END
-     FROM envios e WHERE a.id = $1 AND e.id = a.envio_id RETURNING ${COLUMNAS}`,
-    [id, estado],
+     FROM envios e WHERE a.id = $1 AND e.id = a.envio_id AND a.estado = $3::estado_alerta RETURNING ${COLUMNAS}`,
+    [id, estado, actual.estado],
   );
+  if (!alerta) return actualizarAlerta(db, id, estado, bus); // otro PATCH ganó la carrera: reevaluar con el estado nuevo
   bus?.emit('alerta.actualizada', { alerta });
   return { alerta, cambio: true };
 }

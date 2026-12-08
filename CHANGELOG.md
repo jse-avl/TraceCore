@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+### Changed
+- `PATCH /alertas/:id` usa UPDATE condicional (sin carrera entre PATCH simultáneos); BR-07 se valida dentro de la transacción de creación de ruta; `GET /dashboards/demoras` acepta `desde`/`hasta`; `.env.example` documenta `JWT_EXPIRA` y `LOGIN_*` y la API rechaza en producción el `JWT_SECRET` de ejemplo (sugerencias de QA).
+
 ### Added
 - `GET /clientes` y `GET /dashboards/entregas-por-dia` para el panel del supervisor (#38).
 - API de dashboards: `/dashboards/resumen` y `/dashboards/demoras` (#8).

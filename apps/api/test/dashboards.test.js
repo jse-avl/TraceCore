@@ -72,6 +72,18 @@ test('AC-32 demoras por punto de control ordenadas de mayor a menor', async (t) 
   assert.deepEqual(demoras, [...demoras].sort((a, b) => b - a));
 });
 
+test('AC-32 demoras acepta rango desde/hasta y rechaza rangos inválidos', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  await bd.pool.query('DELETE FROM envios');
+  await envio('M-1', 'EN_TRANSITO', null, [['RECOLECTADO', 'cristobal', 0], ['EN_TRANSITO', 'fz', 90]]);
+  const futuro = new Date(Date.now() + 86400e3).toISOString();
+  const pasado = new Date(Date.now() - 365 * 86400e3).toISOString();
+  assert.equal((await srv.peticion('GET', `/dashboards/demoras?desde=${encodeURIComponent(pasado)}`, { token: sup })).body.length, 1);
+  assert.deepEqual((await srv.peticion('GET', `/dashboards/demoras?desde=${encodeURIComponent(futuro)}`, { token: sup })).body, []);
+  assert.equal((await srv.peticion('GET', `/dashboards/demoras?desde=${encodeURIComponent(futuro)}&hasta=${encodeURIComponent(pasado)}`, { token: sup })).status, 400);
+  assert.equal((await srv.peticion('GET', '/dashboards/demoras?desde=no-es-fecha', { token: sup })).status, 400);
+});
+
 test('AC-32 sin eventos la lista está vacía', async (t) => {
   if (!bd) return t.skip('sin PostgreSQL');
   await bd.pool.query('DELETE FROM envios');

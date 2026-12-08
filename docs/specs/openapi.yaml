@@ -178,10 +178,15 @@ paths:
     get:
       tags: [Dashboards]
       summary: Demora promedio por punto de control
+      parameters:
+        - { name: desde, in: query, description: Solo llegadas desde esta fecha/hora (ISO 8601), schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, description: Solo llegadas hasta esta fecha/hora (ISO 8601); desde ≤ hasta, schema: { type: string, format: date-time } }
       responses:
         '200':
           description: Demoras
           content: { application/json: { schema: { type: array, items: { type: object, properties: { punto_control: { type: string }, codigo: { type: string }, demora_min_promedio: { type: number }, llegadas: { type: integer } } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /informes:
     get:
       tags: [Informes]

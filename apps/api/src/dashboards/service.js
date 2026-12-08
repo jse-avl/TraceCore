@@ -15,9 +15,9 @@ export async function resumen(db) {
 /**
  * Demora promedio por punto de control, de mayor a menor (AC-32). Misma definición que BR-06:
  * demora de una llegada = max(0, tiempo real del tramo − tiempo estimado de la ruta), solo para
- * llegadas desde otro punto con estimado > 0.
+ * llegadas desde otro punto con estimado > 0. `desde`/`hasta` (opcionales) acotan por la hora de llegada.
  */
-export async function demoras(db) {
+export async function demoras(db, { desde = null, hasta = null } = {}) {
   const { rows } = await db.query(
     `WITH ev AS (
        SELECT e.punto_control_id, e.registrado_en, en.ruta_id,
@@ -31,7 +31,10 @@ export async function demoras(db) {
      JOIN ruta_puntos rp ON rp.ruta_id = ev.ruta_id AND rp.punto_control_id = ev.punto_control_id
      JOIN puntos_control pc ON pc.id = ev.punto_control_id
      WHERE ev.previo_en IS NOT NULL AND ev.previo_punto <> ev.punto_control_id AND rp.tiempo_estimado_min > 0
+       AND ($1::timestamptz IS NULL OR ev.registrado_en >= $1::timestamptz)
+       AND ($2::timestamptz IS NULL OR ev.registrado_en <= $2::timestamptz)
      GROUP BY pc.id ORDER BY demora_min_promedio DESC, pc.codigo`,
+    [desde, hasta],
   );
   return rows;
 }

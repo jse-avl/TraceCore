@@ -5,10 +5,13 @@ export function parsearOrigenes(valor) {
   return valor.split(',').map((o) => o.trim()).filter(Boolean);
 }
 
+/** Valor de ejemplo de `.env.example`: nunca válido en producción. */
+const SECRETO_EJEMPLO = 'cambia-esto-en-produccion';
+
 /** Configuración de la API a partir de variables de entorno (ver .env.example). */
 export function cargarConfig(env = process.env) {
-  if (env.NODE_ENV === 'production' && !env.JWT_SECRET) {
-    throw new Error('JWT_SECRET es obligatorio en producción');
+  if (env.NODE_ENV === 'production' && (!env.JWT_SECRET || env.JWT_SECRET === SECRETO_EJEMPLO)) {
+    throw new Error('JWT_SECRET es obligatorio en producción y no puede ser el valor de ejemplo de .env.example');
   }
   return {
     port: Number(env.PORT ?? 3000),
