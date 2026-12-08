@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Fixed
+- Tras recargar la página el encabezado ya no muestra "Usuario": el nombre se recupera del usuario guardado en el login (#43).
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
 
 ### Added
