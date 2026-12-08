@@ -76,6 +76,9 @@ erDiagram
     estado_alerta estado
     timestamptz creada_en
     timestamptz resuelta_en
+    timestamptz notificada_correo_en "RNF-02"
+    timestamptz notificada_push_en "RNF-02"
+    int intentos_notificacion
   }
   suscripciones_push {
     uuid id PK

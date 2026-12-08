@@ -82,7 +82,10 @@ CREATE TABLE alertas (
   mensaje     text NOT NULL,
   estado      estado_alerta NOT NULL DEFAULT 'abierta',
   creada_en   timestamptz NOT NULL DEFAULT now(),
-  resuelta_en timestamptz
+  resuelta_en timestamptz,
+  notificada_correo_en timestamptz,   -- RNF-02 / AC-34
+  notificada_push_en   timestamptz,   -- RNF-02 / AC-64
+  intentos_notificacion integer NOT NULL DEFAULT 0
 );
 CREATE INDEX alertas_estado_idx ON alertas (estado, creada_en DESC);
 CREATE INDEX alertas_envio_idx ON alertas (envio_id);
