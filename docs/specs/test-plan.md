@@ -52,7 +52,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-28..30 | `apps/web` (Vitest) + e2e supervisor |
 | AC-31, AC-32 | `apps/api/test/dashboards.test.js` |
 | AC-33 | e2e a 360 px |
-| AC-34, AC-35 | `apps/api/test/correo.test.js`, `nfr/latencia-correo.test.js` |
+| AC-34, AC-35 | `apps/api/test/alertas-correo.test.js`, `alertas-correo-pg.test.js` |
 | AC-36, AC-37, AC-64 | `apps/api/test/push.test.js` |
 | AC-38..40 | `apps/api/test/informes.test.js` |
 | AC-41..43, AC-66 | `apps/mcp/test/*.test.js` |
