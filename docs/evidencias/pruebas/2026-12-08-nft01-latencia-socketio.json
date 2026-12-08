@@ -1,0 +1,113 @@
+{
+  "prueba": "NFT-01",
+  "requisito": "RNF-01",
+  "criterio": "< 60000 ms (objetivo interno < 2000 ms)",
+  "repeticiones": 20,
+  "maximo_ms": {
+    "emitido_menos_recibido": 288,
+    "recepcion_menos_201": -1,
+    "peticion_a_recepcion": 296
+  },
+  "medidas": [
+    {
+      "emitido_menos_recibido_ms": 128,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 146
+    },
+    {
+      "emitido_menos_recibido_ms": 112,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 129
+    },
+    {
+      "emitido_menos_recibido_ms": 115,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 140
+    },
+    {
+      "emitido_menos_recibido_ms": 288,
+      "recepcion_menos_201_ms": -3,
+      "peticion_a_recepcion_ms": 296
+    },
+    {
+      "emitido_menos_recibido_ms": 144,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 163
+    },
+    {
+      "emitido_menos_recibido_ms": 184,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 191
+    },
+    {
+      "emitido_menos_recibido_ms": 66,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 84
+    },
+    {
+      "emitido_menos_recibido_ms": 77,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 97
+    },
+    {
+      "emitido_menos_recibido_ms": 83,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 96
+    },
+    {
+      "emitido_menos_recibido_ms": 153,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 173
+    },
+    {
+      "emitido_menos_recibido_ms": 200,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 207
+    },
+    {
+      "emitido_menos_recibido_ms": 224,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 236
+    },
+    {
+      "emitido_menos_recibido_ms": 119,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 127
+    },
+    {
+      "emitido_menos_recibido_ms": 45,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 58
+    },
+    {
+      "emitido_menos_recibido_ms": 118,
+      "recepcion_menos_201_ms": -2,
+      "peticion_a_recepcion_ms": 128
+    },
+    {
+      "emitido_menos_recibido_ms": 168,
+      "recepcion_menos_201_ms": -3,
+      "peticion_a_recepcion_ms": 176
+    },
+    {
+      "emitido_menos_recibido_ms": 222,
+      "recepcion_menos_201_ms": -3,
+      "peticion_a_recepcion_ms": 241
+    },
+    {
+      "emitido_menos_recibido_ms": 105,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 115
+    },
+    {
+      "emitido_menos_recibido_ms": 58,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 72
+    },
+    {
+      "emitido_menos_recibido_ms": 77,
+      "recepcion_menos_201_ms": -1,
+      "peticion_a_recepcion_ms": 89
+    }
+  ]
+}

@@ -26,6 +26,147 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-informes.md)
 - **PR:** ver PR de la issue #15
 
+## 2026-12-08 · #9 · PWA del operador: escaneo QR, GPS y cola sin conexión
+- **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar las pantallas móviles `UX-O2..UX-O5` para escaneo QR, captura GPS con aviso de precisión, explicación de rechazos `BR-xx` y cola sin conexión (`AC-21..AC-24`).
+- **Qué hizo el agente:** agregó `EscanerQR` (`jsQR` + `BarcodeDetector` + código manual), `EscanearPage`, `RegistrarEventoPage`, `ColaOfflinePage`, `operadorService` (con motor demo de respaldo BR-01..BR-15) y `colaOffline`; escribió pruebas unitarias `operador.test.jsx` y `cola.test.js`.
+- **Verificación:** `npm run lint`, `npm test` (13 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 sin errores de consola.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-pwa-operador.md), [escaneo QR](evidencias/capturas/2026-12-08-9-pwa-escanear-qr.png), [rechazo BR-08](evidencias/capturas/2026-12-08-9-pwa-rechazo-br08.png), [cola sin conexión](evidencias/capturas/2026-12-08-9-pwa-cola-offline.png)
+- **PR:** pendiente (rama `feature/9-pwa-operador`)
+
+## 2026-12-08 · PR #35 · Puntos de control del operador desde la API (sin datos demo en producción)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** reemplazar los puntos de control demo de la pantalla de registro por la API real.
+- **Qué hizo el agente:** `obtenerRutaConPuntos` usa `GET /rutas` (la API ya devuelve, por ruta, los puntos en orden con `punto_control_id`, `lat`, `lng` y `radio_m`; `GET /puntos-control` no es necesario) y completa `ruta_nombre` e `internacional` del envío. Sin API en producción: error con "Reintentar" y registro deshabilitado; el respaldo demo solo en desarrollo.
+- **Verificación:** 38 pruebas web en verde (4 nuevas en `puntosControlApi.test.jsx`); lint. Sin verificar en navegador ni contra la API real. Nota: `GET /rutas` y `GET /puntos-control` existen en el código de la API pero no figuran en `docs/specs/openapi.yaml`.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #35
+
+## 2026-12-08 · PR #35 · Correcciones del bot Calidad: registro y cola offline fiables (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender los 3 bloqueantes de Calidad: éxito simulado con la API caída, cola que marcaba sincronizado lo no enviado y 4xx que descartaban eventos válidos.
+- **Qué hizo el agente:** `registrarEventoEnvio` ya no simula éxito (simulador solo en desarrollo); `enviarEventoApi` estricta, usada por la cola; red/5xx/401/403/408/429 dejan el evento pendiente (401/403 piden iniciar sesión y detienen el envío); solo un 422 BR-xx es rechazo definitivo; envío por `registrado_en`; `operador_id` en cada ítem. Además `eventoNuevoSchema` usa `z.guid()` porque zod 4 rechazaba los UUID de la semilla (`1000…`).
+- **Verificación:** 34 pruebas web en verde (11 nuevas en `colaFiabilidad.test.js`); lint ejecutado. Sin verificar en navegador. Pendiente: los puntos de control de la pantalla de registro aún salen de datos demo.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #35
+
+## 2026-12-08 · PR #26 · Correcciones del bot Calidad: respaldo demo solo en desarrollo (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca; relevo de Antigravity (sin cuota).
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender el bloqueante de Calidad: el login demo con `tracecore123` estaba activo en producción.
+- **Qué hizo el agente:** `config/modoDemo.js` (`demoPermitido`: solo `import.meta.env.DEV` o `VITE_MODO_DEMO=true`; `conRespaldo` solo para lecturas); `loginRequest` ya no cae a demo en producción; se descartan tokens `.demo` guardados; el acceso rápido demo solo se muestra si está permitido y el aviso "Modo demostración: datos ficticios" es visible; un 401 de la API cierra la sesión (no bloqueante de Calidad).
+- **Verificación:** lint y 15 pruebas web en verde, con casos de producción (API caída, 503, token demo, login sin acceso demo, 401). No se repitió la verificación en navegador.
+- **Decisiones y correcciones humanas:** ninguna todavía. Pendiente documentar el riesgo XSS del JWT en `localStorage`.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-calidad-frontend.md)
+- **PR:** #26
+
+## 2026-12-08 · #12 · Sistema de diseño y navegación por rol (UX)
+- **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar el sistema de diseño, primitivos UI, autenticación JWT con respaldo demo y rutas protegidas por rol (`AC-33`, `RNF-08`, `ux-ui.md`) en `apps/web`.
+- **Qué hizo el agente:** creó tokens CSS (`tokens.css`, `global.css`), componentes UI accesibles (≥ 44 px, contraste AA), `AuthContext` con decodificación JWT y respaldo demo (`001_demo.sql`), `AppShell` responsivo (360 px móvil / escritorio) y `RutaProtegida` por rol; agregó pruebas unitarias de `AC-33`.
+- **Verificación:** `npm run lint`, `npm test` (7 pruebas web en verde) y `npm run build -w apps/web` en verde; verificado en navegador a 360×800 y 1280×800 sin desbordamiento horizontal ni errores de consola.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
+- **PR:** #26 (rama `feature/12-ux-sistema-diseno`)
+
+- **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)
+## 2026-12-08 · Sugerencias de QA (carrera en alertas, entorno, BR-07, demoras)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender las sugerencias de QA tras aprobar la pila #21–#39.
+- **Qué hizo el agente:** UPDATE condicional en `actualizarAlerta`; `.env.example` con `JWT_EXPIRA`/`LOGIN_*` y rechazo del secreto de ejemplo en producción; BR-07 dentro de la transacción; rango `desde`/`hasta` en `/dashboards/demoras`.
+- **Verificación:** lint y tests en verde con PostGIS real (132 pruebas API).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-sugerencias-qa.md)
+- **PR:** ver PR de `feature/40-sugerencias-qa`
+
+## 2026-12-08 · #38 · Endpoints de apoyo al panel: clientes y entregas por día (HU-20)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender el pedido del frontend (PR #37): GET /clientes para elegir cliente por nombre y entregas por día (a tiempo vs tarde) para la gráfica del panel.
+- **Qué hizo el agente:** `GET /api/v1/clientes` (supervisor; clientes activos `{id, nombre, email}`) y `GET /api/v1/dashboards/entregas-por-dia?dias=N` (por defecto 14, máx. 90, zona America/Panama, ceros en días sin entregas, sin contar entregas sin ETA). Esquemas zod `clienteSchema`, `entregasPorDiaQuerySchema` y `entregaDiaSchema` en `packages/shared`; openapi.yaml, api.md y acceptance-criteria.md (AC-72, AC-73, HU-20).
+- **Verificación:** `npm run lint` y pruebas contra PostGIS real: 4 pruebas nuevas (AC-72, AC-73, 400, 403) y pruebas de esquemas en shared.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-clientes-entregas-dia.md)
+- **PR:** ver PR de `feature/38-clientes-entregas-dia`
+
+## 2026-12-08 · #8 · API de dashboards (HU-10)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** indicadores agregados para el supervisor: resumen y demoras por punto de control.
+- **Qué hizo el agente:** `dashboards/{service,routes}.js`: `GET /dashboards/resumen` (envíos activos, % de entregas a tiempo, alertas abiertas) y `GET /dashboards/demoras` (demora promedio por punto, mayor a menor, misma definición que BR-06). Solo supervisor. openapi.yaml: `entregas_a_tiempo_pct` admite null; `demoras` añade `codigo` y `llegadas`.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (114 pruebas de API); datos de prueba con cifras calculadas a mano (66,7 % a tiempo; demoras 90 y 10 min).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-dashboards.md)
+- **PR:** ver PR de `feature/8-dashboards`
+
+## 2026-12-08 · #7 · API de alertas y persistencia desde el motor de reglas (HU-19)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** listar y gestionar alertas (reconocer/resolver) y emitir alerta.actualizada; verificar la persistencia desde el motor.
+- **Qué hizo el agente:** `alertas/{service,routes}.js`: `GET /alertas` (filtros estado, tipo, envío; paginado; solo supervisor) y `PATCH /alertas/{id}` (avanza abierta → reconocida → resuelta, `resuelta_en`, emite `alerta.actualizada` en el bus). Las alertas llevan `envio_codigo` (también en los mensajes de Socket.IO). openapi.yaml actualizado.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real: 109 pruebas de API en total; AC-47, AC-48, AC-03, AC-53 (alertas).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-api-alertas.md)
+- **PR:** ver PR de `feature/7-api-alertas`
+
+## 2026-12-08 · #6 · Tiempo real con Socket.IO (HU-06)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** emitir evento.registrado y demás eventos en tiempo real con aislamiento por cliente, y medir RNF-01 (evento → emisión < 1 min) como prueba automatizada.
+- **Qué hizo el agente:** `tiempo-real.js` (autenticación por token, salas `envio:{codigo}` y `supervision`, `suscribir`/`desuscribir` con ack, reenvío de los eventos del bus con `emitido_en`); `server.js` conecta API, bus y Socket.IO; helper `arrancarConSocket`; documentación del protocolo y de la reconexión en api.md.
+- **Verificación:** `npm run lint` verde y 9 pruebas de Socket.IO contra PostGIS real. NFT-01 (AC-19): 20 repeticiones, máximos: emitido_en − recibido_en = 288 ms, recepción − 201 = −1 ms (el socket llega antes que la respuesta HTTP), extremo a extremo = 296 ms (criterio < 60 s; objetivo interno < 2 s). NFT-04 (AC-63): 3/3 eventos recuperados tras el corte, 0 duplicados.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-socketio.md)
+- **PR:** ver PR de `feature/6-socketio`
+
+## 2026-12-08 · #5 · API de rastreo e historial (HU-05)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** consultar el historial cronológico y el GeoJSON de rastreo de un envío, con aislamiento por cliente.
+- **Qué hizo el agente:** `rastreo/{service,routes}.js`: `GET /envios/{codigo}/historial` (con `desde` para reconexión) y `GET /envios/{codigo}/rastreo` (FeatureCollection con ruta, puntos de control con `visitado`, eventos y `posicion_actual`). openapi.yaml documenta `desde`.
+- **Verificación:** `npm run lint` y pruebas contra PostGIS real: 5 pruebas de rastreo (AC-17, AC-18, aislamiento por cliente, rol operador 403, `desde`).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-rastreo-historial.md)
+- **PR:** ver PR de `feature/5-rastreo`
+
+## 2026-12-08 · #3 · Registro de eventos de punto de control (HU-03)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** POST /envios/{codigo}/eventos con motor de reglas, persistencia transaccional de eventos y alertas, idempotencia y publicación en un bus interno.
+- **Qué hizo el agente:** `eventos/{service,routes,mapeo}.js` y `alertas/repositorio.js`: única vía de escritura en `eventos` (bloqueo de la fila del envío, evaluación, INSERT/UPDATE de estado, alertas de rechazo con `evento_id` nulo y avisos ligados al evento; emisión en `bus` solo tras el COMMIT). Contexto del motor en una consulta (menos viajes a la BD). `GET /envios` paginado (hallazgo del script de carga). Script de carga `apps/api/scripts/carga.js` (autocannon) y job `carga-ligera` en CI.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (90 pruebas de API). AC-07, 08, 09 (incluidos 8 reenvíos simultáneos), 10..16 vía HTTP, 47, 54, 55, 59, 61 (estático + prueba de propiedades con 200 eventos: 48 aceptados, 152 rechazados, 0 violaciones). AC-62: en local la máquina estaba al 100 % de CPU (baseline /health: 156 rps) y las latencias no eran representativas; se midió en CI (job `carga-ligera`, Linux): 39 761 solicitudes, 1 325 rps, p97,5 = 31 ms, 0 × 5xx, 0 duplicados, 0 perdidos (reporte en `docs/evidencias/pruebas/2026-12-08-nft03-carga-ligera-ci.json`, extraído del log del job).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-registro-eventos.md)
+- **PR:** ver PR de `feature/3-registro-eventos`
+
+## 2026-12-08 · #4 · Motor de reglas de validación BR-01…BR-16 (HU-04)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** implementar el motor de reglas con cobertura positiva y negativa de cada BR-xx y distancias con PostGIS.
+- **Qué hizo el agente:** `apps/api/src/reglas/`: `reglas.js` (reglas puras BR-01..06, 08..12, 14, 15), `umbrales.js` (umbrales configurables), `contexto.js` (carga del contexto; distancias con `ST_DistanceSphere` y `geography`), `motor.js` (`evaluar` puro y `evaluarEvento` con PostGIS; orden de reglas, BR-13 idempotencia, BR-16 regla en cada hallazgo). Sin endpoint todavía (lo conecta #3).
+- **Verificación:** `npm run lint` y `npm test` en verde: 38 pruebas unitarias del motor (positivas, negativas y de borde por BR) y 10 pruebas contra PostGIS real con el seed. La prueba de propiedades de 200 eventos (AC-61/NFT-09) queda en #3, donde existe la persistencia. Tras integrar develop, el orden de evaluación sigue `PRECEDENCIA_REGLAS` de `packages/shared` y BR-15 devuelve 403/404.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-motor-reglas.md)
+- **PR:** ver PR de `feature/4-motor-reglas`
+
+## 2026-12-08 · #2 · API de envíos y rutas (HU-02)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** crear y consultar envíos con código QR único, filtros y aislamiento por cliente; validar BR-07 al crear rutas.
+- **Qué hizo el agente:** `GET/POST /envios`, `GET /envios/{codigo}`, `GET/POST /rutas`, `GET /puntos-control`; esquemas zod `envioNuevoSchema` y `rutaNuevaSchema` en `packages/shared`; openapi.yaml y api.md actualizados (los endpoints de rutas no estaban especificados). Corrección del seed: la ruta nacional 3 tenía tramos de 179 km y 163 km (violaban BR-07); se añadieron los puntos Penonomé y Tolé.
+- **Verificación:** `npm run lint` y `npm test` en verde contra PostGIS real (24 pruebas de API + shared); AC-04, 05, 06, 53, 56 con pruebas, incluida creación concurrente de códigos y una prueba que valida que el seed cumple BR-07.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-envios-rutas.md)
+- **PR:** ver PR de `feature/2-envios`
+
 ## 2026-12-08 · #1 · Autenticación JWT con roles (HU-01)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
@@ -35,6 +176,17 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-auth-jwt.md)
 - **PR:** ver PR de `feature/1-auth-jwt`
+
+
+## 2026-12-08 · #16 · Servidor MCP de TraceCore
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** Servidor MCP de TraceCore (issue #16).
+- **Qué hizo el agente:** Servidor MCP (SDK oficial, stdio) con consultar_envio, listar_alertas y generar_informe sobre la API REST, aprovechando api.js y config.js que dejó OpenCode sin commit; errores con token enmascarado; README con la conexión a Claude Desktop.
+- **Verificación:** npm run lint y npm test en verde (10 pruebas en apps/mcp con un cliente MCP en memoria y una API simulada según openapi.yaml). Se verificó el arranque real por stdio con un cliente del SDK. No se probó contra la API real (aún no integrada) ni dentro de Claude Desktop.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-mcp-tracecore.md)
+- **PR:** ver PR de la issue #16
 
 ## 2026-12-08 · PR #20 · Correcciones del bot QA
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca

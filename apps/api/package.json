@@ -11,7 +11,8 @@
     "db:migrate": "node db/migrate.js",
     "db:seed": "node db/seed.js",
     "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info",
-    "pretest:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\""
+    "pretest:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\"",
+    "carga": "node scripts/carga.js"
   },
   "dependencies": {
     "@tracecore/shared": "*",
@@ -24,5 +25,9 @@
     "pg": "^8.13.1",
     "socket.io": "^4.8.1",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0",
+    "socket.io-client": "^4.8.4"
   }
 }

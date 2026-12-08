@@ -15,3 +15,5 @@
 - Interpretación de BR-01: EN_ADUANA solo existe en rutas internacionales, pero es opcional (no obligatoria), porque el seed tiene una ruta internacional sin punto de aduana.
 - BR-09: eventos casi simultáneos en el mismo punto darían velocidades absurdas por ruido GPS; se ignoran desplazamientos < 500 m (umbral `velocidad_dist_min_m`).
 - Una prueba mía fallaba porque un evento en el mismo instante que el previo a 30 km sí viola BR-09; se corrigió el escenario.
+
+- Tras el merge de develop (PR #20) el bot QA había fijado la precedencia de reglas (`PRECEDENCIA_REGLAS` en `packages/shared`) y que BR-15 por punto inactivo es 403 (inexistente → 404): el motor ahora toma el orden de esa constante y hay una prueba que comprueba que cubre exactamente las reglas implementadas y varios casos de múltiples violaciones.
