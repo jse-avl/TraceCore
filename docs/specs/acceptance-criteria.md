@@ -307,4 +307,25 @@ Escenario: Gestionar alertas
 
 ## Trazabilidad historias ↔ issues
 
-La tabla se mantiene en el README del backlog (issues de GitHub con la etiqueta de módulo); cada issue lista sus AC-xx.
+
+| Historia | Issue | AC | Agente |
+|---|---|---|---|
+| HU-01 Autenticación | #1 | AC-01..03 | claude |
+| HU-02 Envíos | #2 | AC-04..06 | claude |
+| HU-03 Registro de eventos | #3 | AC-07..09 | claude |
+| HU-04 Motor de reglas | #4 | AC-10..16 | claude |
+| HU-05 Rastreo e historial | #5 | AC-17..18 | claude |
+| HU-06 Socket.IO | #6 | AC-19..20 | claude |
+| HU-19 API de alertas | #7 | AC-47..48 | claude |
+| HU-10 API de dashboards | #8 | AC-31..32 | claude |
+| HU-07 PWA operador | #9 | AC-21..24 | antigravity |
+| HU-08 Portal cliente | #10 | AC-25..27 | antigravity |
+| HU-09 Panel supervisor | #11 | AC-28..30 | antigravity |
+| HU-11 UX/UI | #12 | AC-33 | antigravity |
+| HU-12 Correo | #13 | AC-34..35 | opencode |
+| HU-13 Push FCM | #14 | AC-36..37 | opencode |
+| HU-14 Informes | #15 | AC-38..40 | opencode |
+| HU-15 MCP | #16 | AC-41..43 | opencode |
+| HU-16 Docker/CI/deploy | #17 | AC-44 | opencode |
+| HU-17 e2e | #18 | AC-45 | opencode |
+| HU-18 Capturas automáticas | #19 | AC-46 | opencode |
