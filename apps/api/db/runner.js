@@ -8,14 +8,32 @@ export async function listarScripts(dir) {
   return (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
 }
 
+const espera = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Conecta con reintentos y retroceso exponencial (la BD puede estar reiniciándose). */
+export async function conectar(databaseUrl, { intentos = 8, baseMs = 500, maxMs = 5000, log = console.log } = {}) {
+  for (let i = 1; ; i++) {
+    const client = new pg.Client({ connectionString: databaseUrl });
+    try {
+      await client.connect();
+      return client;
+    } catch (err) {
+      await client.end().catch(() => {});
+      if (i >= intentos) throw new Error(`No se pudo conectar a la base de datos tras ${i} intentos: ${err.message}`);
+      const ms = Math.min(baseMs * 2 ** (i - 1), maxMs);
+      log(`BD no disponible (${err.code ?? err.message}); reintento ${i}/${intentos - 1} en ${ms} ms`);
+      await espera(ms);
+    }
+  }
+}
+
 /**
  * Aplica los scripts pendientes de `dir`, registrándolos en `tabla`.
  * Cada script corre en su propia transacción. Devuelve los nombres aplicados.
  */
 export async function aplicar({ dir, tabla, databaseUrl, log = console.log }) {
   if (!/^[a-z_]+$/.test(tabla)) throw new Error('Nombre de tabla de control inválido');
-  const client = new pg.Client({ connectionString: databaseUrl });
-  await client.connect();
+  const client = await conectar(databaseUrl, { log });
   const aplicados = [];
   try {
     await client.query(
