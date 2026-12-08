@@ -23,7 +23,7 @@ export async function crearRuta(db, { nombre, internacional, puntos }) {
   if (rows.length !== ids.length) throw new ApiError(400, 'PUNTO_INEXISTENTE', 'Algún punto de control no existe');
   for (const r of rows) {
     if (r.distancia_m !== null && r.distancia_m > BR07_MAX_M) {
-      throw new ApiError(400, 'BR-07', `Distancia de ${(r.distancia_m / 1000).toFixed(1)} km entre «${r.nombre_previo}» y «${r.nombre}» (máx. 150 km)`);
+      throw new ApiError(422, 'BR-07', `Distancia de ${(r.distancia_m / 1000).toFixed(1)} km entre «${r.nombre_previo}» y «${r.nombre}» (máx. 150 km)`);
     }
   }
   return conTransaccion(db, async (c) => {

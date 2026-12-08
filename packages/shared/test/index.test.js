@@ -12,7 +12,12 @@ test('evento con estado desconocido es rechazado', () => {
   assert.equal(r.success, false);
 });
 
-import { envioNuevoSchema, rutaNuevaSchema } from '../src/index.js';
+import { PRECEDENCIA_REGLAS, CODIGOS_REGLA, envioNuevoSchema, rutaNuevaSchema } from '../src/index.js';
+
+test('la precedencia solo usa códigos BR válidos y sin repetir', () => {
+  for (const r of PRECEDENCIA_REGLAS) assert.ok(CODIGOS_REGLA.includes(r));
+  assert.equal(new Set(PRECEDENCIA_REGLAS).size, PRECEDENCIA_REGLAS.length);
+});
 
 test('envioNuevoSchema exige cliente y ruta con uuid', () => {
   assert.ok(envioNuevoSchema.safeParse({ cliente_id: '00000000-0000-0000-0000-000000000003', ruta_id: '20000000-0000-0000-0000-000000000001' }).success);
@@ -25,4 +30,11 @@ test('rutaNuevaSchema exige al menos 2 puntos y aplica valores por defecto', () 
   const ok = rutaNuevaSchema.parse({ nombre: 'R', puntos: [p, p] });
   assert.equal(ok.internacional, false);
   assert.equal(ok.puntos[0].tiempo_estimado_min, 0);
+});
+
+test('los IDs del seed (no RFC 4122) son aceptados en los contratos', () => {
+  const r = eventoNuevoSchema.safeParse({
+    estado: 'EN_TRANSITO', punto_control_id: '10000000-0000-0000-0000-000000000005', ubicacion: { lat: 9.35, lng: -79.89 },
+  });
+  assert.equal(r.success, true);
 });

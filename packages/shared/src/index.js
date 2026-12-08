@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** Identificadores: z.guid() acepta cualquier 8-4-4-4-12 hex; z.uuid() de zod 4 rechaza los IDs del seed (10000000-…). */
 export const ROLES = ['operador', 'supervisor', 'cliente'];
 
 /** Estados de un envío, en orden de la secuencia nominal (ver BR-01). */
@@ -28,7 +29,7 @@ export const ubicacionSchema = z.object({
 /** Cuerpo de POST /envios/{codigo}/eventos. */
 export const eventoNuevoSchema = z.object({
   estado: estadoSchema,
-  punto_control_id: z.string().uuid(),
+  punto_control_id: z.guid(),
   ubicacion: ubicacionSchema,
   registrado_en: z.string().datetime().optional(),
   notas: z.string().max(500).optional(),
@@ -49,8 +50,8 @@ export function esTransicionValida(actual, destino) {
 
 /** Cuerpo de POST /envios. */
 export const envioNuevoSchema = z.object({
-  cliente_id: z.string().uuid(),
-  ruta_id: z.string().uuid(),
+  cliente_id: z.guid(),
+  ruta_id: z.guid(),
   eta: z.string().datetime({ offset: true }).optional(),
 });
 
@@ -59,9 +60,32 @@ export const rutaNuevaSchema = z.object({
   nombre: z.string().min(1).max(120),
   internacional: z.boolean().default(false),
   puntos: z
-    .array(z.object({ punto_control_id: z.string().uuid(), tiempo_estimado_min: z.number().int().nonnegative().default(0) }))
+    .array(z.object({ punto_control_id: z.guid(), tiempo_estimado_min: z.number().int().nonnegative().default(0) }))
     .min(2),
 });
 
 /** Distancia máxima entre puntos de control consecutivos de una ruta, en metros (BR-07). */
 export const BR07_MAX_M = 150_000;
+
+/** Códigos de rechazo/aviso del motor de reglas (ver docs/specs/business-rules.md). */
+export const CODIGOS_REGLA = Array.from({ length: 16 }, (_, i) => `BR-${String(i + 1).padStart(2, '0')}`);
+export const codigoReglaSchema = z.string().regex(/^BR-\d{2}$/);
+
+/**
+ * Orden de evaluación de reglas de evento; la primera que falla rechaza (422).
+ * BR-12 y BR-06 no rechazan: solo generan alertas y se evalúan al final.
+ */
+export const PRECEDENCIA_REGLAS = [
+  'BR-13', 'BR-03', 'BR-05', 'BR-04', 'BR-02', 'BR-01', 'BR-11', 'BR-08', 'BR-10', 'BR-14', 'BR-09', 'BR-12', 'BR-06',
+];
+
+/** Cuerpo de error de la API. */
+export const errorSchema = z.object({
+  error: z.object({ codigo: z.string(), mensaje: z.string() }),
+});
+
+/** Respuesta 200/201 de POST /envios/{codigo}/eventos. */
+export const eventoRespuestaSchema = z.object({
+  evento: z.object({ id: z.guid(), estado: estadoSchema }).passthrough(),
+  avisos: z.array(z.object({ regla: codigoReglaSchema, tipo: tipoAlertaSchema }).passthrough()),
+});

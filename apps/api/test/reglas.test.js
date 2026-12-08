@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluar } from '../src/reglas/motor.js';
-import { esSiguienteEstado } from '../src/reglas/reglas.js';
+import { PRECEDENCIA_REGLAS } from '@tracecore/shared';
+import { esSiguienteEstado, reglasDeEvento, avisosPorId } from '../src/reglas/reglas.js';
 
 const MIN = 60_000;
 const AHORA = new Date('2026-12-08T12:00:00Z');
@@ -218,12 +219,16 @@ test('AC-09 BR-13: pasados 60 s se evalúa como nuevo (y BR-02 lo rechaza)', () 
   const previos = [{ id: 'e9', estado: 'EN_TRANSITO', punto_control_id: P2, registrado_en: hace(1), recibido_en: new Date(AHORA.getTime() - 61_000) }];
   assert.equal(rechazo(ctx({ envio: { estado: 'EN_TRANSITO' }, previos })).regla, 'BR-02');
 });
-test('AC-55 BR-15: punto inactivo o inexistente → rechazo sin alerta de negocio', () => {
-  for (const punto of [{ activo: false }, null]) {
-    const r = rechazo(ctx({ punto }));
-    assert.equal(r.regla, 'BR-15');
-    assert.equal(r.tipo, null);
-  }
+test('AC-55 BR-15: punto de control inactivo → rechazo 403 sin alerta de negocio', () => {
+  const r = rechazo(ctx({ punto: { activo: false } }));
+  assert.equal(r.regla, 'BR-15');
+  assert.equal(r.tipo, null);
+  assert.equal(r.http, 403);
+});
+test('punto de control inexistente → 404 sin alerta (paso 4 de la precedencia)', () => {
+  const r = rechazo(ctx({ punto: null }));
+  assert.equal(r.http, 404);
+  assert.equal(r.tipo, null);
 });
 
 // ───────── Transversales ─────────
@@ -248,4 +253,34 @@ test('BR-16: todo rechazo y todo aviso lleva su ID BR-xx y un mensaje', () => {
 test('los umbrales son configurables', () => {
   assert.equal(rechazo(ctx({ umbrales: { precision_max_m: 5 } })).regla, 'BR-10');
   acepta(ctx({ evento: { precision_m: 150 }, umbrales: { precision_max_m: 200 } }));
+});
+
+// ───────── Precedencia (business-rules.md, «Precedencia y códigos HTTP») ─────────
+test('la precedencia de shared cubre exactamente las reglas implementadas', () => {
+  const implementadas = [...Object.keys(reglasDeEvento), ...Object.keys(avisosPorId)].sort();
+  const esperadas = PRECEDENCIA_REGLAS.filter((id) => id !== 'BR-13').sort(); // BR-13 se resuelve en el motor
+  assert.deepEqual(implementadas, esperadas);
+});
+test('precedencia: con varias violaciones gana la primera de PRECEDENCIA_REGLAS', () => {
+  const viejoYAnterior = ctx({ evento: { registrado_en: hace(25 * 60) } }); // BR-05 y BR-04 (anterior al último)
+  assert.equal(rechazo(viejoYAnterior).regla, 'BR-05');
+  const futuroYRetroceso = ctx({ envio: { estado: 'EN_TRANSITO' }, evento: { estado: 'RECOLECTADO', registrado_en: new Date(AHORA.getTime() + 10 * MIN) } });
+  assert.equal(rechazo(futuroYRetroceso).regla, 'BR-04'); // tiempo antes que secuencia
+  const secuenciaYRuta = ctx({ evento: { estado: 'ENTREGADO', punto_control_id: FUERA }, punto: { id: FUERA } });
+  assert.equal(rechazo(secuenciaYRuta).regla, 'BR-01');
+  const rutaYUbicacion = ctx({ evento: { punto_control_id: FUERA }, punto: { id: FUERA }, geo: { gps_a_punto_m: 5000 } });
+  assert.equal(rechazo(rutaYUbicacion).regla, 'BR-11');
+  const ubicacionYPrecision = ctx({ evento: { precision_m: 500 }, geo: { gps_a_punto_m: 5000 } });
+  assert.equal(rechazo(ubicacionYPrecision).regla, 'BR-08');
+  const precisionYDistancia = ctx({ evento: { precision_m: 500 }, geo: { punto_previo_a_punto_m: 400_000, gps_a_previo_m: 400_000 } });
+  assert.equal(rechazo(precisionYDistancia).regla, 'BR-10');
+  const distanciaYVelocidad = ctx({ geo: { punto_previo_a_punto_m: 400_000, gps_a_previo_m: 400_000 } });
+  assert.equal(rechazo(distanciaYVelocidad).regla, 'BR-14'); // BR-14 antes que BR-09
+  const cerradoYTiempo = ctx({ envio: { estado: 'ENTREGADO' }, evento: { registrado_en: hace(25 * 60) } });
+  assert.equal(rechazo(cerradoYTiempo).regla, 'BR-03');
+});
+test('precedencia: el duplicado (BR-13) gana sobre las reglas de secuencia y solo se evalúa con punto activo', () => {
+  const previos = [{ id: 'e9', estado: 'EN_TRANSITO', punto_control_id: P2, registrado_en: hace(1), recibido_en: new Date(AHORA.getTime() - 5000) }];
+  assert.equal(evaluar(ctx({ envio: { estado: 'EN_TRANSITO' }, previos })).resultado, 'duplicado');
+  assert.equal(rechazo(ctx({ envio: { estado: 'EN_TRANSITO' }, previos, punto: { activo: false } })).regla, 'BR-15');
 });

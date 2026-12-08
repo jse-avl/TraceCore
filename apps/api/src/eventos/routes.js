@@ -17,7 +17,8 @@ export function crearRutasEventos({ db, config, bus, reloj }) {
     }
     const r = await registrarEvento(db, { codigo: req.params.codigo, usuario: req.usuario, cuerpo: parsed.data, ahora: reloj(), bus });
     if (r.estado === 'rechazado') {
-      throw new ApiError(422, r.rechazo.regla, r.rechazo.mensaje, { alerta_id: r.alerta?.id });
+      // 422 por defecto; BR-15 → 403 (punto inactivo) y punto inexistente → 404 (precedencia en business-rules.md).
+      throw new ApiError(r.rechazo.http ?? 422, r.rechazo.regla, r.rechazo.mensaje, { alerta_id: r.alerta?.id });
     }
     res.status(r.estado === 'creado' ? 201 : 200).json({ evento: r.evento, avisos: r.avisos, ...(r.estado === 'duplicado' ? { duplicado: true } : {}) });
   }));
