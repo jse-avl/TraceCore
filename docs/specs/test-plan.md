@@ -59,6 +59,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-44, AC-68 | `docker compose up -d --build` + `curl` (job de infra, issue #17) |
 | AC-65, AC-69, AC-70 | CI (servicio PostGIS) + `apps/api/test/db/migracion.test.js` |
 | AC-71 | `.github/workflows/ci.yml` |
+| AC-74..77 | `apps/api/test/despliegue.test.js` (HU-21, issue #45); verificación real: `docs/deploy.md` y `npm run smoke -- <url>` |
 | AC-67 | `apps/api/test/reglas/precision.test.js` |
 | AC-45 | `e2e/flujo-principal.spec.js` |
 | AC-46 | `e2e/capturas.spec.js` (`npm run capturas`), `e2e/lib/entorno.test.js` (nombres) |
