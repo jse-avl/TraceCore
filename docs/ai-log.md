@@ -21,6 +21,26 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 
 ## 2026-12-08 · #13 · Correo de alertas con Nodemailer
 
+## 2026-12-08 · Sugerencias de QA (carrera en alertas, entorno, BR-07, demoras)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender las sugerencias de QA tras aprobar la pila #21–#39.
+- **Qué hizo el agente:** UPDATE condicional en `actualizarAlerta`; `.env.example` con `JWT_EXPIRA`/`LOGIN_*` y rechazo del secreto de ejemplo en producción; BR-07 dentro de la transacción; rango `desde`/`hasta` en `/dashboards/demoras`.
+- **Verificación:** lint y tests en verde con PostGIS real (132 pruebas API).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-sugerencias-qa.md)
+- **PR:** ver PR de `feature/40-sugerencias-qa`
+
+## 2026-12-08 · #38 · Endpoints de apoyo al panel: clientes y entregas por día (HU-20)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** atender el pedido del frontend (PR #37): GET /clientes para elegir cliente por nombre y entregas por día (a tiempo vs tarde) para la gráfica del panel.
+- **Qué hizo el agente:** `GET /api/v1/clientes` (supervisor; clientes activos `{id, nombre, email}`) y `GET /api/v1/dashboards/entregas-por-dia?dias=N` (por defecto 14, máx. 90, zona America/Panama, ceros en días sin entregas, sin contar entregas sin ETA). Esquemas zod `clienteSchema`, `entregasPorDiaQuerySchema` y `entregaDiaSchema` en `packages/shared`; openapi.yaml, api.md y acceptance-criteria.md (AC-72, AC-73, HU-20).
+- **Verificación:** `npm run lint` y pruebas contra PostGIS real: 4 pruebas nuevas (AC-72, AC-73, 400, 403) y pruebas de esquemas en shared.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-clientes-entregas-dia.md)
+- **PR:** ver PR de `feature/38-clientes-entregas-dia`
+
 ## 2026-12-08 · #8 · API de dashboards (HU-10)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila

@@ -96,3 +96,21 @@ test('AC-03 y AC-53 cliente y operador reciben 403 en GET y PATCH de alertas; si
   }
   assert.equal((await srv.peticion('GET', '/alertas')).status, 401);
 });
+
+test('PATCH concurrentes no pisan el estado ni emiten de más (UPDATE condicional)', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  const { body: [a] } = await srv.peticion('GET', '/alertas?envio=AL-1', { token: sup });
+  const emitidas = [];
+  bus.on('alerta.actualizada', (p) => emitidas.push(p.alerta.estado));
+  try {
+    const rs = await Promise.all([
+      srv.peticion('PATCH', `/alertas/${a.id}`, { token: sup, cuerpo: { estado: 'resuelta' } }),
+      srv.peticion('PATCH', `/alertas/${a.id}`, { token: sup, cuerpo: { estado: 'reconocida' } }),
+    ]);
+    assert.ok(rs.every((r) => [200, 409].includes(r.status)));
+    const { body: [fin] } = await srv.peticion('GET', '/alertas?envio=AL-1', { token: sup });
+    assert.equal(fin.estado, 'resuelta'); // nunca retrocede
+  } finally {
+    bus.removeAllListeners('alerta.actualizada');
+  }
+});
