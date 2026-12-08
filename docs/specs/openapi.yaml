@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: TraceCore API
+  version: 0.1.0
+  description: API REST de trazabilidad de mercancías. Los eventos de WebSocket se documentan en api.md.
+servers:
+  - url: http://localhost:3000/api/v1
+security:
+  - bearerAuth: []
+tags: [{name: Auth}, {name: Envios}, {name: Eventos}, {name: Rastreo}, {name: Alertas}, {name: Dashboards}, {name: Informes}]
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } }
+      responses:
+        '200': { description: Token JWT, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRespuesta' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Usuario actual
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/push-suscripciones:
+    post:
+      tags: [Auth]
+      summary: Registrar token FCM
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [fcm_token], properties: { fcm_token: { type: string }, plataforma: { type: string, default: web } } } } }
+      responses:
+        '201': { description: Registrada }
+  /envios:
+    get:
+      tags: [Envios]
+      summary: Listar envíos
+      parameters:
+        - { name: estado, in: query, schema: { $ref: '#/components/schemas/Estado' } }
+        - { name: ruta, in: query, schema: { type: string, format: uuid } }
+        - { name: desde, in: query, schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Envio' } } } } }
+    post:
+      tags: [Envios]
+      summary: Crear envío (supervisor)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EnvioNuevo' } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Envio' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /envios/{codigo}:
+    get:
+      tags: [Envios]
+      summary: Detalle de envío
+      parameters: [{ $ref: '#/components/parameters/Codigo' }]
+      responses:
+        '200': { description: Envío, content: { application/json: { schema: { $ref: '#/components/schemas/Envio' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /envios/{codigo}/eventos:
+    post:
+      tags: [Eventos]
+      summary: Registrar evento (pasa por el motor de reglas)
+      parameters: [{ $ref: '#/components/parameters/Codigo' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EventoNuevo' } } }
+      responses:
+        '201': { description: Aceptado, content: { application/json: { schema: { $ref: '#/components/schemas/EventoRespuesta' } } } }
+        '422': { description: Rechazado por una regla BR-xx, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+  /envios/{codigo}/historial:
+    get:
+      tags: [Rastreo]
+      summary: Línea de tiempo
+      parameters: [{ $ref: '#/components/parameters/Codigo' }]
+      responses:
+        '200': { description: Eventos, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Evento' } } } } }
+  /envios/{codigo}/rastreo:
+    get:
+      tags: [Rastreo]
+      summary: GeoJSON para el mapa
+      parameters: [{ $ref: '#/components/parameters/Codigo' }]
+      responses:
+        '200': { description: FeatureCollection (ruta, puntos de control, eventos, posición actual), content: { application/json: { schema: { type: object } } } }
+  /alertas:
+    get:
+      tags: [Alertas]
+      summary: Listar alertas
+      parameters:
+        - { name: estado, in: query, schema: { type: string, enum: [abierta, reconocida, resuelta] } }
+        - { name: tipo, in: query, schema: { $ref: '#/components/schemas/TipoAlerta' } }
+        - { name: envio, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } } }
+  /alertas/{id}:
+    patch:
+      tags: [Alertas]
+      summary: Reconocer o resolver alerta
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [estado], properties: { estado: { type: string, enum: [reconocida, resuelta] } } } } }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Alerta' } } } }
+  /dashboards/resumen:
+    get:
+      tags: [Dashboards]
+      summary: Indicadores generales
+      responses:
+        '200':
+          description: Resumen
+          content: { application/json: { schema: { type: object, properties: { envios_activos: { type: integer }, entregas_a_tiempo_pct: { type: number }, alertas_abiertas: { type: integer } } } } }
+  /dashboards/demoras:
+    get:
+      tags: [Dashboards]
+      summary: Demora promedio por punto de control
+      responses:
+        '200':
+          description: Demoras
+          content: { application/json: { schema: { type: array, items: { type: object, properties: { punto_control: { type: string }, demora_min_promedio: { type: number } } } } } }
+  /informes:
+    get:
+      tags: [Informes]
+      summary: Informe por fecha, ruta o cliente
+      parameters:
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+        - { name: ruta, in: query, schema: { type: string, format: uuid } }
+        - { name: cliente, in: query, schema: { type: string, format: uuid } }
+        - { name: formato, in: query, schema: { type: string, enum: [json, pdf, xlsx], default: json } }
+      responses:
+        '200':
+          description: Informe
+          content:
+            application/json: { schema: { type: object } }
+            application/pdf: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+  /health:
+    get:
+      tags: [Auth]
+      security: []
+      summary: Salud
+      responses:
+        '200': { description: ok }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Codigo: { name: codigo, in: path, required: true, description: Código del envío (contenido del QR), schema: { type: string, example: TC-0001 } }
+  responses:
+    Error: { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+  schemas:
+    Estado: { type: string, enum: [CREADO, RECOLECTADO, EN_TRANSITO, EN_ADUANA, EN_DISTRIBUCION, ENTREGADO] }
+    TipoAlerta: { type: string, enum: [RETRASO, DESVIO, INCONSISTENCIA] }
+    Rol: { type: string, enum: [operador, supervisor, cliente] }
+    ErrorBody:
+      type: object
+      properties:
+        error: { type: object, properties: { codigo: { type: string, example: BR-08 }, mensaje: { type: string } } }
+    Login: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string, minLength: 8 } } }
+    LoginRespuesta: { type: object, properties: { token: { type: string }, usuario: { $ref: '#/components/schemas/Usuario' } } }
+    Usuario: { type: object, properties: { id: { type: string, format: uuid }, nombre: { type: string }, email: { type: string }, rol: { $ref: '#/components/schemas/Rol' } } }
+    Ubicacion: { type: object, required: [lat, lng], properties: { lat: { type: number }, lng: { type: number }, precision_m: { type: number } } }
+    EnvioNuevo: { type: object, required: [cliente_id, ruta_id], properties: { cliente_id: { type: string, format: uuid }, ruta_id: { type: string, format: uuid }, eta: { type: string, format: date-time } } }
+    Envio: { type: object, properties: { id: { type: string, format: uuid }, codigo: { type: string }, estado: { $ref: '#/components/schemas/Estado' }, ruta_id: { type: string, format: uuid }, cliente_id: { type: string, format: uuid }, eta: { type: string, format: date-time } } }
+    EventoNuevo: { type: object, required: [estado, punto_control_id, ubicacion], properties: { estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time }, notas: { type: string, maxLength: 500 } } }
+    Evento: { type: object, properties: { id: { type: string, format: uuid }, estado: { $ref: '#/components/schemas/Estado' }, punto_control_id: { type: string, format: uuid }, ubicacion: { $ref: '#/components/schemas/Ubicacion' }, registrado_en: { type: string, format: date-time } } }
+    EventoRespuesta: { type: object, properties: { evento: { $ref: '#/components/schemas/Evento' }, avisos: { type: array, items: { $ref: '#/components/schemas/Alerta' } } } }
+    Alerta: { type: object, properties: { id: { type: string, format: uuid }, envio_id: { type: string, format: uuid }, tipo: { $ref: '#/components/schemas/TipoAlerta' }, severidad: { type: string, enum: [baja, media, alta] }, regla: { type: string, example: BR-06 }, mensaje: { type: string }, estado: { type: string, enum: [abierta, reconocida, resuelta] }, creada_en: { type: string, format: date-time } } }

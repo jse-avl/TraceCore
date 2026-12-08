@@ -1,0 +1,310 @@
+# Criterios de aceptación (Gherkin)
+
+Cada criterio tiene un ID `AC-xx` y pertenece a una historia `HU-xx`. Cada historia tiene una issue en GitHub (ver tabla al final).
+
+## HU-01 Autenticación con roles
+```gherkin
+# AC-01
+Escenario: Login correcto
+  Dado un usuario activo con email y contraseña válidos
+  Cuando envía POST /auth/login
+  Entonces recibe 200 con un JWT que incluye sub y rol
+
+# AC-02
+Escenario: Credenciales inválidas
+  Cuando envía una contraseña incorrecta
+  Entonces recibe 401 sin indicar si el email existe
+
+# AC-03
+Escenario: Acceso restringido por rol
+  Dado un token de rol cliente
+  Cuando llama a GET /alertas
+  Entonces recibe 403
+```
+
+## HU-02 Gestión de envíos
+```gherkin
+# AC-04
+Escenario: Crear envío
+  Dado un supervisor autenticado
+  Cuando crea un envío con cliente y ruta
+  Entonces se genera un código único (contenido del QR) con estado CREADO
+
+# AC-05
+Escenario: El cliente solo ve sus envíos
+  Dado un cliente con 2 envíos y otro cliente con 3
+  Cuando consulta GET /envios
+  Entonces recibe únicamente sus 2 envíos
+
+# AC-06
+Escenario: Filtrar envíos
+  Cuando un supervisor filtra por estado y rango de fechas
+  Entonces solo recibe los envíos que cumplen ambos filtros
+```
+
+## HU-03 Registro de eventos
+```gherkin
+# AC-07
+Escenario: Evento válido
+  Dado un envío RECOLECTADO y un operador en el punto de control
+  Cuando registra EN_TRANSITO con su ubicación GPS
+  Entonces recibe 201, el evento queda en el historial y el estado del envío cambia
+
+# AC-08
+Escenario: Cuerpo inválido
+  Cuando el cuerpo no cumple el esquema compartido (estado desconocido, lat fuera de rango)
+  Entonces recibe 400 con el detalle de los campos
+
+# AC-09
+Escenario: Evento duplicado (BR-13)
+  Cuando se reenvía el mismo evento en menos de 60 s
+  Entonces recibe 200 con el evento existente y no se crea otro
+```
+
+## HU-04 Motor de reglas
+```gherkin
+# AC-10  (BR-01, BR-02, BR-03)
+Escenario: Secuencia inválida
+  Dado un envío CREADO
+  Cuando se registra ENTREGADO
+  Entonces recibe 422 con código BR-01 y no se escribe en el historial
+
+# AC-11  (BR-04, BR-05)
+Escenario: Ventana de tiempo
+  Cuando registrado_en está 10 min en el futuro o más de 24 h en el pasado
+  Entonces recibe 422 con código BR-04 o BR-05
+
+# AC-12  (BR-08, BR-10)
+Escenario: Ubicación incoherente
+  Cuando el GPS está a 1,2 km del punto de control declarado
+  Entonces recibe 422 con código BR-08 y se crea una alerta INCONSISTENCIA
+
+# AC-13  (BR-09, BR-14)
+Escenario: Salto imposible
+  Cuando la velocidad implícita desde el evento previo supera 120 km/h
+  Entonces recibe 422 con código BR-09
+
+# AC-14  (BR-11)
+Escenario: Punto fuera de ruta
+  Cuando el punto de control no pertenece a la ruta del envío
+  Entonces recibe 422 con código BR-11 y se crea una alerta DESVIO
+
+# AC-15  (BR-06)
+Escenario: Retraso
+  Cuando el tiempo entre eventos supera el estimado × 1,5
+  Entonces el evento se acepta y se crea una alerta RETRASO
+
+# AC-16  (BR-12, BR-16)
+Escenario: Desvío respecto de la línea de ruta
+  Cuando un evento EN_TRANSITO queda a más de 5 km de la ruta
+  Entonces se acepta y se crea una alerta DESVIO con la regla BR-12
+```
+
+## HU-05 Rastreo e historial
+```gherkin
+# AC-17
+Escenario: Historial ordenado
+  Dado un envío con 4 eventos
+  Cuando se consulta /historial
+  Entonces los recibe en orden cronológico con punto de control y hora
+
+# AC-18
+Escenario: GeoJSON de rastreo
+  Cuando se consulta /rastreo
+  Entonces recibe una FeatureCollection con la ruta, los puntos de control, los eventos y la posición actual
+```
+
+## HU-06 Tiempo real (Socket.IO)
+```gherkin
+# AC-19
+Escenario: Cliente ve el cambio en menos de 1 minuto
+  Dado un cliente suscrito a su envío
+  Cuando el operador registra un evento válido
+  Entonces el cliente recibe evento.registrado en menos de 60 s
+
+# AC-20
+Escenario: Aislamiento entre clientes
+  Cuando un cliente intenta suscribirse al envío de otro cliente
+  Entonces la suscripción es rechazada
+```
+
+## HU-07 PWA del operador
+```gherkin
+# AC-21
+Escenario: Escanear QR
+  Dado el permiso de cámara concedido
+  Cuando el operador escanea el QR de un envío
+  Entonces se muestra el envío y el siguiente estado sugerido
+
+# AC-22
+Escenario: Captura de GPS
+  Cuando el operador confirma el registro
+  Entonces se envía la ubicación con su precisión; si precisión > 100 m se advierte antes de enviar
+
+# AC-23
+Escenario: Rechazo comprensible
+  Cuando la API responde 422 con BR-08
+  Entonces la pantalla explica el motivo en lenguaje llano
+
+# AC-24
+Escenario: Sin conexión
+  Cuando no hay red al confirmar
+  Entonces el evento queda en cola local y se envía al recuperar la conexión conservando registrado_en
+```
+
+## HU-08 Portal del cliente
+```gherkin
+# AC-25
+Escenario: Mapa del envío
+  Cuando el cliente abre el detalle de su envío
+  Entonces ve el mapa OpenStreetMap con la ruta, los puntos y la posición actual
+
+# AC-26
+Escenario: Línea de tiempo
+  Entonces ve la línea de tiempo con cada estado, punto de control y hora
+
+# AC-27
+Escenario: Actualización en vivo
+  Cuando llega evento.registrado
+  Entonces el mapa y la línea de tiempo se actualizan sin recargar
+```
+
+## HU-09 Panel del supervisor
+```gherkin
+# AC-28
+Escenario: Dashboard
+  Cuando el supervisor abre el panel
+  Entonces ve envíos activos, % de entregas a tiempo, alertas abiertas y gráfica de demoras por punto de control
+
+# AC-29
+Escenario: Bandeja de alertas
+  Cuando reconoce o resuelve una alerta
+  Entonces su estado cambia y deja de contar como abierta
+
+# AC-30
+Escenario: Crear envío con QR
+  Cuando crea un envío
+  Entonces puede imprimir su código QR
+```
+
+## HU-10 API de dashboards
+```gherkin
+# AC-31
+Escenario: Resumen
+  Cuando se llama a /dashboards/resumen
+  Entonces devuelve envios_activos, entregas_a_tiempo_pct y alertas_abiertas coherentes con los datos
+
+# AC-32
+Escenario: Demoras por punto de control
+  Cuando se llama a /dashboards/demoras
+  Entonces devuelve la demora promedio por punto de control ordenada de mayor a menor
+```
+
+## HU-11 UX/UI
+```gherkin
+# AC-33
+Escenario: Navegación por rol
+  Cuando un usuario inicia sesión
+  Entonces solo ve las pantallas de su rol (ux-ui.md) y la interfaz es usable en 360 px de ancho
+```
+
+## HU-12 Alertas por correo
+```gherkin
+# AC-34
+Escenario: Correo ante alerta
+  Cuando se crea una alerta de un envío
+  Entonces el cliente recibe un correo (Nodemailer/SMTP) en menos de 5 minutos con tipo, regla y enlace al portal
+
+# AC-35
+Escenario: Fallo de SMTP
+  Cuando el servidor SMTP no responde
+  Entonces se reintenta con retroceso y el fallo se registra sin afectar el registro del evento
+```
+
+## HU-13 Alertas push
+```gherkin
+# AC-36
+Escenario: Registro de token FCM
+  Cuando el usuario concede permiso de notificaciones
+  Entonces su token se guarda en suscripciones_push
+
+# AC-37
+Escenario: Push ante alerta
+  Cuando se crea una alerta
+  Entonces los dispositivos suscritos del cliente y de los supervisores reciben una notificación push; los tokens inválidos se eliminan
+```
+
+## HU-14 Informes
+```gherkin
+# AC-38
+Escenario: Informe por filtros
+  Cuando el supervisor filtra por fecha, ruta o cliente
+  Entonces el informe contiene solo los envíos que cumplen los filtros
+
+# AC-39
+Escenario: Exportar PDF
+  Entonces se descarga un PDF (PDFKit) con resumen y tabla
+
+# AC-40
+Escenario: Exportar Excel
+  Entonces se descarga un .xlsx (ExcelJS) con los mismos datos
+```
+
+## HU-15 Servidor MCP
+```gherkin
+# AC-41
+Escenario: Consultar envío
+  Cuando un asistente invoca consultar_envio con un código
+  Entonces recibe estado, ETA e historial
+
+# AC-42
+Escenario: Listar alertas
+  Cuando invoca listar_alertas con filtros
+  Entonces recibe las alertas que los cumplen
+
+# AC-43
+Escenario: Generar informe
+  Cuando invoca generar_informe con fechas
+  Entonces recibe el resumen del informe y la ruta de descarga
+```
+
+## HU-16 Infraestructura
+```gherkin
+# AC-44
+Escenario: Levantar todo con un comando
+  Cuando se ejecuta docker compose up
+  Entonces db, mailpit, api y web arrancan, la BD está migrada con datos de demo y CI está en verde
+```
+
+## HU-17 Pruebas e2e
+```gherkin
+# AC-45
+Escenario: Flujo principal e2e
+  Cuando Playwright ejecuta: escaneo/registro por el operador → el cliente ve el cambio → se genera alerta → el supervisor la ve
+  Entonces el flujo pasa en CI
+```
+
+## HU-18 Evidencias
+```gherkin
+# AC-46
+Escenario: Capturas automáticas por rol
+  Cuando se ejecuta el script de capturas
+  Entonces se guarda una captura de cada pantalla de ux-ui.md en docs/evidencias/capturas con la convención de nombres
+```
+
+## HU-19 API de alertas
+```gherkin
+# AC-47
+Escenario: Persistir alertas del motor de reglas
+  Cuando el motor emite un aviso o rechazo
+  Entonces se guarda una alerta con tipo, severidad y regla BR-xx
+
+# AC-48
+Escenario: Gestionar alertas
+  Cuando el supervisor las lista con filtros y las actualiza (PATCH)
+  Entonces el estado cambia y se emite alerta.actualizada
+```
+
+## Trazabilidad historias ↔ issues
+
+La tabla se mantiene en el README del backlog (issues de GitHub con la etiqueta de módulo); cada issue lista sus AC-xx.
