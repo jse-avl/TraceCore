@@ -16,6 +16,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## 2026-12-08 · #10 · Portal del cliente: mapa Leaflet y línea de tiempo en vivo (relevo de Antigravity)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. **Relevo de Antigravity**, que agotó su cuota de uso; se partió de su rama `feature/12-ux-sistema-diseno` y se reutilizó su sistema de diseño sin reescribirlo.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** portal del cliente (HU-08, AC-25..27): mapa OpenStreetMap con la ruta, los puntos y la posición actual, y línea de tiempo en tiempo real por Socket.IO, consumiendo el GeoJSON de rastreo (PR #27) y los eventos del PR #29.
+- **Qué hizo el agente:** servicio de rastreo con respaldo demo, lógica pura de seguimiento (`seguimiento.js`), hook `useSeguimientoEnvio` (carga, Socket.IO, resuscripción y recuperación con `historial?desde=` al reconectar, AC-63), componentes `MapaEnvio` (Leaflet), `LineaTiempo` y `DetalleEnvio` (reutilizable por el supervisor), y lista de envíos enlazada al detalle.
+- **Verificación:** lint y pruebas en verde (incluye AC-25, AC-26, AC-27 y AC-63 con un socket simulado). Verificado en navegador (Chromium con Playwright) contra un servidor mock de API + Socket.IO basado en `openapi.yaml`, en puerto 5180: mapa con teselas OSM, línea de tiempo, y un evento emitido por el servidor aparece sin recargar. No se probó contra la API real (sus PR aún no están en `develop`) ni con teselas sin internet.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-portal-cliente.md), [lista de envíos](evidencias/capturas/2026-12-08-10-cliente-mis-envios-escritorio.png), [detalle escritorio](evidencias/capturas/2026-12-08-10-cliente-detalle-mapa-escritorio.png), [detalle móvil 360 px](evidencias/capturas/2026-12-08-10-cliente-detalle-movil-360.png), [actualización en vivo](evidencias/capturas/2026-12-08-10-cliente-actualizacion-en-vivo.png)
+- **PR:** pendiente de número (rama `feature/10-portal-cliente`)
+
 ## 2026-12-08 · #12 · Sistema de diseño y navegación por rol (UX)
 - **Agente / modelo:** antigravity (Gemini 4 Hydrogen), despachado por el coordinador de Orca
 - **Dirigido por:** José Avila
@@ -25,6 +35,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-antigravity-ux-sistema-diseno.md), [captura login 360 px](evidencias/capturas/2026-12-08-12-login-360.png), [captura operador 360 px](evidencias/capturas/2026-12-08-12-operador-360.png), [captura supervisor escritorio](evidencias/capturas/2026-12-08-12-supervisor-escritorio.png)
 - **PR:** pendiente de número (rama `feature/12-ux-sistema-diseno`)
+
+## 2026-12-08 · PR #20 · Correcciones del bot QA
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** corregir los hallazgos del bot QA (AC, BR-04/AC-11, escenarios por regla, OpenAPI y precedencia, CI con PostGIS, runner de migraciones, dependencias).
+- **Qué hizo el agente:** AC-67..71 y ajustes a AC-11/12/44/55/56/65; precedencia y 400 vs 422 en business-rules; OpenAPI con 200/400/403; `packages/shared` sincronizado; `db:migrate`/`db:seed` con tablas de control; CI con PostGIS, cobertura y build; `.dockerignore`, bcryptjs, zod 4 y vitest 5; «Dado» en todos los AC.
+- **Verificación:** migración y seed probados en PostGIS real (idempotentes); lint, pruebas con cobertura y `vite build` en local. Quedan 3 avisos moderados de npm audit (transitivas de vite-plugin-pwa). e2e sigue pendiente en #18.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correcciones-qa.md)
+- **PR:** #20
 
 ## 2026-12-08 · PR #20 · Correcciones del bot Calidad (ISO 29148/25010/29119)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
@@ -44,4 +64,4 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Verificación:** `npm run lint` y `npm test` en verde en local; revisión humana pendiente en el PR.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fundacion.md)
-- **PR:** ver PR de `feature/0-fundacion`
+- **PR:** #20

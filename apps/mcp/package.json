@@ -4,11 +4,18 @@
   "private": true,
   "type": "module",
   "main": "src/server.js",
-  "bin": { "tracecore-mcp": "src/server.js" },
-  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "bin": {
+    "tracecore-mcp": "src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info",
+    "pretest:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\""
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.4",
     "@tracecore/shared": "*",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   }
 }
