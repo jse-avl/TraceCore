@@ -1,4 +1,3 @@
-import { ApiError } from './apiClient.js';
 import { esRechazoDeNegocio, requiereNuevoLogin } from './operadorService.js';
 
 const COLA_KEY = 'tracecore_cola_offline';
