@@ -1,0 +1,17 @@
+{
+  "name": "@tracecore/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "e2e": "node scripts/ejecutar.js flujo",
+    "capturas": "node scripts/ejecutar.js capturas"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "jsqr": "^1.4.0",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4"
+  }
+}

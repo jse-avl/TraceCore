@@ -80,4 +80,36 @@ jobs:
           name: carga-ligera
           path: docs/evidencias/pruebas/carga-ligera.json
 
-  # Pendiente (issue #18): job e2e con Playwright (AC-45) y capturas (AC-46, issue #19).
+  # AC-45 (issue #18): flujo principal e2e con Playwright contra la API real (sin modo demo) y el build de producción.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: tracecore
+          POSTGRES_PASSWORD: tracecore
+          POSTGRES_DB: tracecore
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tracecore" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      CI: "true"
+      E2E_BD_EXTERNA: "1"
+      E2E_DATABASE_URL: postgres://tracecore:tracecore@localhost:5432/tracecore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Pruebas e2e (AC-45)
+        run: npm run e2e -w e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-playwright
+          path: docs/evidencias/pruebas/playwright-report
+          if-no-files-found: ignore
