@@ -94,9 +94,8 @@ def foto(s, ruta, x, y, h=None, w=None, recorte=None, borde=True):
 
 # ---------- 1 ----------
 s = lamina("TraceCore: la mercancía, visible de origen a entrega", 1,
-"""TraceCore resuelve un problema simple: el cliente no sabe dónde está su mercancía y las fallas se detectan cuando el daño ya está hecho. Nuestro resultado: cada punto de control registra el estado con un escaneo, se valida solo y el cliente lo ve en un mapa en menos de un minuto.
-Tenemos tres usuarios. El operador escanea el QR en el celular y sabe al instante si el dato es incoherente. El cliente sigue su envío en el mapa y en la línea de tiempo. El supervisor recibe alertas, mira dashboards y exporta informes.
-Estas capturas son reales, generadas automáticamente contra la API con datos del seed, no maquetas.""")
+"""TraceCore resuelve un problema: el cliente no sabe dónde está su mercancía y las fallas se detectan tarde. Cada punto de control registra un escaneo, el sistema lo valida y el cliente lo ve en el mapa en menos de un minuto.
+Tres usuarios: el operador escanea el QR; el cliente sigue su envío; el supervisor ve alertas, dashboards e informes. Las capturas son reales, con la API y el seed.""")
 texto(s, 0.55, 1.1, 12.2, 1.0,
       "Cada punto de control registra un escaneo, el sistema lo valida y el cliente lo ve en el mapa; si algo no cuadra, hay alerta.",
       24, GRIS)
@@ -113,8 +112,9 @@ for x, w, t in [(0.55, w1, "Portal del cliente"), (0.55 + w1 + 0.25, w2, "Panel 
 
 # ---------- 2 ----------
 s = lamina("Arquitectura: original vs final", 2,
-"""A la izquierda, la arquitectura de alto nivel que diseñamos al inicio; a la derecha, la que entregamos. La base se respetó: tres usuarios, API Express, PostgreSQL con PostGIS, Leaflet y Chart.js.
-Hubo tres cambios clave. Uno: Nodemailer en vez de SendGrid, porque no queríamos cuentas ni claves de terceros y con Mailpit el correo se prueba en CI. Dos: un servidor MCP, para que un asistente de IA consulte envíos, liste alertas y genere informes usando solo la API. Tres: Docker Compose y GitHub Actions con e2e, para que todo levante con un comando y no haya regresiones.""")
+"""A la izquierda, la arquitectura original; a la derecha, la final. La base se respetó.
+Tres cambios: Nodemailer en vez de SendGrid, sin cuentas de terceros y con correo probado en CI; un servidor MCP para que un asistente de IA consulte envíos e informes; y Docker Compose con GitHub Actions y e2e.
+También hay despliegue público gratuito en Render, definido en render.yaml.""")
 w, h = foto(s, f"{ARQ}/arquitectura-original.png", 0.55, 1.45, w=6.0)
 foto(s, f"{ARQ}/arquitectura-final.png", 6.78, 1.45, w=6.0)
 texto(s, 0.55, 1.1, 6, 0.4, "Original", 20, GRIS, True)
@@ -132,9 +132,9 @@ for i, (a, b, c) in enumerate(cambios):
 
 # ---------- 3 ----------
 s = lamina("Desarrollo con multiagentes", 3,
-"""José dirige: define el producto y aprueba. Pillow orquesta: despacha las issues, vigila CI y fusiona los PR aprobados. Los workers son Claude, Antigravity y OpenCode, cada uno con su área. Dos bots revisan cada PR: QA, criterios de aceptación; Calidad, normas ISO.
-Todo es identificable: cada commit lleva la marca agent o human y un pie 'Dirigido por José Avila'; cada PR lleva 'Closes' y el label del agente.
-El ciclo va de idea a backlog, desarrollo, revisión, testing, deploy y mejoras; los hallazgos de los bots volvieron al backlog.""")
+"""José dirige; Pillow orquesta y fusiona los PR aprobados. Claude, Antigravity y OpenCode trabajan cada uno su área, y dos bots revisan cada PR: QA, criterios de aceptación; Calidad, normas ISO.
+Todo es identificable: cada commit lleva la marca agent o human y «Dirigido por José Avila»; cada PR, Closes y label del agente.
+El ciclo va de idea a mejoras, y los hallazgos de los bots volvieron al backlog.""")
 etiqueta(s, 0.55, 1.2, 2.9, 0.75, ["José Avila", "Director"], 20)
 etiqueta(s, 3.9, 1.2, 2.9, 0.75, ["Pillow", "Orquestador"], 20, fill=TINTA)
 for i, (n, a) in enumerate([("Claude", "API · reglas · MCP · portal · panel"), ("Antigravity", "PWA operador · UX"), ("OpenCode", "Docker · CI")]):
@@ -166,7 +166,7 @@ for i, c in enumerate(ciclo):
 
 # ---------- 4 ----------
 s = lamina("Cuatro entregables", 4,
-"""De la sección Entregar elegimos cuatro. Uno, el repositorio: flujo main, develop y feature, 21 issues cerradas y 23 PR fusionados, cada uno con Closes, criterios de aceptación y revisión de los dos bots. Dos, pruebas automatizadas: 268 unitarias y de integración, 15 e2e con Playwright y una prueba de carga con casi 40 mil solicitudes y cero errores 5xx. Tres, las specs: outcome con requisitos ISO 29148, reglas de negocio, API con OpenAPI y 73 criterios de aceptación con trazabilidad requisito, regla, criterio y prueba. Cuatro, el modelo de datos: 8 tablas en PostgreSQL con PostGIS, con su diagrama entidad-relación.""")
+"""Elegimos cuatro entregables. El repositorio, con issues y PR por agente. Las pruebas automatizadas: unitarias, e2e con Playwright y carga sin errores 5xx. Las specs: outcome, reglas de negocio, API y criterios de aceptación con trazabilidad ISO 29148. Y el modelo de datos: 8 tablas en PostgreSQL con PostGIS y su diagrama entidad-relación.""")
 cards = [
     ("a", "Repositorio, issues y PRs", ["23 PR fusionados (#20–#44)", "21 issues cerradas (#1–#19, #38, #43)", "main ← develop ← feature/*"]),
     ("b", "Pruebas automatizadas", ["268 unitarias e integración", "15 e2e Playwright", "Carga: 39 761 solicitudes, 0 × 5xx"]),
@@ -191,9 +191,9 @@ for i, (k, t, ls) in enumerate(cards):
 
 # ---------- 5 ----------
 s = lamina("AI Development Log: métricas y lecciones", 5,
-"""Todo ocurrió el 8 de diciembre: 156 commits en develop, 112 de Claude, 23 de Pillow que son los merges, 3 de Antigravity y 1 de OpenCode. Hubo 23 PR, 19 revisiones de QA y 32 de Calidad; 18 pidieron cambios y se corrigieron.
-Incidente: OpenCode y Antigravity agotaron su límite de uso a mitad de varias issues y Claude tomó el relevo, posible porque el contrato OpenAPI y zod ya existía. Lección: tareas pequeñas y commits tempranos.
-Los bots mejoraron el producto: QA halló una carrera en alertas; Calidad, el secreto de ejemplo aceptado en producción y cifras inventadas en el panel.""")
+"""Todo ocurrió el 8 de diciembre; Claude hizo la mayoría de los commits y Pillow los merges. Cada PR pasó por QA y Calidad, y lo que pidieron se corrigió.
+Incidente: OpenCode y Antigravity agotaron su límite de uso y Claude tomó el relevo, posible porque el contrato ya existía. Lección: tareas pequeñas y commits tempranos.
+Los bots mejoraron el producto: carrera en alertas, secreto de ejemplo en producción.""")
 cd = CategoryChartData()
 cd.categories = ["Claude", "Pillow (merges)", "Antigravity", "OpenCode"]
 cd.add_series("Commits", (112, 23, 3, 1))
