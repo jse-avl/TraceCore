@@ -21,6 +21,8 @@ jobs:
           --health-retries 12
     env:
       DATABASE_URL: postgres://tracecore:tracecore@localhost:5432/tracecore
+      # Las pruebas de la API crean y borran bases aisladas (migración 001 + seed) en este servidor
+      TEST_DATABASE_URL: postgres://tracecore:tracecore@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
