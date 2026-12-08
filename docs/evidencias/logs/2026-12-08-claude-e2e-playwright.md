@@ -9,7 +9,8 @@ Issue #18 (HU-17): e2e Playwright en `e2e/`, job en CI, flujo principal del outc
 - `npm run e2e` (varias iteraciones), `npm run lint`, `npm test`.
 
 ## Resultado
-- Final: 13 pruebas pasan, 1 omitida (informe, depende de #33). Latencia evento→portal cliente ~0,1 s.
+- Final tras fusionar develop (#28 correo, #30 push, #33 informes): 15 pruebas pasan, ninguna omitida. Latencia evento→portal cliente ~0,1 s; correo de la alerta en Mailpit en ~4 s.
+- Mailpit local en puertos 51025/58025 (compose con proyecto `tracecore-e2e`); en CI, servicio `axllent/mailpit` en 1025/8025.
 
 ## Problemas y resolución
 - `vite preview` hereda el proxy de `server.proxy`, así que se mantienen los puertos 3000 (API) y 5173 (web).

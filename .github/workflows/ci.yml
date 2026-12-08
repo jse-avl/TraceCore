@@ -93,8 +93,13 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U tracecore" --health-interval 5s --health-timeout 5s --health-retries 12
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ["1025:1025", "8025:8025"]
     env:
       CI: "true"
+      E2E_SMTP_PORT: "1025"
+      E2E_MAILPIT_PORT: "8025"
       E2E_BD_EXTERNA: "1"
       E2E_DATABASE_URL: postgres://tracecore:tracecore@localhost:5432/tracecore
     steps:

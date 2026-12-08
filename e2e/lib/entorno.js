@@ -12,6 +12,11 @@ export const URL_API = `http://localhost:${PUERTO_API}/api/v1`;
 /** Base local de pruebas: puerto distinto al de desarrollo para no pisar datos. En CI llega por E2E_DATABASE_URL. */
 export const URL_BD = process.env.E2E_DATABASE_URL ?? 'postgres://tracecore:tracecore@localhost:55432/tracecore';
 
+// Mailpit (SMTP + API HTTP). Local: puertos altos para no chocar con un Mailpit de desarrollo; en CI se usan 1025/8025.
+export const PUERTO_SMTP = Number(process.env.E2E_SMTP_PORT ?? 51025);
+export const PUERTO_MAILPIT = Number(process.env.E2E_MAILPIT_PORT ?? 58025);
+export const URL_MAILPIT = `http://localhost:${PUERTO_MAILPIT}`;
+
 export const CLAVE_DEMO = 'tracecore123';
 
 /** Usuarios del seed (apps/api/db/seeds/001_demo.sql). */

@@ -21,7 +21,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** e2e en `e2e/` con job en CI: login por rol, operador escanea QR con GPS simulado, cliente lo ve en vivo en < 1 min, evento incoherente rechazado (422) con alerta visible al supervisor, dashboard e informe; reporte HTML en `docs/evidencias/pruebas/`.
 - **Qué hizo el agente:** workspace `e2e` con `playwright.config.js` que levanta la API real (base PostGIS migrada y sembrada) y el build de producción de la web (sin modo demo); QR real mediante cámara falsa de Chromium con un video y4m generado desde el código; pruebas `e2e/flujo-principal.spec.js`; utilidades con pruebas unitarias; job `e2e` en `ci.yml`; matriz de `quality.md` y `test-plan.md` actualizadas.
-- **Verificación:** `npm run e2e`: 13 pasan y 1 se omite (informe: `GET /informes` aún no existe en develop, #33; la prueba se activa sola cuando exista). Latencia observada del evento al portal del cliente: < 1 s. Lint y pruebas unitarias del workspace en verde. El job de CI aún no se había ejecutado al escribir esto.
+- **Verificación:** `npm run e2e`: 15 pasan (incluye exportación PDF/Excel del informe, #33, y el correo de la alerta visto en Mailpit, #28; se fusionó develop con ambos). Latencia observada del evento al portal del cliente: < 1 s. Lint y pruebas unitarias del workspace en verde. El job de CI aún no se había ejecutado al escribir esto.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-e2e-playwright.md), [reporte Playwright](evidencias/pruebas/playwright-report/index.html)
 - **PR:** pendiente

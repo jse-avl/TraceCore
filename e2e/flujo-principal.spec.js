@@ -1,10 +1,11 @@
 // e2e del flujo principal del outcome (AC-45) contra la API real y el build de producción de la web.
 // Mapa a criterios de aceptación (docs/specs/test-plan.md y quality.md):
 //   AC-33 login por rol · AC-21 escaneo QR · AC-22 GPS · AC-25/26/27 cliente en vivo (NFT-01 < 1 min)
-//   AC-23 + BR-08 rechazo 422 · AC-47 alerta · AC-28/29 supervisor · AC-38..40 informe
+//   AC-23 + BR-08 rechazo 422 · AC-47 alerta · AC-34 correo en Mailpit · AC-28/29 supervisor · AC-38..40 informe
 /* global document, window */
 import { test, expect } from '@playwright/test';
-import { URL_API } from './lib/entorno.js';
+import { URL_API, URL_MAILPIT } from './lib/entorno.js';
+import { esperarCorreoDeAlerta, textoDelCorreo } from './lib/mailpit.js';
 import { buscarCodigo, entradasLineaTiempo, escanearConCamara, iniciarSesion, tokenApi } from './lib/ui.js';
 
 test.describe.configure({ mode: 'serial' });
@@ -119,6 +120,17 @@ test.describe('Flujo principal (AC-45): operador → cliente → alerta → supe
     expect(error.alerta_id).toBeTruthy(); // el rechazo genera la alerta que verá el supervisor
   });
 
+  test('el cliente recibe el correo de la alerta en Mailpit en menos de 1 minuto (AC-34)', async () => {
+    const correo = await esperarCorreoDeAlerta(
+      { tipo: 'INCONSISTENCIA', codigo: 'TC-0001', para: 'cliente@tracecore.test' },
+      { urlBase: URL_MAILPIT, timeoutMs: 60_000 },
+    );
+    expect(correo, 'no llegó el correo de la alerta INCONSISTENCIA a Mailpit').not.toBeNull();
+    const texto = await textoDelCorreo(correo.ID, { urlBase: URL_MAILPIT });
+    expect(texto).toContain('BR-08');
+    expect(texto).toContain('TC-0001');
+  });
+
   test('el supervisor ve la alerta de inconsistencia en la bandeja y el dashboard (AC-28, AC-29)', async () => {
     await iniciarSesion(pagSupervisor, 'supervisor');
     await expect(pagSupervisor.getByRole('heading', { name: 'Panel de supervisión' })).toBeVisible();
@@ -143,9 +155,7 @@ test.describe('Flujo principal (AC-45): operador → cliente → alerta → supe
   test('el supervisor genera la vista previa y exporta el informe (AC-38, AC-39, AC-40)', async () => {
     await pagSupervisor.goto('/supervisor/informes');
     await pagSupervisor.getByRole('button', { name: 'Vista previa' }).click();
-    const sinInformes = await pagSupervisor.getByText('No se pudo generar el informe').isVisible({ timeout: 10_000 }).catch(() => false);
-    test.skip(sinInformes, 'GET /informes aún no está disponible en develop (issue #33): se activa solo cuando exista');
-    await expect(pagSupervisor.getByRole('group', { name: 'Resumen del informe' }).or(pagSupervisor.getByLabel('Resumen del informe'))).toBeVisible();
+    await expect(pagSupervisor.getByLabel('Resumen del informe')).toBeVisible();
     await expect(pagSupervisor.getByRole('cell', { name: 'TC-0001' })).toBeVisible();
     for (const [boton, ext] of [['PDF', 'pdf'], ['Excel', 'xlsx']]) {
       const [descarga] = await Promise.all([pagSupervisor.waitForEvent('download'), pagSupervisor.getByRole('button', { name: boton }).click()]);

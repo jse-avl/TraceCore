@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { crearY4M } from './lib/qr-y4m.js';
-import { PUERTO_API, PUERTO_WEB, RAIZ, URL_BD, URL_WEB } from './lib/entorno.js';
+import { PUERTO_API, PUERTO_SMTP, PUERTO_WEB, RAIZ, URL_BD, URL_WEB } from './lib/entorno.js';
 
 const enCI = Boolean(process.env.CI);
 const dirReporte = process.env.E2E_REPORTE ?? fileURLToPath(new URL('../docs/evidencias/pruebas/playwright-report', import.meta.url));
@@ -51,6 +51,10 @@ export default defineConfig({
         LOGIN_MAX_INTENTOS: '1000',
         CORS_ORIGINS: URL_WEB,
         E2E_DATABASE_URL: URL_BD,
+        SMTP_HOST: 'localhost',
+        SMTP_PORT: String(PUERTO_SMTP),
+        SMTP_FROM: 'alertas@tracecore.local',
+        PORTAL_URL: URL_WEB,
         E2E_BD_EXTERNA: process.env.E2E_BD_EXTERNA ?? '',
       },
     },
