@@ -42,6 +42,16 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 ## 2026-12-08 · #13 · Correo de alertas con Nodemailer
 
 
+## 2026-12-08 · #43 · Corrección: nombre de usuario perdido al recargar
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** corregir un defecto de la app hallado por las capturas automáticas (#19): tras recargar, el encabezado muestra "Usuario".
+- **Qué hizo el agente:** `AuthContext` guarda el usuario del login y lo recupera al restaurar la sesión si coincide con el `sub` del token; se limpia al cerrar sesión o con token vencido.
+- **Verificación:** 4 pruebas nuevas en `sesionNombre.test.jsx`; 75 pruebas web y lint en verde. No se probó en navegador contra la API tras el cambio.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fix-nombre-sesion.md)
+- **PR:** pendiente
+
 ## 2026-12-08 · PR #37 · Correcciones del bot Calidad: escrituras reales y sin cifras inventadas (relevo de Antigravity)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila
