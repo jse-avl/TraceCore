@@ -1,0 +1,64 @@
+/* Sistema de diseño TraceCore — tokens CSS con contraste WCAG AA y objetivos táctiles >= 44px */
+:root {
+  /* Superficies y texto */
+  --tc-bg: #f4f7fb;
+  --tc-surface: #ffffff;
+  --tc-surface-alt: #eef3f9;
+  --tc-border: #d5dfec;
+  --tc-border-strong: #9fb1c8;
+  --tc-text: #0f172a;
+  --tc-text-muted: #475569;
+  --tc-text-subtle: #64748b;
+
+  /* Marca (contraste AA >= 4.5:1 sobre blanco) */
+  --tc-primary: #0b5fff;
+  --tc-primary-hover: #0848cc;
+  --tc-primary-soft: #e6efff;
+  --tc-primary-text: #0842b8;
+
+  /* Estados semánticos */
+  --tc-success: #065f46;
+  --tc-success-bg: #d1fae5;
+  --tc-success-border: #6ee7b7;
+
+  --tc-warning: #92400e;
+  --tc-warning-bg: #fef3c7;
+  --tc-warning-border: #fcd34d;
+
+  --tc-danger: #991b1b;
+  --tc-danger-solid: #dc2626;
+  --tc-danger-bg: #fee2e2;
+  --tc-danger-border: #fca5a5;
+
+  --tc-info: #1e40af;
+  --tc-info-bg: #dbeafe;
+  --tc-info-border: #93c5fd;
+
+  --tc-indigo: #3730a3;
+  --tc-indigo-bg: #e0e7ff;
+
+  --tc-cyan: #0e7490;
+  --tc-cyan-bg: #cffafe;
+
+  --tc-slate: #334155;
+  --tc-slate-bg: #f1f5f9;
+
+  /* Tipografía */
+  --tc-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --tc-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Espaciado, radios y sombras */
+  --tc-radius-sm: 8px;
+  --tc-radius-md: 12px;
+  --tc-radius-lg: 16px;
+  --tc-radius-pill: 999px;
+
+  --tc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --tc-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+
+  /* Accesibilidad móvil (RNF-08) */
+  --tc-touch-min: 44px;
+  --tc-sidebar-w: 256px;
+  --tc-topbar-h: 60px;
+  --tc-bottomnav-h: 68px;
+}
