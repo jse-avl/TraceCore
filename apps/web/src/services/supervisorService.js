@@ -1,7 +1,5 @@
 import { ApiError, apiFetch } from './apiClient.js';
-import { ALERTAS_DEMO, ENVIOS_DEMO, RUTAS_DEMO, USUARIOS_DEMO } from '../data/mockData.js';
-
-import { conRespaldo, esApiNoDisponible } from '../config/modoDemo.js';
+import { cargarDemo, conRespaldo, esApiNoDisponible } from '../config/modoDemo.js';
 
 const aQuery = (filtros = {}) => {
   const p = new URLSearchParams();
@@ -10,8 +8,8 @@ const aQuery = (filtros = {}) => {
   return s ? `?${s}` : '';
 };
 
-// Datos de demostración: SOLO lectura y SOLO en desarrollo (`conRespaldo`). Las escrituras nunca los usan.
-const alertasDemo = ALERTAS_DEMO;
+// Datos de demostración: SOLO lectura y SOLO en desarrollo (`conRespaldo`), cargados de forma perezosa
+// (`cargarDemo`) para que no entren al bundle de producción. Las escrituras nunca los usan.
 
 export const DEMORAS_DEMO = [
   { punto_control: 'Puerto de Colón (Cristóbal)', codigo: 'COL-CRISTOBAL', demora_min_promedio: 42.5, llegadas: 12 },
@@ -20,11 +18,12 @@ export const DEMORAS_DEMO = [
   { punto_control: 'Centro de distribución Panamá Pacífico', codigo: 'PTY-PACIFICO', demora_min_promedio: 18.4, llegadas: 9 },
 ];
 
-export function resumenDemo() {
+export async function resumenDemo() {
+  const { ENVIOS_DEMO, ALERTAS_DEMO } = await cargarDemo();
   return {
     envios_activos: ENVIOS_DEMO.filter((e) => e.estado !== 'ENTREGADO').length,
     entregas_a_tiempo_pct: 92,
-    alertas_abiertas: alertasDemo.filter((a) => a.estado === 'abierta').length,
+    alertas_abiertas: ALERTAS_DEMO.filter((a) => a.estado === 'abierta').length,
   };
 }
 
@@ -38,7 +37,7 @@ export const obtenerDemoras = () => conRespaldo(() => apiFetch('/dashboards/demo
 export const listarAlertas = (filtros = {}) =>
   conRespaldo(
     () => apiFetch(`/alertas${aQuery(filtros)}`),
-    () => alertasDemo.filter((a) => (!filtros.estado || a.estado === filtros.estado) && (!filtros.tipo || a.tipo === filtros.tipo)),
+    async () => (await cargarDemo()).ALERTAS_DEMO.filter((a) => (!filtros.estado || a.estado === filtros.estado) && (!filtros.tipo || a.tipo === filtros.tipo)),
   );
 
 /** PATCH /alertas/{id}: reconocer o resolver; no puede retroceder (AC-29). Si la API falla, falla: no se simula. */
@@ -50,11 +49,11 @@ export function actualizarAlerta(id, estado) {
 export const listarEnvios = (filtros = {}) =>
   conRespaldo(
     () => apiFetch(`/envios${aQuery(filtros)}`),
-    () => ENVIOS_DEMO.filter((e) => !filtros.estado || e.estado === filtros.estado),
+    async () => (await cargarDemo()).ENVIOS_DEMO.filter((e) => !filtros.estado || e.estado === filtros.estado),
   );
 
 /** GET /rutas */
-export const listarRutas = () => conRespaldo(() => apiFetch('/rutas'), () => RUTAS_DEMO);
+export const listarRutas = () => conRespaldo(() => apiFetch('/rutas'), async () => (await cargarDemo()).RUTAS_DEMO);
 
 /** POST /envios: crea el envío; su `codigo` es el contenido del QR (AC-30). Si la API falla, falla: nunca se inventa un código. */
 export function crearEnvio({ cliente_id, ruta_id, eta }) {
@@ -66,7 +65,7 @@ export function crearEnvio({ cliente_id, ruta_id, eta }) {
 export const listarClientes = () =>
   conRespaldo(
     () => apiFetch('/clientes'),
-    () => USUARIOS_DEMO.filter((u) => u.rol === 'cliente'),
+    async () => (await cargarDemo()).USUARIOS_DEMO.filter((u) => u.rol === 'cliente'),
   );
 
 const entregasDemo = () =>
@@ -83,7 +82,9 @@ export const obtenerEntregasPorDia = (dias = 14) =>
 export const obtenerInforme = (filtros = {}) =>
   conRespaldo(
     () => apiFetch(`/informes${aQuery({ ...filtros, formato: 'json' })}`),
-    () => ({
+    async () => {
+      const { ENVIOS_DEMO, ALERTAS_DEMO: alertasDemo } = await cargarDemo();
+      return {
       filtros,
       generado_en: new Date().toISOString(),
       resumen: {
@@ -93,7 +94,8 @@ export const obtenerInforme = (filtros = {}) =>
         por_estado: ENVIOS_DEMO.reduce((acc, e) => ({ ...acc, [e.estado]: (acc[e.estado] ?? 0) + 1 }), {}),
       },
       envios: ENVIOS_DEMO.map((e) => ({ codigo: e.codigo, cliente: 'Cliente Demo', ruta: e.ruta_nombre, estado: e.estado, eta: e.eta, alertas: alertasDemo.filter((a) => a.envio_codigo === e.codigo).length })),
-    }),
+      };
+    },
   );
 
 /** GET /informes?formato=pdf|xlsx → Blob listo para descargar (AC-39, AC-40). Sin API no hay archivo que generar. */
