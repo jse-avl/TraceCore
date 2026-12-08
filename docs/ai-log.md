@@ -79,7 +79,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Verificación:** lint y 268 pruebas unitarias/de integración en verde con PostGIS local; métricas de `git` y `gh`. No se ejecutaron e2e ni carga en esta tarea (se usan los resultados existentes). El conteo de revisiones QA/Calidad es aproximado (por encabezado).
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-docs-final.md), [diagrama final](architecture/arquitectura-final.png)
-- **PR:** pendiente
+- **PR:** #48
 
 ## 2026-12-08 · #19 · Capturas automáticas por rol con la API real
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
