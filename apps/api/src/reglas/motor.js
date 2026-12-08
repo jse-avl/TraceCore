@@ -1,4 +1,5 @@
-import { rechazos, avisos } from './reglas.js';
+import { PRECEDENCIA_REGLAS } from '@tracecore/shared';
+import { reglaPuntoActivo, reglasDeEvento, avisosPorId } from './reglas.js';
 import { UMBRALES_POR_DEFECTO } from './umbrales.js';
 import { cargarContexto } from './contexto.js';
 
@@ -13,23 +14,25 @@ import { cargarContexto } from './contexto.js';
 export function evaluar(ctx) {
   const c = { ...ctx, umbrales: { ...UMBRALES_POR_DEFECTO, ...ctx.umbrales } };
 
-  // BR-15 va primero: un punto inexistente/inactivo no puede tener duplicados válidos.
-  const [br15, ...resto] = rechazos;
-  const inactivo = br15(c);
+  // Pasos 4-5 de la precedencia: el punto de control existe (404) y está activo (403, BR-15).
+  const inactivo = reglaPuntoActivo(c);
   if (inactivo) return { resultado: 'rechazado', rechazo: inactivo };
 
-  // BR-13: mismo envío + estado + punto en menos de 60 s → idempotente.
+  // Paso 6, BR-13: mismo envío + estado + punto en menos de 60 s → idempotente.
   const existente = c.previos.find(
     (p) => p.estado === c.evento.estado && p.punto_control_id === c.evento.punto_control_id &&
       c.ahora - p.recibido_en < c.umbrales.duplicado_s * 1000,
   );
   if (existente) return { resultado: 'duplicado', existente };
 
-  for (const regla of resto) {
-    const h = regla(c);
+  // Pasos 7-8: reglas de rechazo en el orden de PRECEDENCIA_REGLAS (la primera que falla rechaza).
+  for (const id of PRECEDENCIA_REGLAS) {
+    const h = reglasDeEvento[id]?.(c);
     if (h) return { resultado: 'rechazado', rechazo: h };
   }
-  return { resultado: 'aceptado', avisos: avisos.map((r) => r(c)).filter(Boolean) };
+  // Paso 9: avisos (BR-12, BR-06), también en el orden de la precedencia.
+  const avisos = PRECEDENCIA_REGLAS.map((id) => avisosPorId[id]?.(c)).filter(Boolean);
+  return { resultado: 'aceptado', avisos };
 }
 
 /**
