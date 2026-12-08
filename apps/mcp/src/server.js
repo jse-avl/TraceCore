@@ -4,6 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { TOOLS, ejecutar } from './tools.js';
 import { leerConfig, afirmarConfigSegura } from './config.js';
 import { crearClienteApi } from './api.js';
+import { pathToFileURL } from 'node:url';
 
 /** Crea el servidor MCP. Solo habla con la API REST con un JWT de servicio; nunca con la BD (AC-66). */
 export function crearServidor(config, fetchImpl = fetch) {
@@ -16,7 +17,7 @@ export function crearServidor(config, fetchImpl = fetch) {
 }
 
 // Solo arranca por stdio al ejecutarse directamente (no al importarse en pruebas).
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replace(/\\/g, '/')}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const config = afirmarConfigSegura(leerConfig());
     await crearServidor(config).connect(new StdioServerTransport());

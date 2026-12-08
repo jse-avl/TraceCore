@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { crearServidor } from '../src/server.js';
@@ -100,7 +101,7 @@ test('AC-66: exige TRACECORE_API_TOKEN y no usa base de datos', () => {
 });
 
 test('AC-66: el proceso arranca sin token y falla sin imprimir secretos', async () => {
-  const p = spawn(process.execPath, [new URL('../src/server.js', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')], {
+  const p = spawn(process.execPath, [fileURLToPath(new URL('../src/server.js', import.meta.url))], {
     env: { ...process.env, TRACECORE_API_TOKEN: '' },
   });
   let err = '';
