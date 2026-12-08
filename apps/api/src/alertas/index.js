@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { crearTransporte, crearCanalCorreo } from './correo.js';
 import { crearNotificador } from './notificador.js';
+import { crearMensajeria, crearCanalPush } from './push.js';
 
 /**
  * Arranca el worker de notificaciones si hay base de datos configurada.
@@ -17,6 +18,12 @@ export function iniciarNotificaciones({ env = process.env, canalesExtra = [], db
     }),
     ...canalesExtra,
   ];
+  const mensajeria = crearMensajeria(env);
+  if (mensajeria) {
+    canales.push(crearCanalPush({ db, mensajeria, portalUrl: env.PORTAL_URL ?? 'http://localhost:5173' }));
+  } else {
+    console.warn('[alertas] FCM_SERVICE_ACCOUNT_JSON no definido: push desactivado');
+  }
   const detener = crearNotificador({ db, canales }).iniciar();
   return () => {
     detener();
