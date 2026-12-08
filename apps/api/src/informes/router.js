@@ -6,10 +6,13 @@ import { generarExcel } from './excel.js';
 export const TIPO_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /**
- * GET /informes (supervisor). `autenticar` y `exigirRol` vienen del módulo de auth;
- * se inyectan para no acoplar este módulo (ver openapi.yaml).
+ * GET /informes (supervisor). `autenticar` y `exigirRol` son obligatorios y vienen del módulo de auth.
  */
-export function crearRouterInformes({ db, autenticar = (_q, _s, n) => n(), exigirRol = () => (_q, _s, n) => n() }) {
+export function crearRouterInformes({ db, autenticar, exigirRol }) {
+  // Falla cerrado: sin autenticación y control de rol el router no se crea.
+  if (typeof autenticar !== 'function' || typeof exigirRol !== 'function') {
+    throw new Error('crearRouterInformes requiere autenticar y exigirRol');
+  }
   const router = Router();
   router.get('/informes', autenticar, exigirRol('supervisor'), async (req, res, next) => {
     const parsed = filtrosSchema.safeParse(req.query);

@@ -55,7 +55,7 @@ test('AC-40: el Excel trae los mismos datos', async () => {
 
 async function servir(opciones) {
   const app = express();
-  app.use(crearRouterInformes({ db: dbFalsa(), ...opciones }));
+  app.use(crearRouterInformes({ db: dbFalsa(), autenticar: (_q, _s, n) => n(), exigirRol: () => (_q, _s, n) => n(), ...opciones }));
   const server = app.listen(0);
   return { base: `http://127.0.0.1:${server.address().port}`, cerrar: () => server.close() };
 }
@@ -80,4 +80,43 @@ test('GET /informes exige el rol supervisor', async () => {
   const s = await servir({ exigirRol });
   assert.equal((await fetch(`${s.base}/informes`)).status, 403);
   s.cerrar();
+});
+
+test('el router falla cerrado: exige autenticar y exigirRol', () => {
+  assert.throws(() => crearRouterInformes({ db: dbFalsa() }), /requiere autenticar y exigirRol/);
+  assert.throws(() => crearRouterInformes({ db: dbFalsa(), autenticar: () => {} }), /requiere/);
+});
+
+// Integración con PostgreSQL/PostGIS y auth real (AC-38 a AC-40 + AC-03).
+import { before, after } from 'node:test';
+import { createApp } from '../src/app.js';
+import { cargarConfig } from '../src/config.js';
+import { crearBaseDePrueba, arrancar, tokenDe } from '../testing/db.js';
+
+const cfg = cargarConfig({ JWT_SECRET: 'secreto-de-prueba' });
+let bd, srv;
+before(async () => {
+  bd = await crearBaseDePrueba();
+  if (bd) srv = await arrancar(createApp({ db: bd.pool, config: cfg }));
+});
+after(async () => {
+  await srv?.cerrar();
+  await bd?.cerrar();
+});
+
+test('GET /api/v1/informes: sin token 401, cliente 403, supervisor 200 en json, pdf y xlsx', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  assert.equal((await srv.peticion('GET', '/informes')).status, 401);
+  const cliente = await tokenDe(srv.peticion, 'cliente');
+  assert.equal((await srv.peticion('GET', '/informes', { token: cliente })).status, 403);
+  const sup = await tokenDe(srv.peticion, 'supervisor');
+  const j = await srv.peticion('GET', '/informes?desde=2020-01-01&hasta=2100-01-01', { token: sup });
+  assert.equal(j.status, 200);
+  assert.ok(j.body.resumen.total_envios >= 1);
+  const vacio = await srv.peticion('GET', '/informes?desde=2100-01-01', { token: sup });
+  assert.equal(vacio.body.resumen.total_envios, 0);
+  for (const f of ['pdf', 'xlsx']) {
+    const r = await fetch(`${srv.base}/informes?formato=${f}`, { headers: { Authorization: `Bearer ${sup}` } });
+    assert.equal(r.status, 200);
+  }
 });
