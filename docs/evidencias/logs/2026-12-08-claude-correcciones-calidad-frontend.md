@@ -12,3 +12,12 @@ o `VITE_MODO_DEMO=true`, con aviso visible; en producción se muestra el error c
 
 ## Pendiente / no verificado
 - No se repitió la verificación en navegador de #26; el riesgo XSS del JWT en `localStorage` queda por documentar.
+
+## #35
+- `enviarEventoApi` (estricta) para la cola; `registrarEventoEnvio` sin éxito simulado; reintentable = red, 5xx, 401/403/408/429; rechazo definitivo solo 422 BR-xx; orden por `registrado_en`; `operador_id` por ítem.
+- Pruebas: `src/test/colaFiabilidad.test.js` (11). Suite: 34 en verde (con `--pool=threads --no-file-parallelism` por saturación de CPU).
+- `packages/shared`: `punto_control_id` usa `z.guid()` (zod 4 rechaza los UUID de la semilla con `.uuid()`).
+
+## #35 (puntos de control desde la API)
+- `GET /rutas` entrega la ruta del envío con sus puntos (lat, lng, radio_m) y no hace falta otro endpoint; `obtenerPuntosDeRuta` (demo) se reemplazó por `obtenerRutaConPuntos`.
+- Pruebas: `src/test/puntosControlApi.test.jsx` (4). Suite: 38 en verde.

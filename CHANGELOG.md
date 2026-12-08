@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
 
 ### Added
+- PWA del operador (`UX-O2` a `UX-O5`): lector QR con cámara (`jsQR`) y entrada manual, sugerencia de siguiente estado, captura GPS con alerta de precisión > 100 m, explicación de reglas `BR-xx` y cola sin conexión (`AC-21..AC-24`).
 - Sistema de diseño TraceCore (`tokens.css`, `global.css`), primitivos UI accesibles (`Button`, `Badge`, `Card`, `StatCard`, `Input`, `AlertBanner`, `EmptyState`), `AuthContext` JWT con respaldo demo y navegación protegida por rol (`AC-33`, `RNF-08`) en `apps/web`.
 ### Changed
 - `PATCH /alertas/:id` usa UPDATE condicional (sin carrera entre PATCH simultáneos); BR-07 se valida dentro de la transacción de creación de ruta; `GET /dashboards/demoras` acepta `desde`/`hasta`; `.env.example` documenta `JWT_EXPIRA` y `LOGIN_*` y la API rechaza en producción el `JWT_SECRET` de ejemplo (sugerencias de QA).
