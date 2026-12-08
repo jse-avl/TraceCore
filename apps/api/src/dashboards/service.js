@@ -35,3 +35,28 @@ export async function demoras(db) {
   );
   return rows;
 }
+
+/**
+ * Entregas por día de los últimos `dias` días (zona America/Panama), a tiempo vs tarde según la ETA
+ * (AC-73). Incluye los días sin entregas con ceros. Las entregas sin ETA no cuentan (igual que el resumen).
+ */
+export async function entregasPorDia(db, dias = 14) {
+  const { rows } = await db.query(
+    `WITH dia AS (
+       SELECT d::date AS fecha
+       FROM generate_series((now() AT TIME ZONE 'America/Panama')::date - ($1::int - 1), (now() AT TIME ZONE 'America/Panama')::date, interval '1 day') d
+     ), entrega AS (
+       SELECT (ent.entregado_en AT TIME ZONE 'America/Panama')::date AS fecha, ent.entregado_en <= en.eta AS a_tiempo
+       FROM envios en
+       JOIN LATERAL (SELECT min(e.registrado_en) AS entregado_en FROM eventos e WHERE e.envio_id = en.id AND e.estado = 'ENTREGADO') ent ON ent.entregado_en IS NOT NULL
+       WHERE en.estado = 'ENTREGADO' AND en.eta IS NOT NULL
+     )
+     SELECT to_char(dia.fecha, 'YYYY-MM-DD') AS fecha,
+            (count(*) FILTER (WHERE entrega.a_tiempo))::int AS a_tiempo,
+            (count(*) FILTER (WHERE NOT entrega.a_tiempo))::int AS tarde
+     FROM dia LEFT JOIN entrega ON entrega.fecha = dia.fecha
+     GROUP BY dia.fecha ORDER BY dia.fecha`,
+    [dias],
+  );
+  return rows;
+}

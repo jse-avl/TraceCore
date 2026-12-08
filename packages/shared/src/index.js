@@ -89,3 +89,16 @@ export const eventoRespuestaSchema = z.object({
   evento: z.object({ id: z.guid(), estado: estadoSchema }).passthrough(),
   avisos: z.array(z.object({ regla: codigoReglaSchema, tipo: tipoAlertaSchema }).passthrough()),
 });
+
+/** Cliente de la lista de GET /clientes (supervisor). */
+export const clienteSchema = z.object({ id: z.guid(), nombre: z.string(), email: z.string() });
+
+/** Consulta de GET /dashboards/entregas-por-dia. */
+export const entregasPorDiaQuerySchema = z.object({ dias: z.coerce.number().int().min(1).max(90).default(14) });
+
+/** Fila de GET /dashboards/entregas-por-dia: entregas de un día según cumplieron la ETA. */
+export const entregaDiaSchema = z.object({
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  a_tiempo: z.number().int().nonnegative(),
+  tarde: z.number().int().nonnegative(),
+});

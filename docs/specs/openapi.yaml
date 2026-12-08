@@ -53,6 +53,13 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '422': { description: 'Viola BR-07 (tramo > 150 km)', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
         '403': { $ref: '#/components/responses/Error' }
+  /clientes:
+    get:
+      tags: [Envios]
+      summary: Listar clientes activos (supervisor)
+      responses:
+        '200': { description: Clientes ordenados por nombre, content: { application/json: { schema: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, nombre: { type: string }, email: { type: string } } } } } } }
+        '403': { $ref: '#/components/responses/Error' }
   /puntos-control:
     get:
       tags: [Envios]
@@ -155,6 +162,18 @@ paths:
         '200':
           description: Resumen
           content: { application/json: { schema: { type: object, properties: { envios_activos: { type: integer }, entregas_a_tiempo_pct: { type: number, nullable: true, description: 'null si no hay entregas con ETA' }, alertas_abiertas: { type: integer } } } } }
+  /dashboards/entregas-por-dia:
+    get:
+      tags: [Dashboards]
+      summary: Entregas por día (a tiempo vs tarde) de los últimos N días
+      parameters:
+        - { name: dias, in: query, description: Número de días hasta hoy (zona America/Panama), schema: { type: integer, minimum: 1, maximum: 90, default: 14 } }
+      responses:
+        '200':
+          description: Una fila por día, con ceros si no hubo entregas
+          content: { application/json: { schema: { type: array, items: { type: object, properties: { fecha: { type: string, format: date }, a_tiempo: { type: integer }, tarde: { type: integer } } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /dashboards/demoras:
     get:
       tags: [Dashboards]
