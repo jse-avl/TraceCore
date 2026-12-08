@@ -33,6 +33,10 @@ services:
       SEED_DEMO: "true"
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      SMTP_FROM: alertas@tracecore.local
+      PORTAL_URL: http://localhost:${WEB_PORT:-5173}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     ports: ["${API_PORT:-3000}:3000"]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
