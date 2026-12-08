@@ -4,7 +4,9 @@ import { RUTA_INICIO_POR_ROL } from './config/navegacion.js';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { RutaProtegida } from './components/layout/RutaProtegida.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
-import { OperadorHomePage } from './pages/operador/OperadorHomePage.jsx';
+import { EscanearPage } from './pages/operador/EscanearPage.jsx';
+import { RegistrarEventoPage } from './pages/operador/RegistrarEventoPage.jsx';
+import { ColaOfflinePage } from './pages/operador/ColaOfflinePage.jsx';
 import { ClienteHomePage } from './pages/cliente/ClienteHomePage.jsx';
 import { SupervisorHomePage } from './pages/supervisor/SupervisorHomePage.jsx';
 
@@ -30,7 +32,7 @@ export function AppRoutes() {
           path="/operador"
           element={
             <RutaProtegida roles={['operador']}>
-              <OperadorHomePage vista="escanear" />
+              <EscanearPage />
             </RutaProtegida>
           }
         />
@@ -38,7 +40,7 @@ export function AppRoutes() {
           path="/operador/registrar"
           element={
             <RutaProtegida roles={['operador']}>
-              <OperadorHomePage vista="registrar" />
+              <RegistrarEventoPage />
             </RutaProtegida>
           }
         />
@@ -46,7 +48,7 @@ export function AppRoutes() {
           path="/operador/cola"
           element={
             <RutaProtegida roles={['operador']}>
-              <OperadorHomePage vista="cola" />
+              <ColaOfflinePage />
             </RutaProtegida>
           }
         />
