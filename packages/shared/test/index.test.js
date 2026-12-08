@@ -38,3 +38,18 @@ test('los IDs del seed (no RFC 4122) son aceptados en los contratos', () => {
   });
   assert.equal(r.success, true);
 });
+
+import { entregasPorDiaQuerySchema, entregaDiaSchema, clienteSchema } from '../src/index.js';
+
+test('entregasPorDiaQuerySchema usa 14 días por defecto y limita a 90', () => {
+  assert.equal(entregasPorDiaQuerySchema.parse({}).dias, 14);
+  assert.equal(entregasPorDiaQuerySchema.parse({ dias: '30' }).dias, 30);
+  assert.ok(!entregasPorDiaQuerySchema.safeParse({ dias: 91 }).success);
+  assert.ok(!entregasPorDiaQuerySchema.safeParse({ dias: 0 }).success);
+});
+
+test('entregaDiaSchema y clienteSchema validan la forma de las respuestas', () => {
+  assert.ok(entregaDiaSchema.safeParse({ fecha: '2026-12-08', a_tiempo: 2, tarde: 0 }).success);
+  assert.ok(!entregaDiaSchema.safeParse({ fecha: '08/12/2026', a_tiempo: 2, tarde: 0 }).success);
+  assert.ok(clienteSchema.safeParse({ id: '00000000-0000-0000-0000-000000000003', nombre: 'Cliente Demo', email: 'cliente@tracecore.test' }).success);
+});
