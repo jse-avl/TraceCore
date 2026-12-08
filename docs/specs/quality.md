@@ -12,7 +12,7 @@ Las pruebas indicadas son las **previstas** (se crean en la issue correspondient
 | RF-02 Envíos y rutas | BR-07 | AC-04..06, AC-56 | #2 | `apps/api/test/envios.test.js`, `rutas.test.js` |
 | RF-03 Registro de evento | BR-13, BR-15 | AC-07..09, AC-54, AC-55 | #3 | `apps/api/test/eventos.test.js` |
 | RF-03 PWA operador (QR/GPS) | BR-10 | AC-21..23 | #9 | `apps/web/src/**/operador.test.jsx`, e2e |
-| RF-04 Validación | BR-01..06, BR-08..12, BR-14, BR-16 | AC-10..16, AC-57..60 | #4 | `apps/api/test/reglas/*.test.js` |
+| RF-04 Validación | BR-01..06, BR-08..12, BR-14, BR-16 | AC-10..16, AC-57..60, AC-67 | #4 | `apps/api/test/reglas/*.test.js` |
 | RNF-03 100 % validados | todas | AC-61 | #4 | `apps/api/test/reglas/invariante.test.js` |
 | RF-05 Rastreo | — | AC-17, AC-18, AC-25, AC-26 | #5, #10 | `apps/api/test/rastreo.test.js`, e2e |
 | RF-06 Tiempo real | — | AC-19, AC-20, AC-27, AC-63 | #6, #10 | `apps/api/test/socket.test.js` |
@@ -31,11 +31,11 @@ Las pruebas indicadas son las **previstas** (se crean en la issue correspondient
 | RNF-07 Carga ligera | — | AC-62 | #3 | `apps/api/test/nfr/carga.autocannon.js` |
 | RNF-08 Usabilidad | — | AC-33 | #12 | e2e a 360 px |
 | RNF-09 MCP mínimo privilegio | — | AC-66 | #16 | `apps/mcp/test/seguridad.test.js` |
-| RNF-10 Operación | — | AC-44, AC-45 | #17, #18 | CI, `e2e/` |
-| RNF-11 Integridad de datos | — | AC-65 | #17 | `apps/api/test/db/migracion.test.js` |
+| RNF-10 Operación | — | AC-44, AC-68, AC-71, AC-45 | #17, #18 | CI, `docker compose`, `e2e/` (e2e pendiente) |
+| RNF-11 Integridad de datos | — | AC-65, AC-69, AC-70 | #17 | `apps/api/test/db/migracion.test.js` |
 | (evidencias) | — | AC-46 | #19 | `e2e/capturas.spec.js` |
 
-Cobertura de reglas: cada BR-xx aparece en al menos un AC. BR-01 (AC-10), BR-02 (AC-57), BR-03 (AC-58), BR-04/05 (AC-11, AC-59), BR-06 (AC-15), BR-07 (AC-56), BR-08/10 (AC-12), BR-09 (AC-13), BR-11 (AC-14), BR-12 (AC-16), BR-13 (AC-09), BR-14 (AC-60), BR-15 (AC-54, AC-55), BR-16 (AC-16, AC-47).
+Cobertura de reglas: cada BR-xx aparece en al menos un AC. BR-01 (AC-10), BR-02 (AC-57), BR-03 (AC-58), BR-04/05 (AC-11, AC-59), BR-06 (AC-15), BR-07 (AC-56), BR-08 (AC-12), BR-10 (AC-67), BR-09 (AC-13), BR-11 (AC-14), BR-12 (AC-16), BR-13 (AC-09), BR-14 (AC-60), BR-15 (AC-54, AC-55), BR-16 (AC-16, AC-47).
 
 ## Checklist de code review (ISO/IEC 25010)
 
