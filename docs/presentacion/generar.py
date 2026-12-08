@@ -168,9 +168,9 @@ for i, c in enumerate(ciclo):
 s = lamina("Cuatro entregables", 4,
 """Elegimos cuatro entregables. El repositorio, con issues y PR por agente. Las pruebas automatizadas: unitarias, e2e con Playwright y carga sin errores 5xx. Las specs: outcome, reglas de negocio, API y criterios de aceptación con trazabilidad ISO 29148. Y el modelo de datos: 8 tablas en PostgreSQL con PostGIS y su diagrama entidad-relación.""")
 cards = [
-    ("a", "Repositorio, issues y PRs", ["23 PR fusionados (#20–#44)", "21 issues cerradas (#1–#19, #38, #43)", "main ← develop ← feature/*"]),
-    ("b", "Pruebas automatizadas", ["268 unitarias e integración", "15 e2e Playwright", "Carga: 39 761 solicitudes, 0 × 5xx"]),
-    ("c", "Specs con trazabilidad ISO", ["outcome · business-rules · api", "73 AC · 16 BR · RF/RNF (29148)", "RF/RNF → BR → AC → prueba"]),
+    ("a", "Repositorio, issues y PRs", ["26 PR fusionados (#20–#52)", "24 issues cerradas, 1 abierta", "main ← develop ← feature/*"]),
+    ("b", "Pruebas automatizadas", ["277 unitarias e integración", "15 e2e Playwright", "Carga: 39 761 solicitudes, 0 × 5xx"]),
+    ("c", "Specs con trazabilidad ISO", ["outcome · business-rules · api", "77 AC · 16 BR · RF/RNF (29148)", "RF/RNF → BR → AC → prueba"]),
     ("d", "Modelo de datos", None),
 ]
 for i, (k, t, ls) in enumerate(cards):
@@ -195,9 +195,9 @@ s = lamina("AI Development Log: métricas y lecciones", 5,
 Incidente: OpenCode y Antigravity agotaron su límite de uso y Claude tomó el relevo, posible porque el contrato ya existía. Lección: tareas pequeñas y commits tempranos.
 Los bots mejoraron el producto: carrera en alertas, secreto de ejemplo en producción.""")
 cd = CategoryChartData()
-cd.categories = ["Claude", "Pillow (merges)", "Antigravity", "OpenCode"]
-cd.add_series("Commits", (112, 23, 3, 1))
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.5), Inches(1.7), Inches(5.6), Inches(2.7), cd)
+cd.categories = ["Claude", "Pillow (merges)", "Antigravity", "OpenCode", "José (humano)"]
+cd.add_series("Commits", (117, 25, 3, 1, 1))
+gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.5), Inches(1.7), Inches(5.6), Inches(2.85), cd)
 ch = gf.chart
 ch.has_legend = False; ch.has_title = False
 ch.plots[0].gap_width = 40
@@ -206,15 +206,15 @@ dl = ch.plots[0].data_labels; dl.font.size = Pt(16); dl.font.bold = True; dl.pos
 ch.plots[0].series[0].format.fill.solid(); ch.plots[0].series[0].format.fill.fore_color.rgb = ACENTO
 ch.category_axis.tick_labels.font.size = Pt(16); ch.category_axis.reverse_order = True
 ch.category_axis.format.line.color.rgb = BORDE
-ch.value_axis.visible = False; ch.value_axis.has_major_gridlines = False; ch.value_axis.maximum_scale = 135
-texto(s, 0.55, 1.2, 5.6, 0.45, "Commits por agente (156 en develop)", 18, GRIS, True)
-tiles = [("23", "PR fusionados"), ("19 · 32", "revisiones QA · Calidad"), ("21", "issues cerradas")]
+ch.value_axis.visible = False; ch.value_axis.has_major_gridlines = False; ch.value_axis.maximum_scale = 140
+texto(s, 0.55, 1.2, 5.6, 0.45, "Commits por agente (165 en develop)", 18, GRIS, True)
+tiles = [("26", "PR fusionados"), ("36 · 35", "revisiones QA · Calidad"), ("24", "issues cerradas")]
 for i, (n, l) in enumerate(tiles):
     x = 0.55 + i * 1.95
     caja(s, x, 4.65, 1.85, 1.55)
     texto(s, x, 4.75, 1.85, 0.7, n, 30, ACENTO, True, PP_ALIGN.CENTER)
     texto(s, x + 0.05, 5.4, 1.75, 0.75, l, 14, GRIS, False, PP_ALIGN.CENTER)
-texto(s, 0.55, 6.4, 5.8, 0.5, "18 revisiones pidieron cambios → corregidas", 16, TINTA)
+texto(s, 0.55, 6.4, 5.8, 0.5, "24 revisiones pidieron cambios → corregidas", 16, TINTA)
 caja(s, 6.5, 1.2, 6.3, 2.6)
 texto(s, 6.7, 1.28, 6.0, 0.5, "Límites de uso y relevo", 22, ACENTO, True)
 texto(s, 6.7, 1.85, 5.95, 1.9, ["OpenCode y Antigravity se quedaron sin uso a mitad de issue", "Claude tomó el relevo sin rehacer nada: el contrato (OpenAPI + zod) ya existía", "Lección: tareas pequeñas, commits tempranos"], 17)

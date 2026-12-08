@@ -76,7 +76,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** presentación de ≤ 4 min y ≤ 5 láminas (arquitectura original y final, 4 entregables, AI log), con notas del orador, guion de demo y preguntas probables.
 - **Qué hizo el agente:** `docs/presentacion/generar.py` (python-pptx) → `TraceCore.pptx` 16:9; `guion-demo.md`; `preguntas-probables.md`; vistas previas renderizadas con PowerPoint (COM) en `preview/`. Cifras tomadas de este ai-log, `entrega.md` y `docs/evidencias/pruebas`.
-- **Verificación:** se revisó cada vista previa a ojo (sin desbordes ni solapes tras corregir el texto de la cinta de ciclo); notas ≈ 500 palabras en total. No se ejecutó la demo. Las cifras dependen del PR #48 (aún en revisión).
+- **Verificación:** se revisó cada vista previa a ojo (sin desbordes ni solapes tras corregir el texto de la cinta de ciclo); notas ≈ 500 palabras en total. No se ejecutó la demo. Cifras regeneradas tras fusionar #48 y #52 en develop (git y gh): 165 commits (Claude 117, Pillow 25, Antigravity 3, OpenCode 1, humano 1 = commit con «Por: José Avila» sin marca, 18 merges sin marca), 26 PR fusionados, 24 issues cerradas, revisiones QA 36 y Calidad 35 (cuenta propia por encabezado, incluye #48 y #52, que el resumen de este archivo excluye), 277 pruebas, 77 AC.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-presentacion.md), [vistas previas](presentacion/preview/)
 - **PR:** #50
