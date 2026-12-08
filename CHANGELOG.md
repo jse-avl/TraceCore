@@ -6,7 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Added
 - API de alertas: `GET /alertas` con filtros y `PATCH /alertas/{id}` con emisión de `alerta.actualizada` (#7).
-- Tiempo real con Socket.IO: salas por envío y supervisión, eventos con `emitido_en`, medición automatizada de RNF-01 y reconexión sin pérdidas (#6).
+- Tiempo real con Socket.IO: salas por envío y supervisión, eventos con `emitido_en`, medición automatizada de RNF-01 y reconexión sin pérdidas (#6). CORS por `CORS_ORIGINS`, revalidación del token en salas y `alerta.creada` apto para clientes (sugerencias de Calidad).
 - Historial y GeoJSON de rastreo por envío (`/historial`, `/rastreo`) con filtro `desde` para reconexión (#5).
 - Registro de eventos `POST /envios/{codigo}/eventos` con motor de reglas, alertas persistidas y bus de eventos; `GET /envios` paginado; script de carga autocannon (#3).
 - Motor de reglas BR-01…BR-16 con umbrales configurables y distancias PostGIS, sin endpoint aún (#4).
@@ -20,6 +20,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Bitácora de IA `docs/ai-log.md`.
 - Requisitos RF-xx/RNF-xx (ISO 29148), `docs/specs/quality.md` (matriz de trazabilidad y checklist ISO 25010), pruebas no funcionales y plan ISO 29119, AC-49..66.
 
+### Added (QA)
+- Runner de migraciones y seed (`npm run db:migrate`, `npm run db:seed`) con tablas de control; `.dockerignore`; AC-67..71.
+
 ### Changed
+- AC-11 coherente con BR-04/BR-05; BR-07 devuelve 422; punto de control inactivo devuelve 403 (BR-15); precedencia de reglas y criterio 400 vs 422.
+- OpenAPI: eventos con 200/400/401/403/404/422 y `/health` fuera de `/api/v1`.
+- CI: servicio PostGIS, migración y seed, cobertura y `vite build`.
+- Compose: healthcheck TCP de db, `service_healthy`, `restart: on-failure` y reintentos con backoff en `db:migrate`; puertos del host configurables.
+- Dependencias: `zod` 4, `vitest` 5; se agrega `bcryptjs`.
 - `business-rules.md`: alcance (evento/ruta) y tipo de alerta por regla; BR-07 solo al crear la ruta y BR-14 en cada evento.
 - `alertas`: columnas `notificada_correo_en`, `notificada_push_en` e `intentos_notificacion`.

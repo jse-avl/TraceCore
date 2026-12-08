@@ -4,7 +4,8 @@ import { EventEmitter } from 'node:events';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createApp } from '../src/app.js';
-import { cargarConfig } from '../src/config.js';
+import { cargarConfig, parsearOrigenes } from '../src/config.js';
+import jwt from 'jsonwebtoken';
 import { crearTiempoReal } from '../src/tiempo-real.js';
 import { crearBaseDePrueba, arrancarConSocket, tokenDe } from '../testing/db.js';
 
@@ -197,4 +198,58 @@ test('AC-19 / NFT-01 (RNF-01): evento → emisión Socket.IO < 60 s en 20 repeti
   assert.ok(informe.maximo_ms.emitido_menos_recibido < 60_000);
   assert.ok(informe.maximo_ms.recepcion_menos_201 < 60_000);
   assert.ok(informe.maximo_ms.peticion_a_recepcion < 2_000, 'objetivo interno: < 2 s');
+});
+
+test('Calidad: alerta.creada al cliente no expone la regla ni el mensaje técnico; supervisión la recibe completa', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  const codigo = await nuevoEnvio();
+  const c = await srv.conectar(cliA);
+  await suscribir(c, codigo);
+  const s = await srv.conectar(sup);
+  await suscribir(s, codigo); // el supervisor también está en la sala del envío: no debe recibir la versión de cliente
+  const paraCliente = esperar(c, 'alerta.creada');
+  const recibidasSup = [];
+  s.on('alerta.creada', (p) => recibidasSup.push(p));
+  await srv.peticion('POST', `/envios/${codigo}/eventos`, { token: ope, cuerpo: eventoBody('ENTREGADO') }); // BR-01
+  const a = (await paraCliente).alerta;
+  assert.deepEqual(Object.keys(a).sort(), ['creada_en', 'envio_codigo', 'estado', 'id', 'mensaje', 'severidad', 'tipo']);
+  assert.match(a.mensaje, /inconsistencia/);
+  assert.ok(!JSON.stringify(a).includes('BR-01') && !JSON.stringify(a).includes('Secuencia'));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(recibidasSup.length, 1, 'el supervisor recibe una sola copia');
+  assert.equal(recibidasSup[0].alerta.regla, 'BR-01');
+  assert.match(recibidasSup[0].alerta.mensaje, /Secuencia/);
+});
+
+test('Calidad: el token se revalida al unirse a una sala y la sesión termina al vencer', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  const codigo = await nuevoEnvio();
+  const corto = jwt.sign({ rol: 'cliente' }, 't', { subject: CLIENTE_A, expiresIn: 1 });
+  const s = await srv.conectar(corto);
+  const vencida = new Promise((res) => s.once('sesion.expirada', res));
+  const cerrada = new Promise((res) => s.once('disconnect', res));
+  await vencida;
+  await cerrada;
+  assert.equal(s.connected, false);
+  await assert.rejects(srv.conectar(corto), /NO_AUTENTICADO/); // al reconectar con el token vencido
+  // Usuario desactivado tras conectar: no puede unirse a la sala.
+  const ok = await srv.conectar(cliB);
+  await bd.pool.query("UPDATE usuarios SET activo = false WHERE email = 'b@tracecore.test'");
+  const r = await suscribir(ok, codigo);
+  assert.equal(r.ok, false);
+  assert.equal(r.error.codigo, 'NO_AUTENTICADO');
+  await bd.pool.query("UPDATE usuarios SET activo = true WHERE email = 'b@tracecore.test'");
+});
+
+test('Calidad: CORS de Socket.IO y de la API limitado a los orígenes configurados', async (t) => {
+  assert.deepEqual(parsearOrigenes('http://a.test, http://b.test'), ['http://a.test', 'http://b.test']);
+  assert.equal(parsearOrigenes('*'), '*');
+  assert.deepEqual(parsearOrigenes(undefined), ['http://localhost:5173', 'http://127.0.0.1:5173']);
+  if (!bd) return t.skip('sin PostgreSQL');
+  const permitido = await fetch(`http://127.0.0.1:${srv.puerto}/socket.io/?EIO=4&transport=polling`, { headers: { origin: 'http://localhost:5173' } });
+  const ajeno = await fetch(`http://127.0.0.1:${srv.puerto}/socket.io/?EIO=4&transport=polling`, { headers: { origin: 'http://malo.test' } });
+  assert.equal(permitido.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  assert.equal(ajeno.headers.get('access-control-allow-origin'), null);
+  const api = await fetch(`http://127.0.0.1:${srv.puerto}/api/v1/health`, { headers: { origin: 'http://malo.test' } });
+  assert.equal(api.headers.get('access-control-allow-origin'), null);
 });

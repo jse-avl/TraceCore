@@ -18,7 +18,7 @@ import { crearRutasRutas } from './rutas/routes.js';
 export function createApp({ db, config = cargarConfig(), limitadorLogin, bus = new EventEmitter(), reloj = () => new Date() } = {}) {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(cors());
+  app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json());
 
   const salud = (_req, res) => res.json({ status: 'ok', servicio: 'tracecore-api' });

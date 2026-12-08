@@ -24,13 +24,14 @@ export function esSiguienteEstado(actual, destino, ruta) {
   return actual === 'EN_TRANSITO' && destino === 'EN_DISTRIBUCION';
 }
 
-// ───────────────────────── Rechazos (en orden de evaluación) ─────────────────────────
+// ───────────────────────── Rechazos ─────────────────────────
+// El orden de evaluación NO es el de este archivo: lo fija PRECEDENCIA_REGLAS de @tracecore/shared
+// (business-rules.md, «Precedencia y códigos HTTP»). BR-15 va aparte, antes que BR-13.
 
-export const rechazos = [
+const lista = [
   function BR15(ctx) {
-    if (!ctx.punto || !ctx.punto.activo) {
-      return hallazgo('BR-15', null, 'El punto de control no existe o está inactivo');
-    }
+    if (!ctx.punto) return { regla: 'NO_ENCONTRADO', tipo: null, severidad: 'media', http: 404, mensaje: 'El punto de control no existe' };
+    if (!ctx.punto.activo) return { ...hallazgo('BR-15', null, 'El punto de control está inactivo'), http: 403 };
     return null;
   },
 
@@ -135,9 +136,13 @@ export const rechazos = [
   },
 ];
 
+/** Reglas de rechazo por ID (`BR-xx`) y el chequeo de BR-15 (punto inexistente/inactivo). */
+export const rechazosPorId = Object.fromEntries(lista.map((fn) => [fn.name.replace('BR', 'BR-'), fn]));
+export const { 'BR-15': reglaPuntoActivo, ...reglasDeEvento } = rechazosPorId;
+
 // ───────────────────────── Avisos (el evento se acepta) ─────────────────────────
 
-export const avisos = [
+const listaAvisos = [
   function BR06(ctx) {
     const { evento, ruta, envio, umbrales: u } = ctx;
     const prev = ultimo(ctx);
@@ -170,3 +175,5 @@ export const avisos = [
     return null;
   },
 ];
+
+export const avisosPorId = Object.fromEntries(listaAvisos.map((fn) => [fn.name.replace('BR', 'BR-'), fn]));

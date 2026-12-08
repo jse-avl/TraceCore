@@ -109,6 +109,15 @@ test('AC-54 un cliente no puede registrar eventos: 403 y no se crea evento ni al
   assert.equal((await srv.peticion('POST', `/envios/${codigo}/eventos`, { cuerpo: cuerpo('RECOLECTADO', 'balboa') })).status, 401);
 });
 
+test('punto de control inexistente → 404 sin alerta; el esquema (400) se valida antes que el envío (404)', async (t) => {
+  if (!bd) return t.skip('sin PostgreSQL');
+  const codigo = await nuevoEnvio();
+  const r = await postEvento(codigo, { ...cuerpo('RECOLECTADO', 'balboa'), punto_control_id: '99999999-0000-0000-0000-000000000000' });
+  assert.equal(r.status, 404);
+  assert.equal(await contar('alertas', codigo), 0);
+  assert.equal((await postEvento('NO-EXISTE', { estado: 'X' })).status, 400); // 400 antes que 404
+});
+
 test('el supervisor también puede registrar eventos', async (t) => {
   if (!bd) return t.skip('sin PostgreSQL');
   const codigo = await nuevoEnvio();
@@ -120,13 +129,13 @@ test('envío inexistente → 404', async (t) => {
   assert.equal((await postEvento('NO-EXISTE', cuerpo('RECOLECTADO', 'balboa'))).status, 404);
 });
 
-test('AC-55 punto de control inactivo → 422 BR-15, sin historial y sin alerta de negocio', async (t) => {
+test('AC-55 punto de control inactivo → 403 BR-15, sin historial y sin alerta de negocio', async (t) => {
   if (!bd) return t.skip('sin PostgreSQL');
   const codigo = await nuevoEnvio();
   await bd.pool.query('UPDATE puntos_control SET activo = false WHERE id = $1', [PT.balboa]);
   try {
     const r = await postEvento(codigo, cuerpo('RECOLECTADO', 'balboa'));
-    assert.equal(r.status, 422);
+    assert.equal(r.status, 403);
     assert.equal(r.body.error.codigo, 'BR-15');
     assert.equal(await contar('eventos', codigo), 0);
     assert.equal(await contar('alertas', codigo), 0);
