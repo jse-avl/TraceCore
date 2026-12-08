@@ -1,8 +1,16 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+/**
+ * `__DEMO_BUILD__` es una constante de compilación: false en `vite build` de producción salvo VITE_MODO_DEMO=true.
+ * Así Vite elimina el código muerto y los `import()` dinámicos de `data/mockData.js` y de las credenciales demo
+ * no entran al bundle de producción.
+ */
+export default defineConfig(({ mode }) => ({
+  define: {
+    __DEMO_BUILD__: JSON.stringify(mode !== 'production' || loadEnv(mode, process.cwd(), '').VITE_MODO_DEMO === 'true'),
+  },
   plugins: [
     react(),
     VitePWA({
@@ -35,4 +43,4 @@ export default defineConfig({
     setupFiles: './src/test/setup.jsx',
     coverage: { provider: 'v8', reporter: ['text', 'lcov'] },
   },
-});
+}));
