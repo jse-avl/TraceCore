@@ -6,6 +6,7 @@ import { manejadorErrores, ApiError } from './errors.js';
 import { crearRutasAuth } from './auth/routes.js';
 import { crearRutasEnvios } from './envios/routes.js';
 import { crearRutasEventos } from './eventos/routes.js';
+import { crearRutasRastreo } from './rastreo/routes.js';
 import { crearRutasRutas } from './rutas/routes.js';
 
 /**
@@ -28,6 +29,7 @@ export function createApp({ db, config = cargarConfig(), limitadorLogin, bus = n
     api.use('/auth', crearRutasAuth({ db, config, limitador: limitadorLogin }));
     api.use('/envios', crearRutasEnvios({ db, config }));
     api.use('/envios', crearRutasEventos({ db, config, bus, reloj }));
+    api.use('/envios', crearRutasRastreo({ db, config }));
     api.use(crearRutasRutas({ db, config }));
   }
   app.use('/api/v1', api);
