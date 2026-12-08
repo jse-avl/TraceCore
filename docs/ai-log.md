@@ -19,6 +19,7 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 ## 2026-12-08 · #14 · Push con Firebase Cloud Messaging
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca. Relevo de OpenCode, que se detuvo por límite de uso.
 
+
 ## 2026-12-08 · #13 · Correo de alertas con Nodemailer
 
 
