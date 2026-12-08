@@ -1,10 +1,8 @@
 import { ApiError, apiFetch } from './apiClient.js';
-import { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO } from '../data/mockData.js';
-
-import { conRespaldo } from '../config/modoDemo.js';
+import { cargarDemo, conRespaldo } from '../config/modoDemo.js';
 
 /** GeoJSON de rastreo equivalente al de GET /envios/{codigo}/rastreo, armado con los datos demo (AC-18). */
-export function construirRastreoDemo(codigo) {
+export function construirRastreoDemo(codigo, { ENVIOS_DEMO, EVENTOS_DEMO, PUNTOS_CONTROL_DEMO, RUTAS_DEMO }) {
   const envio = ENVIOS_DEMO.find((e) => e.codigo === codigo);
   if (!envio) return null;
   const ruta = RUTAS_DEMO.find((r) => r.id === envio.ruta_id);
@@ -49,15 +47,15 @@ export function construirRastreoDemo(codigo) {
 
 /** GET /envios (el cliente solo recibe los suyos). */
 export function listarEnvios() {
-  return conRespaldo(() => apiFetch('/envios'), () => ENVIOS_DEMO);
+  return conRespaldo(() => apiFetch('/envios'), async () => (await cargarDemo()).ENVIOS_DEMO);
 }
 
 /** GET /envios/{codigo}/rastreo */
 export function obtenerRastreo(codigo) {
   return conRespaldo(
     () => apiFetch(`/envios/${encodeURIComponent(codigo)}/rastreo`),
-    () => {
-      const g = construirRastreoDemo(codigo);
+    async () => {
+      const g = construirRastreoDemo(codigo, await cargarDemo());
       if (!g) throw new ApiError(404, 'NO_ENCONTRADO', 'Envío no encontrado');
       return g;
     },
@@ -69,6 +67,6 @@ export function obtenerHistorial(codigo, desde = null) {
   const query = desde ? `?desde=${encodeURIComponent(desde)}` : '';
   return conRespaldo(
     () => apiFetch(`/envios/${encodeURIComponent(codigo)}/historial${query}`),
-    () => (desde ? [] : EVENTOS_DEMO[codigo] ?? []),
+    async () => (desde ? [] : (await cargarDemo()).EVENTOS_DEMO[codigo] ?? []),
   );
 }

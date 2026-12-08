@@ -7,7 +7,10 @@ import {
   separarCapas,
   ultimoRecibidoEn,
 } from '../services/seguimiento.js';
-import { construirRastreoDemo } from '../services/rastreoService.js';
+import { construirRastreoDemo as construir } from '../services/rastreoService.js';
+import * as demoData from '../data/mockData.js';
+
+const construirRastreoDemo = (codigo) => construir(codigo, demoData);
 
 const ev = (id, hora, extra = {}) => ({ id, estado: 'EN_TRANSITO', punto_control_id: 'p1', ubicacion: { lat: 9, lng: -79 }, registrado_en: hora, ...extra });
 
