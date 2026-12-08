@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: tracecore
+      POSTGRES_PASSWORD: tracecore
+      POSTGRES_DB: tracecore
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./apps/api/db/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./apps/api/db/seeds/001_demo.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracecore"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # UI web
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgres://tracecore:tracecore@db:5432/tracecore
+      JWT_SECRET: dev-secret
+      PORT: 3000
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      mailpit: { condition: service_started }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: ["5173:5173"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
