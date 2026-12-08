@@ -1,0 +1,29 @@
+{
+  "fecha": "2026-12-08T17:18:57.669Z",
+  "conexiones": 20,
+  "segundos": 30,
+  "solicitudes": 39761,
+  "rps_promedio": 1325.37,
+  "latencia_ms": {
+    "promedio": 14.57,
+    "p50": 12,
+    "p90": 24,
+    "p97_5": 31,
+    "p99": 39,
+    "max": 184
+  },
+  "http_5xx": 0,
+  "errores_red": 0,
+  "timeouts": 0,
+  "eventos_201": 4000,
+  "envios_con_evento_en_bd": 4000,
+  "eventos_perdidos": 0,
+  "max_eventos_por_envio": 1,
+  "criterios": {
+    "p95_menor_500ms": true,
+    "sin_5xx": true,
+    "sin_duplicados": true,
+    "sin_perdidos": true
+  },
+  "ok": true
+}
