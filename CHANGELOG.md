@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Added
+- Autenticación JWT con roles (`/auth/login`, `/auth/me`, `/auth/push-suscripciones`), límite de intentos de login y servicio PostGIS en CI (#1).
 - Monorepo con npm workspaces: `apps/api`, `apps/web` (PWA), `apps/mcp`, `packages/shared`.
 - `docker-compose.yml` (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint y pruebas).
 - Especificaciones en `docs/specs/` (outcome, arquitectura, reglas de negocio BR-xx, API/OpenAPI, modelo de datos, criterios de aceptación AC-xx, plan de pruebas, UX/UI).
