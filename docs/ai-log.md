@@ -18,27 +18,27 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 
 ## Resumen y métricas
 
-Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 17:13, hora local) con un director humano, un orquestador y tres agentes trabajadores. Métricas calculadas con `git log` y `gh` sobre `develop` al cierre:
+Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 17:45, hora local) con un director humano, un orquestador y tres agentes trabajadores. Métricas calculadas con `git log` y `gh` sobre `develop` con corte en el merge del PR #46 (`23d89c2`, 17:45 del 2026-12-08):
 
 | Métrica | Valor |
 |---|---|
-| Commits totales en `develop` | 156 (71 sin merges, 85 merges incl. el inicial) |
-| Commits `[agent:claude]` | 112 |
+| Commits totales en `develop` | 159 (73 sin merges, 86 merges incl. el inicial) |
+| Commits `[agent:claude]` | 114 |
 | Commits `[agent:antigravity]` | 3 |
 | Commits `[agent:opencode]` | 1 |
-| Commits `[agent:pillow]` (merges del orquestador, uno por PR) | 23 |
+| Commits `[agent:pillow]` (merges del orquestador, uno por PR) | 24 |
 | Commits `[human]` | 0 (José Avila dirigió y revisó; los agentes comitean con su identidad Git) |
 | Commits sin marca | 17 (merges entre ramas y el commit inicial) |
-| PR fusionados | 23 (#20–#37, #39–#42, #44), todos hacia `develop` |
-| PR por agente | Claude 20 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) |
-| Revisiones del bot QA | 19 (14 APRUEBA, 5 CAMBIOS) |
-| Revisiones del bot Calidad | 32 (19 APRUEBA, 13 CAMBIOS) |
-| Issues cerradas / abiertas | 21 cerradas (#1–#19, #38, #43) · #47 (esta documentación) abierta |
-| Pruebas unitarias y de integración | 268 (API 162, web 75, utilidades e2e 13, MCP 10, shared 8) |
+| PR fusionados | 24 (#20–#37, #39–#42, #44, #46), todos hacia `develop` |
+| PR por agente | Claude 21 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) |
+| Revisiones del bot QA | 33 (24 APRUEBA, 8 CAMBIOS, 1 sin veredicto explícito) |
+| Revisiones del bot Calidad | 33 (19 APRUEBA, 14 CAMBIOS) |
+| Issues cerradas / abiertas | 22 cerradas (#1–#19, #38, #43, #45) · #47 (esta documentación) abierta |
+| Pruebas unitarias y de integración | 277 (API 171, web 75, utilidades e2e 13, MCP 10, shared 8) |
 | Pruebas e2e Playwright | 15 (+ 6 de capturas automáticas) |
 | Cobertura de líneas | API 95,6 % · MCP 94,9 % |
 
-Notas de método: las revisiones se cuentan por el encabezado del comentario de cada PR (`## QA …`, `## Revisión de calidad …`); los bots publican con la cuenta del director, por lo que el autor no los distingue. «Commits por agente» usa la marca `[agent:x]` del asunto.
+Notas de método: las revisiones se cuentan por el encabezado de cada reseña o comentario en los PR #20–#46 (`## QA …`, `Revisión QA …`, `## Revisión de calidad …`), sin contar las respuestas de Claude a los bots ni las revisiones del propio PR #48; contando solo hasta el #44, QA suma 32 (23/8/1); los bots publican con la cuenta del director, por lo que el autor no los distingue. «Commits por agente» usa la marca `[agent:x]` del asunto.
 
 ## Cronología por fase
 
@@ -50,9 +50,9 @@ Notas de método: las revisiones se cuentan por el encabezado del comentario de 
 | UX/UI | Antigravity define el sistema de diseño y la navegación por rol (#12 → PR #26). | [ux-ui](specs/ux-ui.md) |
 | Arquitectura | Diagrama original y `architecture.md` en la fundación; diagrama final y `cambios.md` al cierre. | [architecture](specs/architecture.md), [cambios](architecture/cambios.md) |
 | Desarrollo | Auth → envíos → motor de reglas → eventos → rastreo → Socket.IO → alertas, dashboards, correo, push, informes, MCP (Claude); PWA del operador (Antigravity); Docker/CI (OpenCode); portal y panel (Claude, relevo de Antigravity). PR #21–#39. | entradas de abajo |
-| Code review | Cada PR pasó por QA y Calidad; 18 revisiones pidieron cambios y se corrigieron con commits nuevos. | PR #20–#44 |
+| Code review | Cada PR pasó por QA y Calidad; 22 revisiones pidieron cambios (8 de QA y 14 de Calidad) y se corrigieron con commits nuevos. | PR #20–#44 |
 | Testing | Pruebas por PR contra PostGIS real; e2e Playwright (#18/PR #41), medición de RNF-01 (NFT-01) y carga ligera (NFT-03). | [pruebas](evidencias/pruebas) |
-| Despliegue | `docker compose up` con healthchecks y CI con PostGIS, Mailpit y e2e (#17/PR #24). | [AC-44](evidencias/pruebas/2026-12-08-ac44-docker-compose-up.md) |
+| Despliegue | Despliegue público gratuito en Render (`render.yaml`, [`docs/deploy.md`](deploy.md), #45/PR #46) y `docker compose up` con healthchecks y CI con PostGIS, Mailpit y e2e (#17/PR #24). | [AC-44](evidencias/pruebas/2026-12-08-ac44-docker-compose-up.md) |
 | Feedback | Las capturas automáticas con la API real (PR #42) destaparon el defecto del nombre de usuario (#43/PR #44). | [log](evidencias/logs/2026-12-08-claude-fix-nombre-sesion.md) |
 | Mejoras | Sugerencias de QA y Calidad (carrera en alertas, secreto de ejemplo en producción, CORS, BR-07 transaccional); documentación final (#47). | [sugerencias-qa](evidencias/logs/2026-12-08-claude-sugerencias-qa.md) |
 
@@ -86,10 +86,20 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** preparar los entregables de documentación de la guía del curso.
 - **Qué hizo el agente:** `docs/architecture/arquitectura-final.drawio` y `.png` (el PNG se generó con Playwright desde un SVG porque no hay drawio CLI), `cambios.md`, README completo, métricas y cronología en este archivo, CHANGELOG 1.0.0, `docs/specs/README.md`, `docs/entrega.md`; rutas de pruebas de `quality.md` y `test-plan.md` corregidas.
-- **Verificación:** lint y 268 pruebas unitarias/de integración en verde con PostGIS local; métricas de `git` y `gh`. No se ejecutaron e2e ni carga en esta tarea (se usan los resultados existentes). El conteo de revisiones QA/Calidad es aproximado (por encabezado).
+- **Verificación:** lint y 277 pruebas unitarias/de integración en verde con PostGIS local; métricas de `git` y `gh`. No se ejecutaron e2e ni carga en esta tarea (se usan los resultados existentes). El conteo de revisiones QA/Calidad es aproximado (por encabezado).
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-docs-final.md), [diagrama final](architecture/arquitectura-final.png)
 - **PR:** #48
+
+## 2026-12-08 · #45 · Despliegue público gratuito en Render
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** dejar la app lista para publicarse gratis en la demo del 16 de diciembre: Blueprint, migraciones y seed automáticos, correo SMTP y push por variables, smoke test y guía para José.
+- **Qué hizo el agente:** `render.yaml` (API, web estática con rewrite SPA, Postgres); `apps/api/scripts/arrancar.js`; SMTP opcional en producción; credenciales FCM en base64 tolerantes a errores; `apps/api/scripts/smoke.js` (`npm run smoke`); `docs/deploy.md`; AC-74..77; CHANGELOG.
+- **Verificación:** `npm run lint` y `npm test` en verde (las pruebas con PostgreSQL se omiten en local por no haber base); `vite build` de producción correcto. **No verificado:** el despliegue real en Render (requiere la cuenta de José) ni que Render Postgres gratis acepte `postgis`; el plan B (Neon) está documentado.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-deploy-render.md)
+- **PR:** pendiente de número
 
 ## 2026-12-08 · #19 · Capturas automáticas por rol con la API real
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
@@ -117,7 +127,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Qué hizo el agente:** Módulo apps/api/src/informes: filtros validados con zod (fecha, ruta, cliente), consulta de envíos con resumen, PDF con PDFKit, Excel con ExcelJS y router GET /informes?formato=json|pdf|xlsx (auth y rol inyectables).
 - **Verificación:** npm run lint y npm test en verde (8 pruebas nuevas). La consulta SQL se ejecutó manualmente contra PostGIS con el seed (3 envíos, filtro por fecha). El router no está montado en app.js: depende del middleware JWT de #1.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-informes.md)
+- **Evidencias:** log de la sesión no conservado en `evidencias/logs/`
 - **PR:** ver PR de la issue #15
 
 ## 2026-12-08 · #14 · Push con Firebase Cloud Messaging
@@ -324,7 +334,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Qué hizo el agente:** Canal push (firebase-admin, credenciales solo por FCM_SERVICE_ACCOUNT_JSON; plan Spark, sin Cloud Functions) sobre el notificador de #13: envía a dispositivos del cliente y supervisores, elimina tokens inválidos, reintenta con retroceso si FCM cae y registra notificada_push_en. Handler y función para registrar tokens en suscripciones_push. .env.example documenta las variables.
 - **Verificación:** npm run lint y npm test en verde (16 pruebas, 9 nuevas con FCM simulado). No se probó contra FCM real por falta de credenciales; el handler POST /auth/push-suscripciones no está montado porque el middleware JWT vive en la rama de auth (#1).
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-push-fcm.md)
+- **Evidencias:** log de la sesión no conservado en `evidencias/logs/`
 - **PR:** ver PR de la issue #14
 
 ## 2026-12-08 · #13 · Correo de alertas con Nodemailer
@@ -339,7 +349,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Qué hizo el agente:** Módulo apps/api/src/alertas: notificador genérico por canales con reintentos y retroceso exponencial, canal de correo Nodemailer (SMTP por variables de entorno, Mailpit en local) y worker que sondea alertas pendientes; registra notificada_correo_en e intentos_notificacion.
 - **Verificación:** npm run lint y npm test en verde (7 pruebas unitarias nuevas). La prueba AC-34 contra Mailpit real se ejecutó manualmente con un contenedor Mailpit y pasó; en CI se omite sin MAILPIT_API. La medición < 5 min contra PostGIS no se automatizó todavía.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-correo-alertas.md)
+- **Evidencias:** log de la sesión no conservado en `evidencias/logs/`
 - **PR:** ver PR de la issue #13
 
 ## 2026-12-08 · #1 · Autenticación JWT con roles (HU-01)
@@ -360,7 +370,7 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Qué hizo el agente:** Servidor MCP (SDK oficial, stdio) con consultar_envio, listar_alertas y generar_informe sobre la API REST, aprovechando api.js y config.js que dejó OpenCode sin commit; errores con token enmascarado; README con la conexión a Claude Desktop.
 - **Verificación:** npm run lint y npm test en verde (10 pruebas en apps/mcp con un cliente MCP en memoria y una API simulada según openapi.yaml). Se verificó el arranque real por stdio con un cliente del SDK. No se probó contra la API real (aún no integrada) ni dentro de Claude Desktop.
 - **Decisiones y correcciones humanas:** ninguna todavía.
-- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-mcp-tracecore.md)
+- **Evidencias:** log de la sesión no conservado en `evidencias/logs/`
 - **PR:** ver PR de la issue #16
 
 

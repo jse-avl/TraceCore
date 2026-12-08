@@ -40,7 +40,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 
 | AC | Prueba (archivo previsto) |
 |---|---|
-| AC-01..03, AC-49..53 | `apps/api/test/auth.test.js`, `panel.test.js` |
+| AC-01..03, AC-49..53 | `apps/api/test/auth.test.js`, `roles.test.js` |
 | AC-04..06, AC-56 | `apps/api/test/envios.test.js` |
 | AC-07..09, AC-54, AC-55 | `apps/api/test/eventos.test.js` |
 | AC-10..16, AC-57..60 | `apps/api/test/reglas.test.js`, `motor.postgis.test.js` |
@@ -59,6 +59,7 @@ Los reportes se guardan en `docs/evidencias/pruebas/<fecha>-<tipo>-<descripcion>
 | AC-44, AC-68 | `docker compose up -d --build` + `curl` (job de infra, issue #17) |
 | AC-65, AC-69, AC-70 | CI (servicio PostGIS) + `apps/api/test/migracion.test.js` |
 | AC-71 | `.github/workflows/ci.yml` |
+| AC-74..77 | `apps/api/test/despliegue.test.js` (HU-21, issue #45); verificación real: `docs/deploy.md` y `npm run smoke -- <url>` |
 | AC-67 | `apps/api/test/reglas.test.js` |
 | AC-45 | `e2e/flujo-principal.spec.js` |
 | AC-46 | `e2e/capturas.spec.js` (`npm run capturas`), `e2e/lib/entorno.test.js` (nombres) |

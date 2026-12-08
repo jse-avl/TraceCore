@@ -50,7 +50,7 @@ Cambios y motivos: [`docs/architecture/cambios.md`](docs/architecture/cambios.md
 | Informes | PDFKit, ExcelJS |
 | IA | Servidor MCP (`@modelcontextprotocol/sdk`, stdio) |
 | Calidad | `node:test`, Vitest, Playwright, autocannon, ESLint, GitHub Actions |
-| Operación | npm workspaces, Docker Compose |
+| Operación | npm workspaces, Docker Compose, despliegue en Render (`render.yaml`) |
 
 ## Cómo levantarlo
 
@@ -67,7 +67,9 @@ docker compose up --build   # db (PostGIS), mailpit, api, web
 | API (salud) | http://localhost:3000/health |
 | Mailpit (correo) | http://localhost:8025 |
 
-Compose aplica la migración `001_init.sql` y el seed de demo (`SEED_DEMO=true`). Variables documentadas en [`.env.example`](.env.example): `DATABASE_URL`, `JWT_SECRET` (obligatorio y distinto del ejemplo en producción), `SMTP_*`, `FCM_SERVICE_ACCOUNT_JSON` (vacío = push desactivado), `CORS_ORIGINS`, `TRACECORE_API_*`. Sin Docker: levantar PostgreSQL+PostGIS y Mailpit, `npm run db:migrate && npm run db:seed`, luego `npm run dev:api` y `npm run dev:web`.
+**Si un puerto está ocupado** (p. ej. 5432 por otro PostgreSQL), cámbialo sin tocar el archivo: `DB_PORT=5433 docker compose up --build`. Variables de puertos del host: `DB_PORT` (5432), `API_PORT` (3000), `WEB_PORT` (5173), `SMTP_PORT` (1025) y `MAILPIT_PORT` (8025); se pueden combinar, p. ej. `DB_PORT=5433 API_PORT=3001 docker compose up --build`.
+
+Compose aplica la migración `001_init.sql` y el seed de demo (`SEED_DEMO=true`). Variables documentadas en [`.env.example`](.env.example): `DATABASE_URL`, `JWT_SECRET` (obligatorio y distinto del ejemplo en producción), `SMTP_*`, `FCM_SERVICE_ACCOUNT_JSON` o `FCM_SERVICE_ACCOUNT_BASE64` (el JSON de Firebase en una línea o en base64; vacío = push desactivado), `CORS_ORIGINS`, `TRACECORE_API_*`. Sin Docker: levantar PostgreSQL+PostGIS y Mailpit, `npm run db:migrate && npm run db:seed`, luego `npm run dev:api` y `npm run dev:web`.
 
 **Usuarios del seed** (contraseña `tracecore123`):
 
@@ -76,6 +78,10 @@ Compose aplica la migración `001_init.sql` y el seed de demo (`SEED_DEMO=true`)
 | supervisor | `supervisor@tracecore.test` |
 | operador | `operador@tracecore.test` |
 | cliente | `cliente@tracecore.test` |
+
+## Despliegue público (Render)
+
+Para la demo hay un despliegue gratuito descrito en el Blueprint [`render.yaml`](render.yaml) (API, web estática y PostgreSQL con PostGIS) y en la guía [`docs/deploy.md`](docs/deploy.md): crear el Blueprint en Render, completar las variables opcionales (SMTP con Brevo o Gmail, push con `FCM_SERVICE_ACCOUNT_BASE64`) y verificar con `npm run smoke -- <url>`. La base gratuita de Render caduca a los 30 días; la guía incluye el plan B con Neon.
 
 ## Cómo correr las pruebas
 
@@ -91,7 +97,7 @@ npm run capturas              # regenera las capturas por rol
 npm run carga -w apps/api     # carga ligera (20 conexiones × 30 s, autocannon)
 ```
 
-Estado al 2026-12-08: 268 pruebas unitarias/de integración en verde (API 162 con 5 omitidas, web 75 con 1 omitida, utilidades e2e 13, MCP 10, shared 8) y 15 e2e Playwright. Reportes en [`docs/evidencias/pruebas/`](docs/evidencias/pruebas). Plan: [`docs/specs/test-plan.md`](docs/specs/test-plan.md).
+Estado al 2026-12-08: 277 pruebas unitarias/de integración en verde (API 171 con 5 omitidas, web 75 con 1 omitida, utilidades e2e 13, MCP 10, shared 8) y 15 e2e Playwright. Reportes en [`docs/evidencias/pruebas/`](docs/evidencias/pruebas). Plan: [`docs/specs/test-plan.md`](docs/specs/test-plan.md).
 
 ## Servidor MCP
 
@@ -116,6 +122,7 @@ apps/web         PWA React: operador, cliente y supervisor
 apps/mcp         Servidor MCP
 packages/shared  Esquemas zod de eventos y estados
 e2e/             Pruebas Playwright y capturas automáticas
+docs/deploy.md    Despliegue público en Render (con render.yaml en la raíz)
 docs/specs       Especificaciones (índice en docs/specs/README.md)
 docs/architecture Diagramas original y final, cambios.md
 docs/evidencias  capturas/, logs/ de agentes, pruebas/

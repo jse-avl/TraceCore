@@ -9,7 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [1.0.0] - 2026-12-08
 
-Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #44 y la documentación final (#47).
+Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #46 y la documentación final (#47).
 
 ### Added
 - Monorepo (`apps/api`, `apps/web`, `apps/mcp`, `packages/shared`), Docker Compose (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint, cobertura, build, carga ligera, e2e).
@@ -17,7 +17,8 @@ Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa t
 - Alertas por correo (Nodemailer + Mailpit) y push (FCM con `firebase-admin`) con reintentos.
 - Servidor MCP de TraceCore (`consultar_envio`, `listar_alertas`, `generar_informe`).
 - Web: sistema de diseño y navegación por rol, PWA del operador (QR, GPS, cola sin conexión), portal del cliente (Leaflet, línea de tiempo en vivo) y panel del supervisor (Chart.js, alertas, QR, informes).
-- Pruebas: 268 unitarias/de integración (API 162, web 75, e2e-utils 13, MCP 10, shared 8) y 15 e2e con Playwright; capturas automáticas por rol.
+- Pruebas: 277 unitarias/de integración (API 171, web 75, e2e-utils 13, MCP 10, shared 8) y 15 e2e con Playwright; capturas automáticas por rol.
+- Despliegue público gratuito en Render (`render.yaml`, `docs/deploy.md`, PR #46): API, web estática y PostgreSQL con PostGIS; push con `FCM_SERVICE_ACCOUNT_BASE64`.
 - Documentación: specs coherentes con el código, diagrama de arquitectura final (`docs/architecture/`), README completo, `docs/ai-log.md` consolidado, `docs/entrega.md`.
 
 ### Changed
