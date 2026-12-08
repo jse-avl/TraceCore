@@ -16,6 +16,71 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 - **PR:** #<n>
 ```
 
+## Resumen y métricas
+
+Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 17:13, hora local) con un director humano, un orquestador y tres agentes trabajadores. Métricas calculadas con `git log` y `gh` sobre `develop` al cierre:
+
+| Métrica | Valor |
+|---|---|
+| Commits totales en `develop` | 156 (71 sin merges, 85 merges incl. el inicial) |
+| Commits `[agent:claude]` | 112 |
+| Commits `[agent:antigravity]` | 3 |
+| Commits `[agent:opencode]` | 1 |
+| Commits `[agent:pillow]` (merges del orquestador, uno por PR) | 23 |
+| Commits `[human]` | 0 (José Avila dirigió y revisó; los agentes comitean con su identidad Git) |
+| Commits sin marca | 17 (merges entre ramas y el commit inicial) |
+| PR fusionados | 23 (#20–#37, #39–#42, #44), todos hacia `develop` |
+| PR por agente | Claude 20 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) |
+| Revisiones del bot QA | 19 (14 APRUEBA, 5 CAMBIOS) |
+| Revisiones del bot Calidad | 32 (19 APRUEBA, 13 CAMBIOS) |
+| Issues cerradas / abiertas | 21 cerradas (#1–#19, #38, #43) · #47 (esta documentación) abierta |
+| Pruebas unitarias y de integración | 268 (API 162, web 75, utilidades e2e 13, MCP 10, shared 8) |
+| Pruebas e2e Playwright | 15 (+ 6 de capturas automáticas) |
+| Cobertura de líneas | API 95,6 % · MCP 94,9 % |
+
+Notas de método: las revisiones se cuentan por el encabezado del comentario de cada PR (`## QA …`, `## Revisión de calidad …`); los bots publican con la cuenta del director, por lo que el autor no los distingue. «Commits por agente» usa la marca `[agent:x]` del asunto.
+
+## Cronología por fase
+
+| Fase | Qué pasó | Evidencia |
+|---|---|---|
+| Idea | Se parte de `TraceCore.md` (trazabilidad de mercancías). Se decide Nodemailer en lugar de SendGrid, FCM para push y agregar un servidor MCP. | [outcome](specs/outcome.md) |
+| Requerimientos | Outcome, RF-01..11 y RNF-01..11 (ISO 29148), BR-01..16 y AC-01..73. El bot Calidad pidió IDs, trazabilidad y AC de seguridad/rendimiento. | [outcome](specs/outcome.md), [quality](specs/quality.md), [acceptance-criteria](specs/acceptance-criteria.md) |
+| Backlog | Claude crea la fundación (#20): monorepo, labels, milestone «Entrega 16 dic» e issues por agente (HU-01..HU-20). | [log](evidencias/logs/2026-12-08-claude-fundacion.md) |
+| UX/UI | Antigravity define el sistema de diseño y la navegación por rol (#12 → PR #26). | [ux-ui](specs/ux-ui.md) |
+| Arquitectura | Diagrama original y `architecture.md` en la fundación; diagrama final y `cambios.md` al cierre. | [architecture](specs/architecture.md), [cambios](architecture/cambios.md) |
+| Desarrollo | Auth → envíos → motor de reglas → eventos → rastreo → Socket.IO → alertas, dashboards, correo, push, informes, MCP (Claude); PWA del operador (Antigravity); Docker/CI (OpenCode); portal y panel (Claude, relevo de Antigravity). PR #21–#39. | entradas de abajo |
+| Code review | Cada PR pasó por QA y Calidad; 18 revisiones pidieron cambios y se corrigieron con commits nuevos. | PR #20–#44 |
+| Testing | Pruebas por PR contra PostGIS real; e2e Playwright (#18/PR #41), medición de RNF-01 (NFT-01) y carga ligera (NFT-03). | [pruebas](evidencias/pruebas) |
+| Despliegue | `docker compose up` con healthchecks y CI con PostGIS, Mailpit y e2e (#17/PR #24). | [AC-44](evidencias/pruebas/2026-12-08-ac44-docker-compose-up.md) |
+| Feedback | Las capturas automáticas con la API real (PR #42) destaparon el defecto del nombre de usuario (#43/PR #44). | [log](evidencias/logs/2026-12-08-claude-fix-nombre-sesion.md) |
+| Mejoras | Sugerencias de QA y Calidad (carrera en alertas, secreto de ejemplo en producción, CORS, BR-07 transaccional); documentación final (#47). | [sugerencias-qa](evidencias/logs/2026-12-08-claude-sugerencias-qa.md) |
+
+## Incidentes y lecciones
+
+1. **Límite de uso de OpenCode.** Se detuvo a mitad de #13, #14, #15 y #16 (correo, push, informes, MCP). Claude tomó el relevo reutilizando lo que había quedado sin commit (p. ej. `api.js` y `config.js` del MCP). Lección: tareas pequeñas y commits tempranos para que un relevo pueda continuar; las entradas lo dicen («relevo de OpenCode»).
+2. **Límite de cuota de Antigravity.** Se quedó sin cuota tras la PWA del operador (#9) y el sistema de diseño (#12); Claude resolvió las correcciones de Calidad en los PR #26 y #35 y construyó el portal (#10) y el panel (#11). Lección: el contrato (openapi + shared) permitió cambiar de agente sin rehacer el diseño.
+3. **Conflictos recurrentes en `docs/ai-log.md` y `CHANGELOG.md`.** Todos los PR añadían arriba en los mismos archivos, y las ramas apiladas (#12→#10→#11) se fusionaron entre sí. Resultado: merges manuales y algunas entradas con fragmentos desordenados (p. ej. #13 y #14 sin cuerpo completo, entradas duplicadas de #1 y #16) que se conservan tal cual abajo. Lección: una entrada por archivo o una sección por agente evitaría el conflicto.
+4. **Hallazgos de QA que mejoraron el producto:** AC-11 incoherente con BR-04/05, BR-07 devolvía 400 en lugar de 422, OpenAPI incompleto, CI sin PostGIS ni cobertura, carrera en `PATCH /alertas` (ahora UPDATE condicional), BR-07 fuera de la transacción, falta de runner de migraciones.
+5. **Hallazgos de Calidad que mejoraron el producto:** requisitos sin ID y sin trazabilidad (se creó `quality.md`), login demo `tracecore123` activo en producción, éxito simulado con la API caída y cola sin conexión que marcaba como enviado lo no enviado, cifras inventadas en el panel, `JWT_SECRET` de ejemplo aceptado en producción, CORS abierto, token no revalidado en WebSocket.
+6. **Datos de demo escondían defectos.** Las capturas antiguas usaban datos demo; al automatizarlas con la API real aparecieron el nombre perdido al recargar (#43). Lección: evidencias siempre contra el sistema real.
+7. **Verificación honesta.** Varias entradas registran lo que no se probó (FCM real sin credenciales, navegador tras un cambio). Se mantuvo para no embellecer resultados.
+8. **Documentación desfasada.** `quality.md` y `test-plan.md` citaban archivos de prueba inexistentes; se corrigieron en #47 contra el código final.
+
+## Entradas por tarea
+
+Las entradas existentes se conservan sin cambios, la más reciente arriba.
+
+## 2026-12-08 · #47 · Documentación final (diagrama final, README, ai-log, CHANGELOG 1.0.0, entrega)
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** preparar los entregables de documentación de la guía del curso.
+- **Qué hizo el agente:** `docs/architecture/arquitectura-final.drawio` y `.png` (el PNG se generó con Playwright desde un SVG porque no hay drawio CLI), `cambios.md`, README completo, métricas y cronología en este archivo, CHANGELOG 1.0.0, `docs/specs/README.md`, `docs/entrega.md`; rutas de pruebas de `quality.md` y `test-plan.md` corregidas.
+- **Verificación:** lint y 268 pruebas unitarias/de integración en verde con PostGIS local; métricas de `git` y `gh`. No se ejecutaron e2e ni carga en esta tarea (se usan los resultados existentes). El conteo de revisiones QA/Calidad es aproximado (por encabezado).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-docs-final.md), [diagrama final](architecture/arquitectura-final.png)
+- **PR:** pendiente
+
 ## 2026-12-08 · #19 · Capturas automáticas por rol con la API real
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila

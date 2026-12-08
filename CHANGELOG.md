@@ -4,6 +4,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
+Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #44 y la documentación final (#47).
+
+### Added
+- Monorepo (`apps/api`, `apps/web`, `apps/mcp`, `packages/shared`), Docker Compose (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint, cobertura, build, carga ligera, e2e).
+- API REST + Socket.IO: autenticación JWT con roles, envíos y rutas, registro de eventos con motor de reglas BR-01…BR-16 (PostGIS), rastreo e historial, alertas, dashboards, clientes e informes PDF/Excel.
+- Alertas por correo (Nodemailer + Mailpit) y push (FCM con `firebase-admin`) con reintentos.
+- Servidor MCP de TraceCore (`consultar_envio`, `listar_alertas`, `generar_informe`).
+- Web: sistema de diseño y navegación por rol, PWA del operador (QR, GPS, cola sin conexión), portal del cliente (Leaflet, línea de tiempo en vivo) y panel del supervisor (Chart.js, alertas, QR, informes).
+- Pruebas: 268 unitarias/de integración (API 162, web 75, e2e-utils 13, MCP 10, shared 8) y 15 e2e con Playwright; capturas automáticas por rol.
+- Documentación: specs coherentes con el código, diagrama de arquitectura final (`docs/architecture/`), README completo, `docs/ai-log.md` consolidado, `docs/entrega.md`.
+
+### Changed
+- Correo con Nodemailer en lugar de SendGrid; push con FCM; se agrega el servidor MCP (ver `docs/architecture/cambios.md`).
+
+### Fixed
+- Encabezado conserva el nombre tras recargar (#43); respaldo demo solo en desarrollo; UPDATE condicional en alertas; BR-07 dentro de la transacción; hallazgos de QA y Calidad.
+
+Detalle de lo entregado antes del 1.0.0:
+
 ### Fixed
 - Tras recargar la página el encabezado ya no muestra "Usuario": el nombre se recupera del usuario guardado en el login (#43).
 - El respaldo con datos demo y el login `tracecore123` solo existen en desarrollo o con `VITE_MODO_DEMO=true`; en producción se muestra el error. Un 401 cierra la sesión.
