@@ -32,7 +32,7 @@ Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 18:1
 | PR fusionados | 26 (#20–#37, #39–#42, #44, #46, #48, #52), todos hacia `develop` |
 | PR por agente | Claude 22 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) · humano 1 (#52) |
 | Revisiones del bot QA | 36 (26 APRUEBA, 9 CAMBIOS, 1 sin veredicto explícito) |
-| Revisiones del bot Calidad | 35 (21 APRUEBA, 15 CAMBIOS) |
+| Revisiones del bot Calidad | 36 (21 APRUEBA, 15 CAMBIOS) |
 | Issues cerradas / abiertas | 24 cerradas (#1–#19, #38, #43, #45, #47, #51) · #49 (presentación) abierta |
 | Pruebas unitarias y de integración | 277 (API 171, web 75, utilidades e2e 13, MCP 10, shared 8) |
 | Pruebas e2e Playwright | 15 (+ 6 de capturas automáticas) |

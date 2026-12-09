@@ -208,7 +208,7 @@ ch.category_axis.tick_labels.font.size = Pt(16); ch.category_axis.reverse_order 
 ch.category_axis.format.line.color.rgb = BORDE
 ch.value_axis.visible = False; ch.value_axis.has_major_gridlines = False; ch.value_axis.maximum_scale = 140
 texto(s, 0.55, 1.2, 5.6, 0.45, "Commits por agente (165 en develop)", 18, GRIS, True)
-tiles = [("26", "PR fusionados"), ("36 · 35", "revisiones QA · Calidad"), ("24", "issues cerradas")]
+tiles = [("26", "PR fusionados"), ("36 · 36", "revisiones QA · Calidad"), ("24", "issues cerradas")]
 for i, (n, l) in enumerate(tiles):
     x = 0.55 + i * 1.95
     caja(s, x, 4.65, 1.85, 1.55)
