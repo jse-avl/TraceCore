@@ -71,13 +71,23 @@ Notas de método: «humano» es todo commit cuyo mensaje termina en «Por: José
 
 Las entradas existentes se conservan sin cambios, la más reciente arriba.
 
+## 2026-12-08 · #53 · Retirar del repo el material de apoyo de la presentación
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** quitar del repo `guion-demo.md`, `preguntas-probables.md` y `generar.py` por decisión del director, sin reescribir historia.
+- **Qué hizo el agente:** `git rm` de los tres archivos desde `develop` actualizado; nota de retiro en la entrada de #49 y en su log de sesión; sin enlaces rotos (`git grep`: solo menciones en texto, no enlaces). No se tocaron las cifras de las láminas.
+- **Verificación:** `git grep` de los tres nombres y de `docs/presentacion`; CI del PR.
+- **Decisiones y correcciones humanas:** el retiro es decisión de José Avila.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-retiro-material-presentacion.md)
+- **PR:** #54
+
 ## 2026-12-08 · #49 · Presentación final en PowerPoint
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila
 - **Prompt / objetivo:** presentación de ≤ 4 min y ≤ 5 láminas (arquitectura original y final, 4 entregables, AI log), con notas del orador, guion de demo y preguntas probables.
 - **Qué hizo el agente:** `docs/presentacion/generar.py` (python-pptx) → `TraceCore.pptx` 16:9; `guion-demo.md`; `preguntas-probables.md`; vistas previas renderizadas con PowerPoint (COM) en `preview/`. Cifras tomadas de este ai-log, `entrega.md` y `docs/evidencias/pruebas`.
 - **Verificación:** se revisó cada vista previa a ojo (sin desbordes ni solapes tras corregir el texto de la cinta de ciclo); notas ≈ 500 palabras en total. No se ejecutó la demo. Cifras regeneradas tras fusionar #48 y #52 en develop (git y gh) y alineadas con el resumen de métricas de este archivo (corte `9d72f3d`).
-- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Decisiones y correcciones humanas:** el director decidió retirar del repo `generar.py`, `guion-demo.md` y `preguntas-probables.md` el 2026-12-08 (#53); quedan como material local de preparación. Lo descrito arriba se hizo y se conserva aquí como registro.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-presentacion.md), [vistas previas](presentacion/preview/)
 - **PR:** #50
 
