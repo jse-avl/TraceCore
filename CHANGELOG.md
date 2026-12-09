@@ -5,7 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Agregado
-- Presentación final en PowerPoint (`docs/presentacion/TraceCore.pptx`, 5 láminas con notas del orador), guion de demo, preguntas probables y vistas previas (#49). [agent:claude]
+- Presentación final en PowerPoint (`docs/presentacion/TraceCore.pptx`, 5 láminas con notas del orador), y vistas previas (#49). [agent:claude]
+- Se retiran del repo el guion de demo, las preguntas probables y el generador de la presentación, que quedan como material local (#53). [agent:claude]
 
 ## [1.0.0] - 2026-12-08
 
