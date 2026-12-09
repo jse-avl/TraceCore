@@ -18,39 +18,39 @@ Registro de cada tarea realizada con agentes (ver `skills/ai-log/SKILL.md`). Una
 
 ## Resumen y métricas
 
-Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 17:45, hora local) con un director humano, un orquestador y tres agentes trabajadores. Métricas calculadas con `git log` y `gh` sobre `develop` con corte en el merge del PR #46 (`23d89c2`, 17:45 del 2026-12-08):
+Todo el desarrollo ocurrió el **2026-12-08** (primer commit 10:33, último 18:14, hora local) con un director humano, un orquestador y tres agentes trabajadores. Métricas calculadas con `git log` y `gh` sobre `develop` con corte en el merge del PR #48 (`9d72f3d`, 18:14 del 2026-12-08), que incluye los PR #46, #48 y #52. Son las mismas cifras de la presentación (`docs/presentacion/`):
 
 | Métrica | Valor |
 |---|---|
-| Commits totales en `develop` | 159 (73 sin merges, 86 merges incl. el inicial) |
-| Commits `[agent:claude]` | 114 |
+| Commits totales en `develop` | 165 (76 sin merges, 89 merges incl. el inicial) |
+| Commits `[agent:claude]` | 117 |
 | Commits `[agent:antigravity]` | 3 |
 | Commits `[agent:opencode]` | 1 |
-| Commits `[agent:pillow]` (merges del orquestador, uno por PR) | 24 |
-| Commits `[human]` | 0 (José Avila dirigió y revisó; los agentes comitean con su identidad Git) |
-| Commits sin marca | 17 (merges entre ramas y el commit inicial) |
-| PR fusionados | 24 (#20–#37, #39–#42, #44, #46), todos hacia `develop` |
-| PR por agente | Claude 21 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) |
-| Revisiones del bot QA | 33 (24 APRUEBA, 8 CAMBIOS, 1 sin veredicto explícito) |
-| Revisiones del bot Calidad | 33 (19 APRUEBA, 14 CAMBIOS) |
-| Issues cerradas / abiertas | 22 cerradas (#1–#19, #38, #43, #45) · #47 (esta documentación) abierta |
+| Commits `[agent:pillow]` (merges del orquestador, uno por PR salvo #52) | 25 |
+| Commits humanos | 1 (`09ca613`, validación de Render, #52: sin `[human]` en el asunto, su cuerpo termina en «Por: José Avila») |
+| Commits sin marca | 18 (merges entre ramas, el merge del PR #52 hecho en GitHub y el commit inicial) |
+| PR fusionados | 26 (#20–#37, #39–#42, #44, #46, #48, #52), todos hacia `develop` |
+| PR por agente | Claude 22 · Antigravity 2 (#26, #35) · OpenCode 1 (#24) · humano 1 (#52) |
+| Revisiones del bot QA | 36 (26 APRUEBA, 9 CAMBIOS, 1 sin veredicto explícito) |
+| Revisiones del bot Calidad | 36 (21 APRUEBA, 15 CAMBIOS) |
+| Issues cerradas / abiertas | 24 cerradas (#1–#19, #38, #43, #45, #47, #51) · #49 (presentación) abierta |
 | Pruebas unitarias y de integración | 277 (API 171, web 75, utilidades e2e 13, MCP 10, shared 8) |
 | Pruebas e2e Playwright | 15 (+ 6 de capturas automáticas) |
 | Cobertura de líneas | API 95,6 % · MCP 94,9 % |
 
-Notas de método: las revisiones se cuentan por el encabezado de cada reseña o comentario en los PR #20–#46 (`## QA …`, `Revisión QA …`, `## Revisión de calidad …`), sin contar las respuestas de Claude a los bots ni las revisiones del propio PR #48; contando solo hasta el #44, QA suma 32 (23/8/1); los bots publican con la cuenta del director, por lo que el autor no los distingue. «Commits por agente» usa la marca `[agent:x]` del asunto.
+Notas de método: «humano» es todo commit cuyo mensaje termina en «Por: José Avila» (con o sin `[human]`). Las revisiones se cuentan por el encabezado de cada reseña o comentario en los PR #20–#52 (`## QA …`, `Revisión QA …`, `## Revisión de calidad …`, `Calidad · …`), incluidas las re-revisiones de #48, sin contar las respuestas de Claude a los bots ni las aclaraciones; los bots publican con la cuenta del director, por lo que el autor no los distingue. «Commits por agente» usa la marca `[agent:x]` del asunto. El PR #50 (presentación) queda fuera del corte.
 
 ## Cronología por fase
 
 | Fase | Qué pasó | Evidencia |
 |---|---|---|
 | Idea | Se parte de `TraceCore.md` (trazabilidad de mercancías). Se decide Nodemailer en lugar de SendGrid, FCM para push y agregar un servidor MCP. | [outcome](specs/outcome.md) |
-| Requerimientos | Outcome, RF-01..11 y RNF-01..11 (ISO 29148), BR-01..16 y AC-01..73. El bot Calidad pidió IDs, trazabilidad y AC de seguridad/rendimiento. | [outcome](specs/outcome.md), [quality](specs/quality.md), [acceptance-criteria](specs/acceptance-criteria.md) |
+| Requerimientos | Outcome, RF-01..11 y RNF-01..11 (ISO 29148), BR-01..16 y AC-01..77. El bot Calidad pidió IDs, trazabilidad y AC de seguridad/rendimiento. | [outcome](specs/outcome.md), [quality](specs/quality.md), [acceptance-criteria](specs/acceptance-criteria.md) |
 | Backlog | Claude crea la fundación (#20): monorepo, labels, milestone «Entrega 16 dic» e issues por agente (HU-01..HU-20). | [log](evidencias/logs/2026-12-08-claude-fundacion.md) |
 | UX/UI | Antigravity define el sistema de diseño y la navegación por rol (#12 → PR #26). | [ux-ui](specs/ux-ui.md) |
 | Arquitectura | Diagrama original y `architecture.md` en la fundación; diagrama final y `cambios.md` al cierre. | [architecture](specs/architecture.md), [cambios](architecture/cambios.md) |
 | Desarrollo | Auth → envíos → motor de reglas → eventos → rastreo → Socket.IO → alertas, dashboards, correo, push, informes, MCP (Claude); PWA del operador (Antigravity); Docker/CI (OpenCode); portal y panel (Claude, relevo de Antigravity). PR #21–#39. | entradas de abajo |
-| Code review | Cada PR pasó por QA y Calidad; 22 revisiones pidieron cambios (8 de QA y 14 de Calidad) y se corrigieron con commits nuevos. | PR #20–#44 |
+| Code review | Cada PR pasó por QA y Calidad; 24 revisiones pidieron cambios (9 de QA y 15 de Calidad) y se corrigieron con commits nuevos. | PR #20–#52 |
 | Testing | Pruebas por PR contra PostGIS real; e2e Playwright (#18/PR #41), medición de RNF-01 (NFT-01) y carga ligera (NFT-03). | [pruebas](evidencias/pruebas) |
 | Despliegue | Despliegue público gratuito en Render (`render.yaml`, [`docs/deploy.md`](deploy.md), #45/PR #46) y `docker compose up` con healthchecks y CI con PostGIS, Mailpit y e2e (#17/PR #24). | [AC-44](evidencias/pruebas/2026-12-08-ac44-docker-compose-up.md) |
 | Feedback | Las capturas automáticas con la API real (PR #42) destaparon el defecto del nombre de usuario (#43/PR #44). | [log](evidencias/logs/2026-12-08-claude-fix-nombre-sesion.md) |
@@ -70,6 +70,16 @@ Notas de método: las revisiones se cuentan por el encabezado de cada reseña o 
 ## Entradas por tarea
 
 Las entradas existentes se conservan sin cambios, la más reciente arriba.
+
+## 2026-12-08 · #49 · Presentación final en PowerPoint
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** presentación de ≤ 4 min y ≤ 5 láminas (arquitectura original y final, 4 entregables, AI log), con notas del orador, guion de demo y preguntas probables.
+- **Qué hizo el agente:** `docs/presentacion/generar.py` (python-pptx) → `TraceCore.pptx` 16:9; `guion-demo.md`; `preguntas-probables.md`; vistas previas renderizadas con PowerPoint (COM) en `preview/`. Cifras tomadas de este ai-log, `entrega.md` y `docs/evidencias/pruebas`.
+- **Verificación:** se revisó cada vista previa a ojo (sin desbordes ni solapes tras corregir el texto de la cinta de ciclo); notas ≈ 500 palabras en total. No se ejecutó la demo. Cifras regeneradas tras fusionar #48 y #52 en develop (git y gh) y alineadas con el resumen de métricas de este archivo (corte `9d72f3d`).
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-presentacion.md), [vistas previas](presentacion/preview/)
+- **PR:** #50
 
 ## 2026-12-08 · #47 · Documentación final (diagrama final, README, ai-log, CHANGELOG 1.0.0, entrega)
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
