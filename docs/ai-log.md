@@ -439,3 +439,8 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Qué hizo el agente:** creó una lámina nueva con python-pptx (título "TraceCore", el lema, el problema que resuelve, y "José Avila · Proyecto final · Tópicos Especiales II · UTP 1GS-241"), reutilizando los colores y fuentes de las demás láminas, la insertó como lámina 1 y renumeró el pie "n/6" de todas. Re-exportó las 6 vistas previas con PowerPoint.
 - **Revisión humana:** José pidió el contenido y el número de láminas; revisó la lámina 1 sobre la vista previa.
 - **Evidencias:** `docs/presentacion/preview/lamina-1.png` a `lamina-6.png`.
+
+## 2026-12-16 · Merge de #59 sin CI en verde (agente Pillow)
+- **Qué pasó:** los 3 checks del PR #59 (commit 9fc0e89) fallaron en "Initialize containers" por un límite de Docker Hub (429 Too Many Requests al bajar postgis/postgis:16-3.4), no por el código; el commit anterior del mismo PR (8b869e2) había pasado el mismo CI en verde.
+- **Qué hizo el agente:** le pidió a QA que confirmara el diff del último ajuste (caché acotada a 20 entradas) leyendo el código y los resultados locales del worker, sin depender del CI.
+- **Decisión humana:** José autorizó mergear con esa aprobación, por el plazo de la entrega de hoy. El merge queda documentado como excepción; conviene reintentar el CI en develop más tarde para confirmarlo en verde.
