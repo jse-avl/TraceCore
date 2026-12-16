@@ -71,6 +71,16 @@ Notas de método: «humano» es todo commit cuyo mensaje termina en «Por: José
 
 Las entradas existentes se conservan sin cambios, la más reciente arriba.
 
+## 2026-12-16 · #55 · Landing page pública
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** landing pública en `/` para la entrega del curso: lema, problema, usuarios, funciones, capturas reales y botón de inicio de sesión.
+- **Qué hizo el agente:** `LandingPage.jsx` y estilos con el sistema de diseño; `/` ya no redirige; botón "Ir a mi panel" con sesión; capturas en `apps/web/public`; prueba unitaria.
+- **Verificación:** lint y pruebas de `apps/web` en verde; revisión en navegador en escritorio y celular.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log de la sesión](evidencias/logs/2026-12-16-claude-landing.md), [escritorio](evidencias/capturas/2026-12-16-landing-escritorio.png), [celular](evidencias/capturas/2026-12-16-landing-celular.png)
+- **PR:** pendiente de número
+
 ## 2026-12-08 · #53 · Retirar del repo el material de apoyo de la presentación
 - **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca.
 - **Dirigido por:** José Avila
