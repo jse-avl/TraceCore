@@ -423,3 +423,9 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Decisiones y correcciones humanas:** ninguna todavía.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fundacion.md)
 - **PR:** #20
+
+## 2026-12-16 · Portada de la presentación (agente Pillow)
+- **Prompt / objetivo:** José pidió en el chat agregar una lámina de portada (título, qué resuelve, su nombre); él decidió que fueran 6 láminas en total, pasándose del máximo de 5 que pide la guía.
+- **Qué hizo el agente:** creó una lámina nueva con python-pptx (título "TraceCore", el lema, el problema que resuelve, y "José Avila · Proyecto final · Tópicos Especiales II · UTP 1GS-241"), reutilizando los colores y fuentes de las demás láminas, la insertó como lámina 1 y renumeró el pie "n/6" de todas. Re-exportó las 6 vistas previas con PowerPoint.
+- **Revisión humana:** José pidió el contenido y el número de láminas; revisó la lámina 1 sobre la vista previa.
+- **Evidencias:** `docs/presentacion/preview/lamina-1.png` a `lamina-6.png`.
