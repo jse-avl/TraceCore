@@ -5,7 +5,7 @@ import L from 'leaflet';
 vi.mock('../services/rutaCalles.js', async (orig) => ({ ...(await orig()), obtenerRutaCalles: vi.fn() }));
 
 import { obtenerRutaCalles as real } from '../services/rutaCalles.js';
-import { MapaEnvio } from '../components/seguimiento/MapaEnvio.jsx';
+import { MapaEnvio, guardarAcotado, MAX_RUTAS_CACHE } from '../components/seguimiento/MapaEnvio.jsx';
 
 const { obtenerRutaCalles: ruta } = await vi.importActual('../services/rutaCalles.js');
 const PUNTOS = [[8.98, -79.52], [9.0, -79.5], [9.1, -79.4]];
@@ -90,4 +90,12 @@ describe('MapaEnvio: polilínea de eventos', () => {
     rerender(<MapaEnvio geojson={mas} />);
     await waitFor(() => expect(real).toHaveBeenCalledTimes(2));
   });
+});
+
+test('la caché de rutas se acota a las últimas 20 entradas', () => {
+  const m = new Map();
+  for (let i = 0; i < 25; i++) guardarAcotado(m, `k${i}`, i);
+  expect(m.size).toBe(MAX_RUTAS_CACHE);
+  expect(m.has('k4')).toBe(false);
+  expect(m.has('k5')).toBe(true);
 });

@@ -13,6 +13,14 @@ const aLatLng = (feature) => {
   return [lat, lng];
 };
 
+export const MAX_RUTAS_CACHE = 20;
+
+/** Inserta en el Map y, si supera el tope, borra la entrada más vieja (orden de inserción). */
+export function guardarAcotado(mapa, clave, valor, max = MAX_RUTAS_CACHE) {
+  mapa.set(clave, valor);
+  while (mapa.size > max) mapa.delete(mapa.keys().next().value);
+}
+
 /** Marcador de la posición actual: punto pulsante en divIcon (evita depender de imágenes del bundle). */
 const iconoPosicion = L.divIcon({
   className: 'tc-mapa__posicion',
@@ -72,7 +80,7 @@ export function MapaEnvio({ geojson }) {
             else rutasCache.current.delete(clave); // fallo: se reintentará si cambia el GeoJSON
             return r;
           });
-          rutasCache.current.set(clave, pendiente);
+          guardarAcotado(rutasCache.current, clave, pendiente);
         }
         pendiente.then((porCalles) => {
           if (cancelado || !porCalles || !grupo.hasLayer(recta)) return;
