@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { obtenerRutaCalles } from '../../services/rutaCalles.js';
 import { separarCapas } from '../../services/seguimiento.js';
 
 const CENTRO_PANAMA = [8.9824, -79.5199];
@@ -44,6 +45,7 @@ export function MapaEnvio({ geojson }) {
     if (!mapa.current || !capas.current) return;
     const grupo = capas.current;
     grupo.clearLayers();
+    let cancelado = false;
     const { ruta, puntos, eventos, posicion } = separarCapas(geojson);
     const limites = [];
 
@@ -53,7 +55,14 @@ export function MapaEnvio({ geojson }) {
     }
     const recorrido = eventos.map(aLatLng);
     if (recorrido.length > 1) {
-      L.polyline(recorrido, { color: '#065f46', weight: 5, opacity: 0.9 }).addTo(grupo);
+      const estilo = { color: '#065f46', weight: 5, opacity: 0.9 };
+      // Línea recta de inmediato (respaldo); si OSRM responde, se reemplaza por la ruta por calles.
+      const recta = L.polyline(recorrido, estilo).addTo(grupo);
+      obtenerRutaCalles(recorrido).then((porCalles) => {
+        if (cancelado || !porCalles || !grupo.hasLayer(recta)) return;
+        grupo.removeLayer(recta);
+        L.polyline(porCalles, estilo).addTo(grupo);
+      });
     }
     for (const p of puntos) {
       const { nombre, orden, visitado, radio_m: radio } = p.properties;
@@ -80,6 +89,9 @@ export function MapaEnvio({ geojson }) {
       const todos = limites.reduce((acc, b) => acc.extend(b), L.latLngBounds(limites[0].getSouthWest(), limites[0].getNorthEast()));
       mapa.current.fitBounds(todos, { padding: [32, 32], maxZoom: 14 });
     }
+    return () => {
+      cancelado = true;
+    };
   }, [geojson]);
 
   return <div ref={contenedor} className="tc-mapa" role="region" aria-label="Mapa del recorrido del envío" data-testid="mapa-envio" />;

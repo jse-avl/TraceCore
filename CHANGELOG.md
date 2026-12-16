@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Unreleased]
 
 ### Agregado
+- El mapa «Recorrido» del portal del cliente sigue las calles reales con Leaflet Routing Machine y el servidor público de OSRM; si falla o tarda más de 4 s, cae a la línea recta (#58). [agent:claude]
 - Presentación final en PowerPoint (`docs/presentacion/TraceCore.pptx`, 5 láminas con notas del orador), y vistas previas (#49). [agent:claude]
 - Se retiran del repo el guion de demo, las preguntas probables y el generador de la presentación, que quedan como material local (#53). [agent:claude]
 
