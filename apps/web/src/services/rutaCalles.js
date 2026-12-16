@@ -33,7 +33,7 @@ export async function obtenerRutaCalles(puntos, { timeout = TIMEOUT_MS, crearRou
     const coords = rutas?.[0]?.coordinates;
     if (!coords || coords.length < 2) return null;
     return coords.map((c) => [c.lat, c.lng]);
-  } catch (e) {
+  } catch {
     return null;
   } finally {
     clearTimeout(temporizador);
