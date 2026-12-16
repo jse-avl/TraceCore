@@ -424,6 +424,16 @@ Las entradas existentes se conservan sin cambios, la más reciente arriba.
 - **Evidencias:** [log de la sesión](evidencias/logs/2026-12-08-claude-fundacion.md)
 - **PR:** #20
 
+## 2026-12-16 · #58 · Ruta por calles reales en el mapa del portal
+- **Agente / modelo:** claude (Claude Sonnet 5.5), despachado por el coordinador de Orca
+- **Dirigido por:** José Avila
+- **Prompt / objetivo:** que la polilínea del recorrido siga las calles (Leaflet Routing Machine + OSRM público) con respaldo a línea recta si falla o pasa de ~4 s.
+- **Qué hizo el agente:** `services/rutaCalles.js` (router `L.Routing.osrmv1`, timeout 4 s, solo puntos consecutivos reales, `null` con menos de 2 puntos); `MapaEnvio` dibuja la recta de inmediato y la reemplaza por la ruta de OSRM si llega; pruebas unitarias.
+- **Verificación:** lint, `npm test` y `vite build` en verde; verificado en navegador (Vite dev en modo demo, envío TC-0003) con OSRM real. No se probó contra docker compose ni la API real (no disponibles en la sesión); la demo usa el mismo componente.
+- **Decisiones y correcciones humanas:** ninguna todavía.
+- **Evidencias:** [log](evidencias/logs/2026-12-16-claude-ruta-calles.md) · [antes](evidencias/capturas/2026-12-16-ruta-calles-antes.png) · [después](evidencias/capturas/2026-12-16-ruta-calles-despues.png)
+- **PR:** #58
+
 ## 2026-12-16 · Portada de la presentación (agente Pillow)
 - **Prompt / objetivo:** José pidió en el chat agregar una lámina de portada (título, qué resuelve, su nombre); él decidió que fueran 6 láminas en total, pasándose del máximo de 5 que pide la guía.
 - **Qué hizo el agente:** creó una lámina nueva con python-pptx (título "TraceCore", el lema, el problema que resuelve, y "José Avila · Proyecto final · Tópicos Especiales II · UTP 1GS-241"), reutilizando los colores y fuentes de las demás láminas, la insertó como lámina 1 y renumeró el pie "n/6" de todas. Re-exportó las 6 vistas previas con PowerPoint.
