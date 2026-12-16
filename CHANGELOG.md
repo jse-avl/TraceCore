@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Primera versión entregable de TraceCore (proyecto final, UTP 1GS-241). Agrupa todo lo entregado en los PR #20 a #46 y la documentación final (#47).
 
 ### Added
+- Landing pública en `/` (lema, problema, usuarios, funciones, capturas reales y botón "Iniciar sesión" / "Ir a mi panel"); ya no redirige al login (#55).
 - Monorepo (`apps/api`, `apps/web`, `apps/mcp`, `packages/shared`), Docker Compose (PostGIS, Mailpit, API, web) y CI de GitHub Actions (lint, cobertura, build, carga ligera, e2e).
 - API REST + Socket.IO: autenticación JWT con roles, envíos y rutas, registro de eventos con motor de reglas BR-01…BR-16 (PostGIS), rastreo e historial, alertas, dashboards, clientes e informes PDF/Excel.
 - Alertas por correo (Nodemailer + Mailpit) y push (FCM con `firebase-admin`) con reintentos.

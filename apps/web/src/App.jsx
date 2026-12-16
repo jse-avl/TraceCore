@@ -1,8 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext.jsx';
-import { RUTA_INICIO_POR_ROL } from './config/navegacion.js';
+import { AuthProvider } from './context/AuthContext.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { RutaProtegida } from './components/layout/RutaProtegida.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { EscanearPage } from './pages/operador/EscanearPage.jsx';
 import { RegistrarEventoPage } from './pages/operador/RegistrarEventoPage.jsx';
@@ -12,19 +12,11 @@ import { SupervisorHomePage } from './pages/supervisor/SupervisorHomePage.jsx';
 
 export const TITULO = 'TraceCore';
 
-function RedireccionInicio() {
-  const { autenticado, usuario } = useAuth();
-  if (!autenticado || !usuario) {
-    return <Navigate to="/login" replace />;
-  }
-  return <Navigate to={RUTA_INICIO_POR_ROL[usuario.rol] || '/login'} replace />;
-}
-
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<RedireccionInicio />} />
+      <Route path="/" element={<LandingPage />} />
 
       <Route element={<AppShell />}>
         {/* Rutas exclusivas del operador */}

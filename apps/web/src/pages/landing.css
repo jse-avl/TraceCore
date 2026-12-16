@@ -1,0 +1,26 @@
+.landing { min-height: 100vh; background: var(--tc-bg); color: var(--tc-text); font-family: var(--tc-font-sans); }
+.landing__hero { background: var(--tc-primary-text); color: #fff; text-align: center; padding: 64px 16px; }
+.landing__hero h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: 8px auto 16px; max-width: 22ch; }
+.landing__marca { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
+.landing__lead { max-width: 52ch; margin: 0 auto 28px; font-size: 1.1rem; }
+.landing__cta { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: #fff; color: var(--tc-primary-text); padding: 0 28px; }
+.landing__cta:hover { background: var(--tc-primary-soft); }
+.landing__seccion { max-width: 1040px; margin: 0 auto; padding: 40px 16px 0; }
+.landing__seccion h2 { margin: 0 0 16px; }
+.landing__seccion > p { max-width: 68ch; line-height: 1.6; color: var(--tc-text-muted); }
+.landing__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
+.landing__tarjeta { background: var(--tc-surface); border: 1px solid var(--tc-border); border-radius: var(--tc-radius-md); padding: 20px; box-shadow: var(--tc-shadow-sm); }
+.landing__tarjeta h3 { margin: 0 0 8px; }
+.landing__tarjeta p { margin: 0; color: var(--tc-text-muted); line-height: 1.5; }
+.landing__capturas { display: grid; gap: 20px; grid-template-columns: 1fr; }
+.landing__capturas figure { margin: 0; }
+.landing__capturas img { width: 100%; height: auto; border: 1px solid var(--tc-border); border-radius: var(--tc-radius-md); display: block; }
+.landing__capturas figcaption { color: var(--tc-text-muted); margin-top: 8px; font-size: 0.9rem; }
+.landing__pie { margin-top: 48px; padding: 24px 16px; text-align: center; border-top: 1px solid var(--tc-border); color: var(--tc-text-muted); }
+.landing__pie p { margin: 4px 0; }
+.landing__pie a { color: var(--tc-primary-text); }
+@media (min-width: 720px) {
+  .landing__grid { grid-template-columns: repeat(3, 1fr); }
+  .landing__grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .landing__capturas { grid-template-columns: 1fr 1fr; }
+}
