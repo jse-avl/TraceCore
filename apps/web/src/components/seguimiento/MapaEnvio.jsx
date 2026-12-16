@@ -29,6 +29,7 @@ export function MapaEnvio({ geojson }) {
   const contenedor = useRef(null);
   const mapa = useRef(null);
   const capas = useRef(null);
+  const rutasCache = useRef(new Map());
 
   useEffect(() => {
     const instancia = L.map(contenedor.current, { zoomControl: true, scrollWheelZoom: false }).setView(CENTRO_PANAMA, 9);
@@ -56,13 +57,29 @@ export function MapaEnvio({ geojson }) {
     const recorrido = eventos.map(aLatLng);
     if (recorrido.length > 1) {
       const estilo = { color: '#065f46', weight: 5, opacity: 0.9 };
-      // Línea recta de inmediato (respaldo); si OSRM responde, se reemplaza por la ruta por calles.
-      const recta = L.polyline(recorrido, estilo).addTo(grupo);
-      obtenerRutaCalles(recorrido).then((porCalles) => {
-        if (cancelado || !porCalles || !grupo.hasLayer(recta)) return;
-        grupo.removeLayer(recta);
-        L.polyline(porCalles, estilo).addTo(grupo);
-      });
+      // Caché por coordenadas: solo se consulta OSRM cuando la lista de puntos cambia de verdad.
+      const clave = recorrido.map(([la, ln]) => `${la},${ln}`).join(';');
+      const guardada = rutasCache.current.get(clave);
+      if (Array.isArray(guardada)) {
+        L.polyline(guardada, estilo).addTo(grupo); // sin parpadeo a línea recta
+      } else {
+        // Línea recta de inmediato (respaldo); si OSRM responde, se reemplaza por la ruta por calles.
+        const recta = L.polyline(recorrido, estilo).addTo(grupo);
+        let pendiente = guardada;
+        if (!pendiente) {
+          pendiente = obtenerRutaCalles(recorrido).then((r) => {
+            if (r) rutasCache.current.set(clave, r);
+            else rutasCache.current.delete(clave); // fallo: se reintentará si cambia el GeoJSON
+            return r;
+          });
+          rutasCache.current.set(clave, pendiente);
+        }
+        pendiente.then((porCalles) => {
+          if (cancelado || !porCalles || !grupo.hasLayer(recta)) return;
+          grupo.removeLayer(recta);
+          L.polyline(porCalles, estilo).addTo(grupo);
+        });
+      }
     }
     for (const p of puntos) {
       const { nombre, orden, visitado, radio_m: radio } = p.properties;

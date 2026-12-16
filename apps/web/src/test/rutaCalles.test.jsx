@@ -73,4 +73,21 @@ describe('MapaEnvio: polilínea de eventos', () => {
     expect(verdes(esp)[0][0]).toEqual(PUNTOS);
     esp.mockRestore();
   });
+
+  test('no vuelve a llamar a OSRM si los puntos son los mismos', async () => {
+    real.mockClear();
+    real.mockResolvedValue([[8.98, -79.52], [8.99, -79.51], [9.1, -79.4]]);
+    const { rerender } = render(<MapaEnvio geojson={geojson} />);
+    await waitFor(() => expect(real).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 20));
+    // Nuevo objeto GeoJSON (tick de socket) con las mismas coordenadas.
+    rerender(<MapaEnvio geojson={structuredClone(geojson)} />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(real).toHaveBeenCalledTimes(1);
+    // Un punto nuevo sí vuelve a pedir la ruta.
+    const mas = structuredClone(geojson);
+    mas.features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [-79.3, 9.2] }, properties: { tipo: 'evento', id: 9 } });
+    rerender(<MapaEnvio geojson={mas} />);
+    await waitFor(() => expect(real).toHaveBeenCalledTimes(2));
+  });
 });
